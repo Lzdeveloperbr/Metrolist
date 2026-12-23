@@ -4,7 +4,7 @@ name: Checks
 on:
   push:
     branches: [ci/preview]
-    paths: ['checks/**', '.github/workflows/checks.yml']
+    paths: ['checks/ref', 'checks/spotify_album.py', '.github/workflows/checks.yml']
 
 permissions:
   contents: read
