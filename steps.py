@@ -118,43 +118,71 @@ def allow(name):
     note(name); shot(name + "_sem"); return False
 
 
-# 1. A public link, with the real Spotify
-open_transfer("link"); shot("transferir"); note("transferir")
-link = "https://open.spotify.com/playlist/37i9dQZF1DWTkIwO2HDifB"
-log("typed", type_link(link))
-if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
-shot("link_colado"); tap("Iniciar importação", wait=3, tries=2)
-wait_for("Baixar para ouvir offline", limit=60); shot("destino"); note("destino")
-tap("Iniciar importação", wait=1); allow("permissao"); time.sleep(4); shot("importando")
-for i in range(12):
-    time.sleep(6); saved(f"link_{i}")
-    if "importados" in (find("Importação concluída", exact=False) or {}).get("text", ""): break
-    if find("Procurando músicas", "Salvando na biblioteca", exact=False) is None: break
-shot("link_depois"); note("link_depois"); saved("link_fim"); leave()
-nav("Biblioteca"); shot("biblioteca"); note("biblioteca"); tap("Funk Hits", wait=8, exact=False); shot("playlist"); note("playlist"); back(wait=3)
+def type_link(link):
+    """Types into the field until it holds the whole link."""
+    for _ in range(4):
+        f = field()
+        if f is None: return False
+        if (f.get("text") or "") == link: return True
+        tap_xy(*center(f), wait=1)
+        sh("input keyevent 123; input keyevent --longpress " + " ".join(["67"] * 80))
+        for at in range(0, len(link), 12): sh(f"input text '{link[at:at + 12]}'"); time.sleep(0.4)
+        time.sleep(1.5)
+    return (field().get("text") or "") == link
 
-# 2. A whole account, with the local stand-in
-sh(f"am force-stop {PKG}")
-print(subprocess.run(["bash", "fakespotify.sh"], capture_output=True, text=True))
-subprocess.Popen(["sudo", "python3", "-u", "fakespotify.py"], stdout=open(f"{OUT}/falso.txt", "w"), stderr=subprocess.STDOUT)
-time.sleep(4); launch(12); leave()
-open_transfer("conta"); tap("Entrar na minha conta do Spotify", wait=4)
-if wait_for("Selecionar tudo", limit=60):
-    tap("Selecionar tudo", wait=2); shot("escolher_tudo"); note("escolher_tudo")
-    tap("Revisar (5)", wait=3); wait_for("Baixar para ouvir offline", limit=60); shot("revisar"); note("revisar")
-    tap("Iniciar importação", wait=1); sh("input keyevent 3"); time.sleep(1); shot("inicio")
-    for i in range(9): time.sleep(7); saved(f"fundo_{i}")
-    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("avisos"); note("avisos"); sh("cmd statusbar collapse"); time.sleep(2)
-    launch(6); shot("volta"); note("volta"); saved("volta"); leave()
-    nav("Biblioteca"); shot("conta_biblioteca"); note("conta_biblioteca")
-    if tap("Downloads", wait=4): shot("conta_downloads"); note("conta_downloads"); back(wait=2)
-    tap("Festa", wait=6, exact=False); shot("conta_playlist"); note("conta_playlist"); back(wait=2)
-else:
-    shot("sem_lista"); note("sem_lista")
-leave(); open_transfer("de_novo"); shot("de_novo_transferir"); note("de_novo_transferir")
-sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5); shot("deitado")
-sh("settings put system user_rotation 0"); time.sleep(4); back(wait=3); shot("so_importar"); note("so_importar")
-subprocess.run(["sudo", "pkill", "-f", "fakespotify.py"])
+
+def leave():
+    """Goes back until the bottom bar shows."""
+    for _ in range(5):
+        if any((n.get("text") or n.get("content-desc") or "").strip() == "Biblioteca" and center(n)[1] > H * 0.88 for n in nodes()): return
+        back(wait=2)
+
+
+def allow(name):
+    if wait_for("Permitir", limit=12): shot(name); tap("Permitir", wait=1); return True
+    note(name); shot(name + "_sem"); return False
+
+
+
+def unlock_logs():
+    """Turns on the developer page, which holds the log of failed requests."""
+    sh(f"am force-stop {PKG}"); time.sleep(1)
+    path = f"/data/data/{PKG}/files/datastore/settings.preferences_pb"
+    key = b"devtoolsUnlocked"
+    entry = b"\x0a" + bytes([len(key)]) + key + b"\x12\x02\x08\x01"
+    data = adb("exec-out", "cat", path, binary=True) + b"\x0a" + bytes([len(entry)]) + entry
+    open("prefs.pb", "wb").write(data)
+    adb("push", "prefs.pb", "/data/local/tmp/prefs.pb"); sh(f"cat /data/local/tmp/prefs.pb > {path}")
+    launch(10)
+
+
+def logs(name):
+    leave(); nav("Biblioteca")
+    if not tap("Devtools", "Ferramentas do desenvolvedor", "Ferramentas de desenvolvedor", "Developer tools", wait=4, exact=False):
+        note(name + "_sem_botao"); shot(name + "_sem_botao"); return
+    seen = []
+    for i in range(14):
+        for x in texts():
+            if x not in seen: seen.append(x)
+        if i == 0: shot(name)
+        sh("input swipe 540 1800 540 500 300"); time.sleep(1)
+    shot(name + "_fim")
+    with open(f"{OUT}/registro.txt", "a", encoding="utf-8") as f: f.write(f"== {name}\n" + "\n".join(seen) + "\n")
+    leave()
+
+
+unlock_logs()
+for name, link in (("funk", "37i9dQZF1DWTkIwO2HDifB"), ("anos80", "37i9dQZF1DX4UtSsGT1Sbe")):
+    nav("Biblioteca"); tap("Nova playlist", wait=2, tries=3); tap("Transferir do Spotify", wait=4, tries=2)
+    log("typed", type_link("https://open.spotify.com/playlist/" + link))
+    if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
+    tap("Iniciar importação", wait=3, tries=2); wait_for("Baixar para ouvir offline", limit=60)
+    tap("Baixar para ouvir offline", wait=1)
+    tap("Iniciar importação", wait=2)
+    for i in range(40):
+        time.sleep(4)
+        if find("Procurando músicas", "Salvando na biblioteca", "Lendo a playlist", exact=False) is None: break
+    shot(name + "_fim"); note(name + "_fim"); saved(name); logs(name)
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
-raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-1500000:])
+raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-300000:])

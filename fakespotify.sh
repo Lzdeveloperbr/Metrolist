@@ -12,7 +12,7 @@ openssl x509 -req -sha256 -days 30 -in server.csr -CA ca.pem -CAkey ca.key -CAcr
 hash=$(openssl x509 -subject_hash_old -noout -in ca.pem)
 cd ..
 adb push tls/ca.pem "/data/local/tmp/$hash.0" > /dev/null
-{ echo "127.0.0.1 localhost"; for h in $hosts; do echo "10.0.2.2 $h"; done; } > tls/hosts
+{ echo "127.0.0.1 localhost"; for h in $hosts; do echo "127.0.0.1 $h"; done; } > tls/hosts
 adb push tls/hosts /data/local/tmp/hosts > /dev/null
 cat > tls/device.sh <<DEVICE
 setenforce 0
@@ -34,3 +34,5 @@ ls -l \$certs/$hash.0; cat /system/etc/hosts
 DEVICE
 adb push tls/device.sh /data/local/tmp/device.sh > /dev/null
 adb shell sh /data/local/tmp/device.sh
+adb reverse tcp:443 tcp:8443
+adb reverse --list

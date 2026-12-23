@@ -136,7 +136,7 @@ nav("Biblioteca"); shot("biblioteca"); note("biblioteca"); tap("Funk Hits", wait
 # 2. A whole account, with the local stand-in
 sh(f"am force-stop {PKG}")
 print(subprocess.run(["bash", "fakespotify.sh"], capture_output=True, text=True))
-subprocess.Popen(["sudo", "python3", "-u", "fakespotify.py"], stdout=open(f"{OUT}/falso.txt", "w"), stderr=subprocess.STDOUT)
+subprocess.Popen(["python3", "-u", "fakespotify.py"], stdout=open(f"{OUT}/falso.txt", "w"), stderr=subprocess.STDOUT)
 time.sleep(4); launch(12); leave()
 open_transfer("conta"); tap("Entrar na minha conta do Spotify", wait=4)
 if wait_for("Selecionar tudo", limit=60):
@@ -154,7 +154,7 @@ else:
 leave(); open_transfer("de_novo"); shot("de_novo_transferir"); note("de_novo_transferir")
 sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5); shot("deitado")
 sh("settings put system user_rotation 0"); time.sleep(4); back(wait=3); shot("so_importar"); note("so_importar")
-subprocess.run(["sudo", "pkill", "-f", "fakespotify.py"])
+subprocess.run(["pkill", "-f", "fakespotify.py"])
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-1500000:])
