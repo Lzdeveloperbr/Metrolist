@@ -145,37 +145,55 @@ if wait_for("Selecionar tudo", limit=60):
     for i in range(8):
         saved(f"fundo_{i}"); time.sleep(5)
         if "channel=playlist_import " in sh("dumpsys notification --noredact"): break
-    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("avisos"); note("avisos"); sh("cmd statusbar collapse"); time.sleep(2)
-    launch(6); shot("volta"); note("volta"); saved("volta"); leave()
-    nav("Biblioteca"); shot("conta_biblioteca"); note("conta_biblioteca")
-    if tap("Downloads", wait=4): shot("conta_downloads"); note("conta_downloads"); back(wait=2)
-    tap("Festa", wait=6, exact=False); shot("conta_playlist"); note("conta_playlist"); back(wait=2)
+    launch(6); shot("volta"); saved("volta"); leave()
 else:
     shot("sem_lista"); note("sem_lista")
 server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
+
+
+def network():
+    return " | ".join(l.strip()[:150] for l in sh("dumpsys connectivity").splitlines() if "Active default network" in l or ("NetworkAgentInfo" in l and "CONNECTED" in l))
+
+
+def look(name):
+    """The queue, the page and the notification at one moment."""
+    log(name, network()); saved(name)
+    if find("Downloads") is None or find("Biblioteca") is not None:
+        leave(); nav("Biblioteca"); tap("Downloads", wait=4)
+    shot(name); note(name)
+    sh("cmd statusbar expand-notifications"); time.sleep(3); shot(name + "_aviso"); note(name + "_aviso"); sh("cmd statusbar collapse"); time.sleep(2)
+
+
+# 2. The queue on mobile data, without a connection and back on Wi-Fi
+look("fila_wifi")
+sh("svc wifi disable"); time.sleep(14); look("fila_celular")
+time.sleep(10); saved("fila_celular_depois")
+offline(True); time.sleep(8); look("fila_sem_rede")
+time.sleep(10); saved("fila_sem_rede_depois")
+offline(False); sh("svc wifi enable"); time.sleep(25); look("fila_volta")
+time.sleep(10); saved("fila_volta_depois")
 sh("umount /system/etc/hosts"); adb("reverse", "--remove-all"); sh(f"am force-stop {PKG}")
 for pid in ["1"] + sh("pidof zygote").split() + sh("pidof zygote64").split() + sh("pidof netd").split():
     sh(f"nsenter --mount=/proc/{pid}/ns/mnt -- umount /system/etc/hosts")
 time.sleep(3); launch(12); leave()
 
-# 2. A public link, with the real Spotify, while the connection drops for a while
+# 3. A public link while YouTube Music refuses this address, until it answers again
 open_transfer("link")
 link = "https://open.spotify.com/playlist/37i9dQZF1DWTkIwO2HDifB"
 log("typed", type_link(link))
 if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
 tap("Iniciar importação", wait=3, tries=2)
 if wait_for("Baixar para ouvir offline", limit=60):
-    if find("Baixar para ouvir offline") is not None: tap("Baixar para ouvir offline", wait=1)
-    shot("destino"); note("destino"); tap("Iniciar importação", wait=1); allow("permissao2"); time.sleep(2); shot("importando"); note("importando")
-    offline(True)
-    for i in range(3): time.sleep(8); saved(f"sem_rede_{i}")
-    shot("esperando"); note("esperando")
-    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("aviso_esperando"); sh("cmd statusbar collapse"); time.sleep(1)
-    offline(False)
-    for i in range(16):
-        time.sleep(8); saved(f"com_rede_{i}")
-        if "channel=playlist_import " in sh("dumpsys notification --noredact"): break
-    shot("link_depois"); note("link_depois"); leave(); nav("Biblioteca"); shot("biblioteca"); note("biblioteca")
+    tap("Baixar para ouvir offline", wait=1); shot("destino"); tap("Iniciar importação", wait=1); time.sleep(20); shot("importando"); note("importando")
+    start = time.time()
+    while time.time() - start < 1320:
+        time.sleep(20)
+        bar = sh("dumpsys notification --noredact")
+        texts_now = re.findall(r"android\.text=String \((.*?)\)\n", bar)
+        log("import", int(time.time() - start), [t for t in texts_now if "Procurando" in t or "Aguardando o" in t or "importadas" in t or "Salvando" in t])
+        if "channel=playlist_import " in bar: break
+        if int(time.time() - start) in range(60, 85): shot("esperando"); note("esperando")
+    saved("link_fim"); shot("link_depois"); note("link_depois"); leave(); nav("Biblioteca"); shot("biblioteca"); note("biblioteca")
 else:
     shot("sem_destino"); note("sem_destino")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
