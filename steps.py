@@ -44,29 +44,39 @@ def search(words):
 
 
 log("install", adb("install", "-r", "-g", "apk/Batuque.apk", timeout=240).strip()); launch(12); onboard()
-nav("Início")
-tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3); shot("aparencia")
+shot("inicio"); nav("Pesquisar"); shot("pesquisar")
+search("samba"); tap("Reproduzir", wait=3)
+for i in range(45):
+    if find("pediu login", "Erro de repro", exact=False) is not None: shot("aviso"); break
+    time.sleep(0.8)
+time.sleep(12); shot("miniplayer")
+for _ in range(4):
+    if find("Biblioteca") is not None and find("Limpar") is None: break
+    back()
+sh("input keyevent 111"); time.sleep(1)
+nav("Início"); shot("inicio_com_miniplayer")
+tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3)
 if tap("Modo do tema", wait=2):
     shot("modo_tema"); note("modo_tema")
-    if tap("Claro", wait=3):
-        shot("claro_aparencia"); back(); back(); time.sleep(2); shot("claro_inicio")
-        nav("Biblioteca"); shot("claro_biblioteca"); nav("Início")
+    if tap("Preto puro", wait=3):
+        shot("preto_aparencia"); back(); back(); time.sleep(2); shot("preto_inicio")
         tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3)
         if tap("Modo do tema", wait=2): tap("Escuro", wait=2)
 swipe_up()
 if tap("Ícone do aplicativo", "Ícone do app", exact=False, wait=3):
-    shot("icones"); sh("input swipe 540 1500 540 1100 300"); time.sleep(1); shot("icones_2"); back()
-for _ in range(4): swipe_up(wait=0.6)
-shot("aparencia_fim"); note("aparencia_fim")
-back(); time.sleep(1)
-for _ in range(4): swipe_up(wait=0.6)
-if tap("Atualizações", wait=5): shot("atualizacoes"); back()
-for _ in range(6): sh("input swipe 540 700 540 1900 250"); time.sleep(0.5)
-back(); time.sleep(1); nav("Início")
-tap("Perfil", wait=3)
-if tap("Entrar", wait=6):
-    for i in range(4): shot(f"login_{i}"); time.sleep(5)
-    note("login"); back()
+    shot("icones")
+    for i in range(3): sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot(f"icones_{i + 2}")
+    back()
+back(); back()
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
+sh("input keyevent 3"); time.sleep(2)
+sh("input swipe 540 1000 540 1000 1200"); time.sleep(2); shot("menu_da_tela")
+if tap("Widgets", wait=4):
+    shot("widgets")
+    for _ in range(8):
+        n = find("Batuque")
+        if n is not None and center(n)[1] < H * 0.85:
+            tap_xy(*center(n), wait=4); shot("widgets_batuque"); swipe_up(); shot("widgets_batuque_2"); break
+        sh("input swipe 540 1700 540 1100 400"); time.sleep(1.2)
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
