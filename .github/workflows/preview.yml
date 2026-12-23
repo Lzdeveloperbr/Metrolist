@@ -1,0 +1,83 @@
+# Temporary: runs the built APK in an emulator and pushes screenshots to ci/preview-output. Never merged.
+name: Preview
+
+on:
+  push:
+    branches: [ci/preview]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Get the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source ./source.env
+          if [[ -n "${APK_RUN_ID:-}" ]]; then
+            gh run download "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Batuque-APK --dir apk
+          else
+            gh release download "$APK_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern Batuque.apk --dir apk
+          fi
+          unzip -l apk/Batuque.apk | grep -E "\.so$" || echo "no native libraries"
+
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Start the emulator
+        run: |
+          set -euo pipefail
+          source ./source.env
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          image="system-images;android-${API:-34};google_apis;x86_64"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "$image" emulator platform-tools > sdk.log 2>&1 || (tail -20 sdk.log; exit 1)
+          echo no | avdmanager create avd -n phone -k "$image" -d pixel_6 --force
+          printf 'hw.ramSize=4096\ndisk.dataPartition.size=6G\nhw.keyboard=yes\n' >> "$HOME/.android/avd/phone.avd/config.ini" || true
+          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 150); do
+            [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
+            sleep 2
+          done
+          adb shell getprop ro.build.version.release
+
+      - name: Drive the app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 drive.py || echo "driver failed: $?"
+
+      - name: Publish the screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p out && cd out
+          cp ../emulator.log . 2>/dev/null || true
+          sudo apt-get install -y -q webp > /dev/null 2>&1 || true
+          for f in *.png; do [[ -f "$f" ]] && cwebp -quiet -q 82 -resize 540 0 "$f" -o "${f%.png}.webp" && rm "$f"; done || true
+          git init -q -b ci/preview-output
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Preview $GITHUB_RUN_ID"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" ci/preview-output
