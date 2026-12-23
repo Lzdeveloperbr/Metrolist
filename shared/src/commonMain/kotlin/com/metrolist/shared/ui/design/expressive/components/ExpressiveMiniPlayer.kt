@@ -138,7 +138,10 @@ fun ExpressiveMiniPlayer(
     val buttons = settings.expressiveMiniPlayerButtons
     val haptics = rememberMetrolistHaptics()
     val scheme = MaterialTheme.colorScheme
-    val containerColor = scheme.surfaceContainerHigh
+    // The pure black theme paints every surface the same, so there the pill needs another container to stand out.
+    val surfacesMerge = scheme.surfaceContainerHigh == scheme.surface
+    val containerColor = if (surfacesMerge) scheme.secondaryContainer else scheme.surfaceContainerHigh
+    val buttonColor = if (surfacesMerge) scheme.surface else scheme.surfaceContainerHighest
     val onContainer = scheme.onSurface
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
@@ -327,7 +330,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.Rounded.SkipPrevious,
                                         description = stringResource(Res.string.previous),
-                                        background = scheme.surfaceContainerHighest,
+                                        background = buttonColor,
                                         tint = onContainer,
                                         enabled = canSkipPrevious,
                                         onClick = onSkipPrevious,
@@ -351,7 +354,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.Rounded.SkipNext,
                                         description = stringResource(Res.string.next),
-                                        background = scheme.surfaceContainerHighest,
+                                        background = buttonColor,
                                         tint = onContainer,
                                         enabled = canSkipNext,
                                         onClick = onSkipNext,
@@ -362,7 +365,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
                                         description = stringResource(Res.string.add_to_playlist),
-                                        background = scheme.surfaceContainerHighest,
+                                        background = buttonColor,
                                         tint = onContainer,
                                         enabled = onAddToPlaylist != null,
                                         onClick = {
@@ -388,7 +391,7 @@ fun ExpressiveMiniPlayer(
                                                     Res.string.mini_player_subscribe_artist
                                                 },
                                             ),
-                                        background = scheme.surfaceContainerHighest,
+                                        background = buttonColor,
                                         tint = onContainer,
                                         enabled = onSubscribeToggle != null,
                                         onClick = {
@@ -405,7 +408,7 @@ fun ExpressiveMiniPlayer(
                                             stringResource(
                                                 if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
                                             ),
-                                        background = scheme.surfaceContainerHighest,
+                                        background = buttonColor,
                                         tint = if (isLiked) scheme.primary else onContainer,
                                         enabled = onLike != null,
                                         onClick = {

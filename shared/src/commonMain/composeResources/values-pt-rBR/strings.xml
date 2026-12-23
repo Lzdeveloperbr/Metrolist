@@ -487,7 +487,7 @@
     <string name="app_icon_haze_light">Névoa clara</string>
     <string name="app_icon_leap_dark">Violeta escuro</string>
     <string name="app_icon_leap_light">Violeta claro</string>
-    <string name="app_icon_metromallow">Marshmallow</string>
+    <string name="app_icon_metromallow">Doce</string>
     <string name="app_icon_neural_aero">Neon claro</string>
     <string name="app_icon_neural_synth">Neon escuro</string>
     <string name="app_icon_rainbow_aurora">Arco-íris</string>
@@ -507,11 +507,11 @@
     <string name="app_icon_palestine_white">Palestina branco</string>
     <string name="app_icon_palestine_flag">Bandeira da Palestina</string>
     <string name="app_icon_plus">Prata</string>
-    <string name="app_icon_pink_sass">Rosa-choque</string>
+    <string name="app_icon_pink_sass">Pink</string>
     <string name="app_icon_midnight_blue">Azul-noite</string>
     <string name="app_icon_electric_lime">Verde-limão</string>
     <string name="app_icon_ember">Brasa</string>
-    <string name="app_icon_deep_teal">Verde-petróleo</string>
+    <string name="app_icon_deep_teal">Petróleo</string>
     <string name="app_icon_lavender">Lavanda</string>
     <string name="app_icon_grape">Uva</string>
     <string name="app_font_choose">Escolha o arquivo da fonte</string>
