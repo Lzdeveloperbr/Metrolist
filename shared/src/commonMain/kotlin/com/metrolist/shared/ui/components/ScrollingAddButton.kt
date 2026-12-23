@@ -164,6 +164,8 @@ fun ScrollingAddButton(
                         .navigationPopupSource(
                             FloatingActionButtonDefaults.shape,
                         ).tvFocusHighlight(FloatingActionButtonDefaults.shape),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),

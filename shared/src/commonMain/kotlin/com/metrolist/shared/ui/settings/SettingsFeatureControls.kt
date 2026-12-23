@@ -346,8 +346,8 @@ internal fun ThemeModePreview(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(8.dp)
-    val light = Color(0xFFF4F1EC)
-    val dark = Color(0xFF292725)
+    val light = Color(0xFFF2F2F2)
+    val dark = Color(0xFF282828)
     Row(modifier.width(72.dp).height(32.dp).clip(shape)) {
         when (mode) {
             ThemeMode.AUTO -> {

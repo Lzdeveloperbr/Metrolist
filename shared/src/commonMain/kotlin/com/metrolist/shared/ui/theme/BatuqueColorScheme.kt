@@ -16,7 +16,23 @@ internal fun batuqueColorScheme(
     base: ColorScheme,
     isDark: Boolean,
     contrastLevel: Double,
-): ColorScheme = if (isDark) darkBatuqueColorScheme(base, contrastLevel) else lightBatuqueColorScheme(base, contrastLevel)
+): ColorScheme {
+    val scheme = if (isDark) darkBatuqueColorScheme(base, contrastLevel) else lightBatuqueColorScheme(base, contrastLevel)
+    return scheme.copy(
+        primaryFixed = Color(0xFFB4F8CB),
+        primaryFixedDim = DefaultThemeColor,
+        onPrimaryFixed = Color(0xFF00210B),
+        onPrimaryFixedVariant = Color(0xFF0A4A22),
+        secondaryFixed = Color(0xFFE6E6E6),
+        secondaryFixedDim = Color(0xFFC8C8C8),
+        onSecondaryFixed = Color(0xFF121212),
+        onSecondaryFixedVariant = Color(0xFF3E3E3E),
+        tertiaryFixed = Color(0xFFBFF5DE),
+        tertiaryFixedDim = Color(0xFF8BE9C0),
+        onTertiaryFixed = Color(0xFF002116),
+        onTertiaryFixedVariant = Color(0xFF0B4A35),
+    )
+}
 
 private fun darkBatuqueColorScheme(
     base: ColorScheme,

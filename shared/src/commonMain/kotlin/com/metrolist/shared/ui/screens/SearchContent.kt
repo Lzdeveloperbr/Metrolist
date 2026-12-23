@@ -592,7 +592,8 @@ private fun RecentSectionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
@@ -753,7 +754,8 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.suggestions,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
@@ -784,7 +786,8 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.recommended,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
@@ -2172,7 +2175,6 @@ private fun SectionHeader(
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
-    val titleStyle = MaterialTheme.typography.headlineMediumEmphasized
     val rowHeight = 64.dp
 
     Row(
@@ -2185,7 +2187,8 @@ private fun SectionHeader(
     ) {
         Text(
             text = title,
-            style = titleStyle,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )

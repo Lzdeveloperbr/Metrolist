@@ -4920,6 +4920,8 @@
     <string name="playback_error_explicit_signed_in">This explicit track is not playable with the current YouTube session.</string>
     <!-- Translators: Error message about explicit sign in in the playback. -->
     <string name="playback_error_explicit_sign_in">Sign in to YouTube Music to play this explicit track.</string>
+    <!-- Translators: Error message shown with a Sign in button when YouTube refuses to play a song for signed-out listeners. -->
+    <string name="playback_error_sign_in_required">YouTube asked for a sign-in to play this song.</string>
     <!-- Translators: Error message about no playable stream in the playback. -->
     <string name="playback_error_no_playable_stream">No playable audio stream was found.</string>
     <!-- Translators: Error message about track unavailable in the playback. -->

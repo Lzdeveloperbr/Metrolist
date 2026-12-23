@@ -63,7 +63,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -1136,6 +1138,16 @@ fun MetrolistApp(
                             navigator.navigate(page.settingsPage?.let { Screen.SettingsPage(it) } ?: Screen.ListenTogetherBlockedUsers)
                         }
                     }
+                    val signInLabel by rememberUpdatedState(stringResource(Res.string.action_login))
+                    LaunchedEffect(playerBottomSheetState) {
+                        PlaybackSnackbarEvents.signInMessages.collect { message ->
+                            val result = snackbarHostState.showSnackbar(message, signInLabel, duration = SnackbarDuration.Long)
+                            if (result == SnackbarResult.ActionPerformed) {
+                                if (!playerBottomSheetState.isDismissed) playerBottomSheetState.collapseSoft()
+                                navigator.navigate(Screen.Login)
+                            }
+                        }
+                    }
                     val calculateFloatingActionsBottomInset by rememberUpdatedState {
                         if (shouldShowMiniPlayer) {
                             (miniPlayerContentInset() - (miniPlayerCollapsedBound - playerBottomSheetState.value).coerceAtLeast(0.dp))
@@ -1655,13 +1667,13 @@ fun MetrolistApp(
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.surface
                                                                     },
                                                                 scrolledContainerColor =
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.surface
                                                                     },
                                                                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                                                                 actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

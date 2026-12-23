@@ -11,6 +11,15 @@ object PlaybackSnackbarEvents {
     private val _resourceMessages = MutableSharedFlow<StringResource>(extraBufferCapacity = 8)
     val resourceMessages = _resourceMessages.asSharedFlow()
 
+    private val _signInMessages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+
+    /** Playback errors that signing in to YouTube Music can solve. */
+    val signInMessages = _signInMessages.asSharedFlow()
+
+    fun emitSignInRequired(message: String) {
+        _signInMessages.tryEmit(message)
+    }
+
     fun emit(message: String) {
         _messages.tryEmit(message)
     }

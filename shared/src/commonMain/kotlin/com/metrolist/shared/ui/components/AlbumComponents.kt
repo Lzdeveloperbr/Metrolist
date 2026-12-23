@@ -75,7 +75,7 @@ fun AlbumHeader(
         Text(
             text = artistLinksText(album.artists, onArtistClick) ?: AnnotatedString(""),
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
