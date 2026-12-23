@@ -44,6 +44,7 @@ def drawer(name):
 def ver(): return sh(f"dumpsys package {PKG} | grep -m1 versionName").strip()
 
 
+log("runner sees", subprocess.run("curl -sS -D - -o /dev/null https://api.github.com/repos/Lzdeveloperbr/Metrolist/releases | grep -i '^HTTP\\|ratelimit'", shell=True, capture_output=True, text=True).stdout.replace("\r", "").replace("\n", " | "))
 log("install old", adb("install", "-r", "-g", "app.apk", timeout=240).strip()); log("version", ver()); launch(12)
 if find("está disponível", exact=False) is None: onboard()
 for i in range(10):
@@ -52,7 +53,14 @@ for i in range(10):
 shot("aviso"); note("aviso")
 start = ver()
 if not tap("Atualizar", wait=2):
-    launch(10); shot("aviso_2"); note("aviso_2"); tap("Atualizar", wait=2)
+    log("runner sees", subprocess.run("curl -sS -D - -o /dev/null https://api.github.com/repos/Lzdeveloperbr/Metrolist/releases | grep -i '^HTTP\\|ratelimit'", shell=True, capture_output=True, text=True).stdout.replace("\r", "").replace("\n", " | "))
+    tap("Perfil", wait=3); tap("Configurações", wait=3)
+    for _ in range(5): swipe_up(wait=0.6)
+    tap("Atualizações", wait=4); shot("tela_atualizacoes"); note("tela_atualizacoes")
+    tap("Atualização do app", wait=5); shot("detalhes"); note("detalhes")
+    for label in ("Buscar por atualizações", "Buscar atualizações", "Tente novamente"):
+        if tap(label, wait=8): shot("depois_de_buscar"); note("depois_de_buscar"); break
+    tap("Atualizar", "Instalar", wait=3)
 last = None
 for i in range(70):
     now = ver()
