@@ -57,7 +57,11 @@ Home and submitted searches distinguish HTTP failures from transport failures. I
 
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
-Spotify account imports first search with the source album in the query, then retry without it if no exact title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
+Spotify account imports first search with the source album in the query, then retry without it if no title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
+
+Titles match across guest credits and remaster labels. YouTube Music adds guests to the title with wording that follows the content language, such as `(part. Sia)` in Portuguese and `(con Sia)` in Spanish, so a bracket that names one of the source's other artists counts as a credit. A title without its label only competes after exact titles from the same album.
+
+The Spotify picker lists liked songs, playlists and saved albums. On Android, an import can also download its songs. `AndroidPlaylistImportService` queues each playlist as soon as it is saved, because Android only lets the download service start from the background while the import still runs in the foreground.
 
 Android, desktop and iOS request suggestions after a 300 ms typing debounce and load results on submit. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, with the typed query available as a search action while suggestions are unavailable. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions.
 

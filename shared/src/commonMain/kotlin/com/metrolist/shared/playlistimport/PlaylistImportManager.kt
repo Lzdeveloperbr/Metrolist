@@ -717,7 +717,23 @@ class PlaylistImportManager(
         }
 
         private val FEATURE_CREDIT =
-            Regex("""\s*[(\[](?:feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s.*$""", RegexOption.IGNORE_CASE)
+            Regex(
+                """\s*[(\[](?:(?:feat\.?|ft\.?|featuring|with)\s|part\.\s(?!\d))[^)\]]*[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s.*$""",
+                RegexOption.IGNORE_CASE,
+            )
+
+        private val REMASTER_LABEL =
+            Regex(
+                """\s*[-(\[]\s*(?:\d{4}[\s-]*)?(?:digital\s+)?""" +
+                    """(?:(?:re)?master(?:ed)?|remasterizad[ao])(?:\s+\d{4})?(?:\s+version)?[)\]]?$""",
+                RegexOption.IGNORE_CASE,
+            )
+
+        private val BRACKETED = Regex("""\s*[(\[（][^()\[\]（）]*[)\]）]""")
+
+        private val OTHER_VERSION = Regex("""\b(?:remix|mix|edit|version|live)\b""", RegexOption.IGNORE_CASE)
+
+        private val LEADING_ARTICLE = Regex("""^\s*the\s+(?=\S)""", RegexOption.IGNORE_CASE)
 
         private val ARTIST_CREDIT_SEPARATOR =
             Regex("""\s*(?:,|&|\+|/|;|\b(?:featuring|feat|ft|with|vs|and|x)\b\.?)\s*""", RegexOption.IGNORE_CASE)
@@ -733,18 +749,32 @@ class PlaylistImportManager(
             val title = normalizedTitle(track.title)
             if (title.isEmpty()) return null
 
-            fun normalizedArtist(value: String): String = value.split(ARTIST_CREDIT_SEPARATOR).joinToString(",") { normalized(it) }
+            fun normalizedName(value: String): String = normalized(value.replace(LEADING_ARTICLE, ""))
+
+            fun normalizedArtist(value: String): String = value.split(ARTIST_CREDIT_SEPARATOR).joinToString(",") { normalizedName(it) }
             val artist = normalized(track.artist)
+            val sourceNames = track.artist.split(',').map(::normalizedName)
             val sourceArtists = ",${normalizedArtist(track.artist)},"
             val album = normalized(track.album)
+
+            // Services label remasters of the same recording differently.
+            fun recordingTitle(value: String): String = normalized(value.replace(FEATURE_CREDIT, "").replace(REMASTER_LABEL, ""))
+            val recording = recordingTitle(track.title)
+
+            // The wording of a guest credit follows the content language ("part. Sia", "con Sia"), so the guest's name identifies it.
+            fun titleWithoutGuests(song: SongItem): String {
+                val guests = sourceNames.filter { name -> name.length >= 2 && song.artists.none { normalizedName(it.name) == name } }
+                return song.title.replace(BRACKETED) { group ->
+                    val text = normalized(group.value)
+                    if (guests.any { it in text } && !OTHER_VERSION.containsMatchIn(group.value)) "" else group.value
+                }
+            }
             return candidates
                 .filter { song ->
-                    normalizedTitle(song.title) == title &&
+                    (normalizedTitle(song.title) == title || recordingTitle(titleWithoutGuests(song)) == recording) &&
                         (
                             artist.isEmpty() || normalized(song.artists.joinToString { it.name }) == artist ||
-                                track.artist.split(',').any { sourceArtist ->
-                                    song.artists.any { normalized(it.name) == normalized(sourceArtist) }
-                                } ||
+                                song.artists.any { normalizedName(it.name) in sourceNames } ||
                                 // Preserve commas within names without matching substrings of other artists.
                                 song.artists.any {
                                     normalized(it.name).length >= 3 && ",${normalizedArtist(it.name)}," in sourceArtists
@@ -756,6 +786,7 @@ class PlaylistImportManager(
                         )
                 }.sortedWith(
                     compareByDescending<SongItem> { album.isNotEmpty() && normalized(it.album?.name.orEmpty()) == album }
+                        .thenByDescending { normalizedTitle(it.title) == title }
                         .thenBy { song ->
                             track.durationSeconds?.let { duration -> song.duration?.let { abs(duration - it) } } ?: Long.MAX_VALUE
                         },
