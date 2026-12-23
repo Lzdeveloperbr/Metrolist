@@ -24,7 +24,8 @@ concurrency:
 jobs:
   changes:
     name: Select checks and repository checks
-    if: ${{ !github.event.pull_request.draft }}
+    # Blacksmith runners exist only for the upstream organization; forks use batuque-apk.yml.
+    if: ${{ github.repository_owner == 'MetrolistGroup' && !github.event.pull_request.draft }}
     runs-on: blacksmith-2vcpu-ubuntu-2604
     timeout-minutes: 5
     outputs:

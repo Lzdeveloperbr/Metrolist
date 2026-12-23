@@ -294,7 +294,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.lzdeveloper.batuque"
         minSdk = 24
         targetSdk = 37
         versionCode = 157

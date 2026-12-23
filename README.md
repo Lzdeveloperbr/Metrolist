@@ -1,3 +1,25 @@
+<div align="center">
+  <img src="assets/ic_launcher-playstore.png" alt="Ícone do Batuque" width="140" height="140" />
+  <h1>Batuque</h1>
+  <p>Cliente de YouTube Music para Android, em português.</p>
+</div>
+
+O Batuque é uma versão modificada do [Metrolist](https://github.com/MetrolistGroup/Metrolist), criada em dezembro de 2026 e distribuída sob a mesma licença, a [GPL-3.0](LICENSE). Não é um produto oficial do projeto Metrolist.
+
+## Baixar o APK
+
+1. Abra a aba **Actions** e escolha **Batuque APK**.
+2. Abra a execução mais recente que terminou com sucesso.
+3. Baixe **Batuque-APK** em **Artifacts**, extraia o arquivo e instale o `Batuque.apk`.
+
+## Assinatura
+
+Sem os segredos `KEYSTORE_PATH` (keystore em base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD`, cada build usa uma chave temporária. Nesse caso, faça um backup no app e desinstale a versão anterior antes de instalar outra.
+
+---
+
+O texto abaixo é o README original do Metrolist.
+
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>
