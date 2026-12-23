@@ -3,7 +3,6 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeLocale
 import com.metrolist.shared.db.getDatabaseBuilder
-import com.metrolist.shared.network.ErrorResponseLength
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.apiOkHttpClient
 import com.metrolist.shared.playlistimport.ImportSourceType
@@ -65,13 +64,13 @@ class ImportLiveProbe {
                                     val response = chain.proceed(chain.request())
                                     spent.addAndGet((System.nanoTime() - start) / 1_000_000)
                                     answers.computeIfAbsent("${response.code}") { AtomicInteger() }.incrementAndGet()
-                                    if (response.code >= 400 && bad.incrementAndGet() <= 25) {
+                                    if (response.code >= 400 && bad.incrementAndGet() <= 3) {
                                         val raw = response.peekBody(4096).bytes()
                                         val body =
                                             runCatching {
                                                 if (response.header("Content-Encoding") == "gzip") GZIPInputStream(raw.inputStream()).readBytes() else raw
                                             }.getOrDefault(raw)
-                                        say("${clock()} HTTP #$number -> ${response.code} ${response.headers.filter { it.first.lowercase() !in setOf("set-cookie", "permissions-policy", "accept-ch", "p3p") }.joinToString { "${it.first}=${it.second.take(60)}" }} | ${String(body).replace(Regex("\\s+"), " ").take(500)}")
+                                        say("${clock()} HTTP #$number -> ${response.code} ${response.headers.filter { it.first.lowercase() !in setOf("set-cookie", "permissions-policy", "accept-ch", "p3p") }.joinToString { "${it.first}=${it.second.take(60)}" }} | ${String(body).replace(Regex("\\s+"), " ").take(120)}")
                                     }
                                     response
                                 } catch (error: Exception) {
@@ -85,7 +84,6 @@ class ImportLiveProbe {
                 HttpClient(engine) {
                     install(HttpFailureLog) { transportHandledByEngine = true }
                     install(ExtractionHttpCooldown)
-                    install(ErrorResponseLength)
                     install(ContentNegotiation) {
                         json(
                             Json {
@@ -118,7 +116,7 @@ class ImportLiveProbe {
                         }
                     }
                 val manager = PlaylistImportManager(database, repository)
-                repeat(3) { round ->
+                repeat(4) { round ->
                     var total = 0
                     var found = 0
                     rows.groupBy { it[4] }.forEach { (playlist, songs) ->
