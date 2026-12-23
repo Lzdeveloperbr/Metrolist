@@ -42,10 +42,11 @@ import collections, io, json, sqlite3, tarfile
 
 def saved(name):
     """Writes down the services, notifications, playlists and download queue at this moment."""
-    raw = adb("exec-out", f"tar -C /data/data/{PKG} -cf - databases files/datastore 2>/dev/null", binary=True, timeout=120)
+    raw = adb("exec-out", f"tar -C /data/data/{PKG} -cf - databases files no_backup shared_prefs 2>/dev/null", binary=True, timeout=120)
     lines = [f"== {name}"]
     lines += [l.strip()[:420] for l in sh(f"dumpsys activity services {PKG}").splitlines()
               if re.search(r"\* ServiceRecord|isForeground=|nfoAllowStart|allowStartForeground=", l)]
+    lines += ["  acordado: " + l.strip()[:160] for l in sh("dumpsys power").splitlines() if "Metrolist:" in l and "PARTIAL" in l]
     lines += ["  aviso: " + l.strip()[:200] for l in sh("dumpsys notification --noredact").splitlines()
               if re.search(r"NotificationRecord\(.*" + PKG + r"|android\.(title|text)=", l)][:24]
     try:
@@ -55,9 +56,16 @@ def saved(name):
         for row in db.execute("SELECT p.id, p.name, p.isLocal, COUNT(m.songId) FROM playlist p LEFT JOIN playlist_song_map m ON m.playlistId = p.id GROUP BY p.id"):
             lines.append(f"  playlist: {row}")
         db.close()
-        prefs = open("dados/files/datastore/settings.preferences_pb", "rb").read().decode("utf-8", "replace")
-        at = prefs.find('[{"song":')
-        queue = json.JSONDecoder().raw_decode(prefs[at:])[0] if at >= 0 else []
+        prefs, queue = "", []
+        for folder, _, names in os.walk("dados"):
+            for f in names:
+                if f.startswith("song.db"): continue
+                data = open(os.path.join(folder, f), "rb").read()
+                if len(data) > 8_000_000: continue
+                text = data.decode("utf-8", "replace")
+                prefs += text if f.endswith("preferences_pb") else ""
+                at = text.find('[{"song":')
+                if at >= 0: queue = json.JSONDecoder().raw_decode(text[at:])[0]
         lines.append(f"  fila: {len(queue)} {dict(collections.Counter(q.get('state', 'QUEUED') for q in queue))}")
         for q in queue[:30]:
             s = q["song"]
@@ -118,32 +126,25 @@ def allow(name):
     note(name); shot(name + "_sem"); return False
 
 
-# 1. A public link, with the real Spotify
-open_transfer("link"); shot("transferir"); note("transferir")
-link = "https://open.spotify.com/playlist/37i9dQZF1DWTkIwO2HDifB"
-log("typed", type_link(link))
-if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
-shot("link_colado"); tap("Iniciar importação", wait=3, tries=2)
-wait_for("Baixar para ouvir offline", limit=60); shot("destino"); note("destino")
-tap("Iniciar importação", wait=1); allow("permissao"); time.sleep(4); shot("importando")
-for i in range(12):
-    time.sleep(6); saved(f"link_{i}")
-    if "importados" in (find("Importação concluída", exact=False) or {}).get("text", ""): break
-    if find("Procurando músicas", "Salvando na biblioteca", exact=False) is None: break
-shot("link_depois"); note("link_depois"); saved("link_fim"); leave()
-nav("Biblioteca"); shot("biblioteca"); note("biblioteca"); tap("Funk Hits", wait=8, exact=False); shot("playlist"); note("playlist"); back(wait=3)
+def fake():
+    print(subprocess.run(["bash", "fakespotify.sh"], capture_output=True, text=True))
+    return subprocess.Popen(["python3", "-u", "fakespotify.py"], stdout=open(f"{OUT}/falso.txt", "w"), stderr=subprocess.STDOUT)
 
-# 2. A whole account, with the local stand-in
-sh(f"am force-stop {PKG}")
-print(subprocess.run(["bash", "fakespotify.sh"], capture_output=True, text=True))
-subprocess.Popen(["python3", "-u", "fakespotify.py"], stdout=open(f"{OUT}/falso.txt", "w"), stderr=subprocess.STDOUT)
-time.sleep(4); launch(12); leave()
-open_transfer("conta"); tap("Entrar na minha conta do Spotify", wait=4)
+
+def offline(yes):
+    sh(f"cmd connectivity airplane-mode {'enable' if yes else 'disable'}"); log("offline", yes, sh("cmd connectivity airplane-mode").strip())
+
+
+# 1. A whole account, with the local stand-in, while the app is in the background
+sh(f"am force-stop {PKG}"); server = fake(); time.sleep(4); launch(12); leave()
+open_transfer("conta"); shot("transferir"); note("transferir"); tap("Entrar na minha conta do Spotify", wait=4)
 if wait_for("Selecionar tudo", limit=60):
     tap("Selecionar tudo", wait=2); shot("escolher_tudo"); note("escolher_tudo")
     tap("Revisar (5)", wait=3); wait_for("Baixar para ouvir offline", limit=60); shot("revisar"); note("revisar")
-    tap("Iniciar importação", wait=1); sh("input keyevent 3"); time.sleep(1); shot("inicio")
-    for i in range(9): time.sleep(7); saved(f"fundo_{i}")
+    tap("Iniciar importação", wait=1); allow("permissao"); sh("input keyevent 3"); time.sleep(1); shot("inicio")
+    for i in range(8):
+        saved(f"fundo_{i}"); time.sleep(5)
+        if "channel=playlist_import " in sh("dumpsys notification --noredact"): break
     sh("cmd statusbar expand-notifications"); time.sleep(3); shot("avisos"); note("avisos"); sh("cmd statusbar collapse"); time.sleep(2)
     launch(6); shot("volta"); note("volta"); saved("volta"); leave()
     nav("Biblioteca"); shot("conta_biblioteca"); note("conta_biblioteca")
@@ -151,10 +152,32 @@ if wait_for("Selecionar tudo", limit=60):
     tap("Festa", wait=6, exact=False); shot("conta_playlist"); note("conta_playlist"); back(wait=2)
 else:
     shot("sem_lista"); note("sem_lista")
-leave(); open_transfer("de_novo"); shot("de_novo_transferir"); note("de_novo_transferir")
-sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5); shot("deitado")
-sh("settings put system user_rotation 0"); time.sleep(4); back(wait=3); shot("so_importar"); note("so_importar")
-subprocess.run(["pkill", "-f", "fakespotify.py"])
+server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
+sh("umount /system/etc/hosts"); adb("reverse", "--remove-all"); sh(f"am force-stop {PKG}")
+for pid in ["1"] + sh("pidof zygote").split() + sh("pidof zygote64").split() + sh("pidof netd").split():
+    sh(f"nsenter --mount=/proc/{pid}/ns/mnt -- umount /system/etc/hosts")
+time.sleep(3); launch(12); leave()
+
+# 2. A public link, with the real Spotify, while the connection drops for a while
+open_transfer("link")
+link = "https://open.spotify.com/playlist/37i9dQZF1DWTkIwO2HDifB"
+log("typed", type_link(link))
+if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
+tap("Iniciar importação", wait=3, tries=2)
+if wait_for("Baixar para ouvir offline", limit=60):
+    if find("Baixar para ouvir offline") is not None: tap("Baixar para ouvir offline", wait=1)
+    shot("destino"); note("destino"); tap("Iniciar importação", wait=1); allow("permissao2"); time.sleep(2); shot("importando"); note("importando")
+    offline(True)
+    for i in range(3): time.sleep(8); saved(f"sem_rede_{i}")
+    shot("esperando"); note("esperando")
+    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("aviso_esperando"); sh("cmd statusbar collapse"); time.sleep(1)
+    offline(False)
+    for i in range(16):
+        time.sleep(8); saved(f"com_rede_{i}")
+        if "channel=playlist_import " in sh("dumpsys notification --noredact"): break
+    shot("link_depois"); note("link_depois"); leave(); nav("Biblioteca"); shot("biblioteca"); note("biblioteca")
+else:
+    shot("sem_destino"); note("sem_destino")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-1500000:])
