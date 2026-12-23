@@ -75,6 +75,8 @@
     <string name="action_download">Baixar</string>
     <string name="download_notification_title">Baixando músicas</string>
     <string name="download_notification_paused">Downloads pausados</string>
+    <string name="download_waiting_connection">Aguardando conexão</string>
+    <string name="download_waiting_wifi">Aguardando o Wi-Fi</string>
     <string name="downloads_completed">Downloads concluídos</string>
     <string name="downloads_finished">Downloads terminados</string>
     <string name="completed_downloads">Downloads finalizados</string>
@@ -2175,7 +2177,7 @@
     <string name="import_transfer_spotify">Transferir do Spotify</string>
     <string name="import_transfer_spotify_desc">Traga suas curtidas, playlists e álbuns salvos e baixe tudo aqui para ouvir offline. Os arquivos baixados no Spotify só tocam lá, por isso o Lanfy procura cada música de novo.</string>
     <string name="import_download_songs">Baixar para ouvir offline</string>
-    <string name="import_download_songs_desc">As músicas são baixadas assim que forem importadas</string>
+    <string name="import_download_songs_desc">As músicas são baixadas pelo Wi-Fi assim que forem importadas</string>
     <string name="import_download_songs_mobile_data">Você está nos dados móveis, e baixar muitas músicas pode gastar bastante</string>
     <string name="import_connect_spotify_account">Entrar na minha conta do Spotify</string>
     <string name="import_spotify_account_playlists">Escolher da minha biblioteca do Spotify</string>

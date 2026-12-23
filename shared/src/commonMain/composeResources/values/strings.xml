@@ -154,6 +154,10 @@
     <string name="download_notification_title">Downloading songs</string>
     <!-- Translators: Label for notification paused in the downloads. -->
     <string name="download_notification_paused">Downloads paused</string>
+    <!-- Translators: Status of queued downloads while the device is offline. They continue on their own. -->
+    <string name="download_waiting_connection">Waiting for a connection</string>
+    <!-- Translators: Status of queued downloads that must not use mobile data. They continue on their own on Wi-Fi. -->
+    <string name="download_waiting_wifi">Waiting for Wi-Fi</string>
     <!-- Translators: Confirmation message about downloads completed in the Android app. -->
     <string name="downloads_completed">Downloads completed</string>
     <!-- Translators: Label for downloads finished in the Android app. -->
@@ -5004,7 +5008,7 @@
     <!-- Translators: Switch label in the last step of a playlist import. It also downloads the imported songs. -->
     <string name="import_download_songs">Download for offline listening</string>
     <!-- Translators: Supporting text for the switch that downloads imported songs. -->
-    <string name="import_download_songs_desc">Songs download as soon as they are imported</string>
+    <string name="import_download_songs_desc">Songs download over Wi-Fi as soon as they are imported</string>
     <!-- Translators: Replaces the supporting text of the switch that downloads imported songs while the device uses mobile data. -->
     <string name="import_download_songs_mobile_data">You are on mobile data, and downloading many songs can use a lot of it</string>
     <!-- Translators: Imperative action label for connect spotify account in the playlist import. -->

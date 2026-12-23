@@ -70,6 +70,7 @@ import com.metrolist.android.playlistimport.AndroidPlaylistImportTransfer
 import com.metrolist.android.playlistimport.AppleMusicLoginScreen
 import com.metrolist.android.playlistimport.DeezerLoginScreen
 import com.metrolist.android.playlistimport.ImportDownloadOption
+import com.metrolist.android.playlistimport.ImportedSongDownloads
 import com.metrolist.android.playlistimport.PlaylistImportPreparationType
 import com.metrolist.android.playlistimport.TidalLoginScreen
 import com.metrolist.android.playlistimport.containsAndroidInaccessibleReference
@@ -369,6 +370,9 @@ fun BackupRestoreScreen(
     fun downloadsSongsFrom(provider: ImportSourceType?): Boolean =
         downloadSongsChoice ?: (provider == ImportSourceType.SPOTIFY && !network.isCellular)
 
+    fun songDownloadsFor(provider: ImportSourceType?): ImportedSongDownloads? =
+        if (downloadsSongsFrom(provider)) ImportedSongDownloads(downloadManager, wifiOnly = !network.isCellular) else null
+
     fun confirmImport(
         provider: ImportSourceType?,
         start: () -> Unit,
@@ -613,7 +617,7 @@ fun BackupRestoreScreen(
                         data,
                         targetTitle,
                         destination,
-                        downloadManager.takeIf { downloadsSongsFrom(data.provider) },
+                        songDownloadsFor(data.provider),
                     ).onFailure { error ->
                         val message = importErrorMessage(error)
                         errorDetails = message to emptyList()
@@ -635,7 +639,7 @@ fun BackupRestoreScreen(
             try {
                 clearRetainedPreparationResult()
                 AndroidPlaylistImportTransfer
-                    .startBatch(context, playlistImportManager, imports, downloadManager.takeIf { downloadsSongsFrom(provider) })
+                    .startBatch(context, playlistImportManager, imports, songDownloadsFor(provider))
                     .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
             } finally {
                 isBusy = false

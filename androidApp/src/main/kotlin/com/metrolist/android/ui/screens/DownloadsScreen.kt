@@ -59,6 +59,8 @@ import com.metrolist.shared.generated.resources.download_pause_all
 import com.metrolist.shared.generated.resources.download_paused
 import com.metrolist.shared.generated.resources.download_queue_pending
 import com.metrolist.shared.generated.resources.download_resume_all
+import com.metrolist.shared.generated.resources.download_waiting_connection
+import com.metrolist.shared.generated.resources.download_waiting_wifi
 import com.metrolist.shared.generated.resources.downloading
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.downloads_empty
@@ -74,6 +76,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -275,6 +278,7 @@ private fun DownloadQueueRow(
     modifier: Modifier = Modifier,
 ) {
     val songId = request.song.id
+    val network by PlaybackNetworkStateStore.state.collectAsStateWithLifecycle()
     Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -291,7 +295,13 @@ private fun DownloadQueueRow(
                     }
 
                     DownloadQueueState.QUEUED -> {
-                        stringResource(Res.string.queued)
+                        stringResource(
+                            when {
+                                !network.connected -> Res.string.download_waiting_connection
+                                request.needsWifi(network) -> Res.string.download_waiting_wifi
+                                else -> Res.string.queued
+                            },
+                        )
                     }
 
                     DownloadQueueState.PAUSED -> {
