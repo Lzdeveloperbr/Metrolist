@@ -33,6 +33,9 @@ jobs:
           else
             gh release download "$APK_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern Batuque.apk --dir apk
           fi
+          if [[ -n "${UPDATE_FROM:-}" ]]; then
+            gh release download "$UPDATE_FROM" --repo "$GITHUB_REPOSITORY" --pattern Batuque.apk --dir old
+          fi
           unzip -l apk/Batuque.apk | grep -E "\.so$" || echo "no native libraries"
 
       - name: Allow KVM
