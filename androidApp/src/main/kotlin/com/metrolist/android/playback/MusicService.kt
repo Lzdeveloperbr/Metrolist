@@ -115,6 +115,7 @@ import com.metrolist.shared.discord.PresenceStatus
 import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.playback_error_sign_in_required
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.RadioQueueChip
@@ -175,6 +176,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
+import com.metrolist.shared.youtube.playback.asksForYouTubeSignIn
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.playbackErrorResource
 import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
@@ -2881,9 +2883,13 @@ class MusicService :
                     ),
                 error = playbackFailure,
             )
-            showPlaybackErrorToast(
-                errorReason ?: getString(Res.string.playback_unable_to_play_queued_track),
-            )
+            if (Settings.shared.innerTubeCookie.isBlank() && playbackFailure?.asksForYouTubeSignIn() == true) {
+                PlaybackSnackbarEvents.emitSignInRequired(getString(Res.string.playback_error_sign_in_required))
+            } else {
+                showPlaybackErrorToast(
+                    errorReason ?: getString(Res.string.playback_unable_to_play_queued_track),
+                )
+            }
             if (shouldAdvanceAfterPlaybackFailure(
                     player.wantsPlayback,
                     PlaybackFailureClassifier.fromThrowable(playbackFailure),

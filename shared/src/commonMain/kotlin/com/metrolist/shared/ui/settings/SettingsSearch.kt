@@ -78,6 +78,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
@@ -313,8 +314,8 @@ private fun highlightSearchMatches(
                 append(text.substring(currentIndex, origStart))
                 withStyle(
                     SpanStyle(
-                        color = Color(0xFF211A00),
-                        background = Color(0xFFFFD54F),
+                        color = Color.Black,
+                        background = DefaultThemeColor,
                         fontWeight = FontWeight.SemiBold,
                     ),
                 ) {

@@ -216,7 +216,7 @@ fun VintageClassicControls(
                 onClick = onToggleLike,
                 colors =
                     IconButtonDefaults.iconButtonColors(
-                        contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.error else contentColor,
+                        contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.primary else contentColor,
                     ),
                 modifier = favoriteModifier.size(48.dp).tvFocusHighlight(CircleShape),
                 shapes = IconButtonDefaults.shapes(),

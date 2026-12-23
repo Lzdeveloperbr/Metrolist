@@ -568,8 +568,8 @@ fun SearchScreen(
                 FloatingActionButton(
                     onClick = { navigator.navigate(Screen.Recognition) },
                     shape = RoundedCornerShape(12.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.AudioCapture,

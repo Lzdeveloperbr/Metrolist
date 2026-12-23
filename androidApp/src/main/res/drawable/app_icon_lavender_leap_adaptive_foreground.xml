@@ -1,4 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/app_icon_lavender_leap_foreground"
-    android:inset="12%" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M39.5,34.5V59.5A12.5,12.5 0 0 0 52,72H70.5"
+        android:strokeColor="#FF5A37A6"
+        android:strokeLineCap="round"
+        android:strokeWidth="12" />
+    <path
+        android:fillColor="#FF5A37A6"
+        android:pathData="M54.50,39.99A3.6,3.6 0 0 1 59.90,36.87L74.61,45.38A3.6,3.6 0 0 1 74.61,51.62L59.90,60.13A3.6,3.6 0 0 1 54.50,57.01Z" />
+</vector>

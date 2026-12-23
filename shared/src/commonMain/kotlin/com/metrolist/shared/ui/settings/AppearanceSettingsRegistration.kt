@@ -48,7 +48,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         listOf(
             SettingsChoice(
                 ThemeMode.AUTO.name,
-                stringResource(Res.string.audio_quality_auto),
+                stringResource(Res.string.automatic),
                 preview = { ThemeModePreview(ThemeMode.AUTO) },
             ),
             SettingsChoice(

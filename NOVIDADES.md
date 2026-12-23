@@ -1,0 +1,9 @@
+- O Batuque agora se chama Lanfy, com logo e ícone novos. Suas playlists, curtidas e configurações continuam no lugar.
+- Visual novo: fundo escuro com verde em todo o app. As cores não mudam mais com a capa da música nem com o papel de parede.
+- Tela de abertura e widgets nas mesmas cores, e todos os ícones alternativos refeitos com a logo do Lanfy.
+- Capas novas para Curtidas, Baixados, Meu top 100 e as outras playlists automáticas.
+- Miniplayer cinza com botão verde e títulos mais fáceis de ler no Início e na Pesquisa.
+- O Início agora cumprimenta você: bom dia, boa tarde ou boa noite.
+- Quase 300 textos em português corrigidos.
+- Quando o YouTube pede login para tocar uma música, o app avisa e mostra um botão para entrar.
+- Corrigido o logo que aparecia como um quadrado na tela Sobre e na imagem de compartilhar letras.

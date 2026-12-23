@@ -367,6 +367,8 @@ internal fun PodcastLibraryScreen(
                 icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
                 text = { Text(stringResource(Res.string.shuffle)) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
     }

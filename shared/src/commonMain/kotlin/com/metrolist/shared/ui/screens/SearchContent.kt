@@ -592,8 +592,9 @@ private fun RecentSectionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (progressLabel != null) {
@@ -753,8 +754,9 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.suggestions,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
                                 .widthIn(
@@ -784,8 +786,9 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.recommended,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
                                 .widthIn(
@@ -2172,7 +2175,6 @@ private fun SectionHeader(
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
-    val titleStyle = MaterialTheme.typography.headlineMediumEmphasized
     val rowHeight = 64.dp
 
     Row(
@@ -2185,8 +2187,9 @@ private fun SectionHeader(
     ) {
         Text(
             text = title,
-            style = titleStyle,
-            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }

@@ -63,7 +63,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -83,6 +85,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -262,7 +265,9 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
+import com.metrolist.shared.generated.resources.home_greeting_afternoon
+import com.metrolist.shared.generated.resources.home_greeting_evening
+import com.metrolist.shared.generated.resources.home_greeting_morning
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -389,9 +394,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
@@ -1129,6 +1138,16 @@ fun MetrolistApp(
                             navigator.navigate(page.settingsPage?.let { Screen.SettingsPage(it) } ?: Screen.ListenTogetherBlockedUsers)
                         }
                     }
+                    val signInLabel by rememberUpdatedState(stringResource(Res.string.action_login))
+                    LaunchedEffect(playerBottomSheetState) {
+                        PlaybackSnackbarEvents.signInMessages.collect { message ->
+                            val result = snackbarHostState.showSnackbar(message, signInLabel, duration = SnackbarDuration.Long)
+                            if (result == SnackbarResult.ActionPerformed) {
+                                if (!playerBottomSheetState.isDismissed) playerBottomSheetState.collapseSoft()
+                                navigator.navigate(Screen.Login)
+                            }
+                        }
+                    }
                     val calculateFloatingActionsBottomInset by rememberUpdatedState {
                         if (shouldShowMiniPlayer) {
                             (miniPlayerContentInset() - (miniPlayerCollapsedBound - playerBottomSheetState.value).coerceAtLeast(0.dp))
@@ -1511,7 +1530,7 @@ fun MetrolistApp(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    stringResource(rememberHomeGreeting())
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1648,13 +1667,13 @@ fun MetrolistApp(
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.surface
                                                                     },
                                                                 scrolledContainerColor =
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.surface
                                                                     },
                                                                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                                                                 actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2227,6 +2246,27 @@ private fun TopBarProfileAvatar(
         }
     }
 }
+
+/** Greets by the device clock, read again whenever the app comes back to the foreground. */
+@Composable
+private fun rememberHomeGreeting(): StringResource {
+    var hour by remember { mutableIntStateOf(currentHour()) }
+    LifecycleStartEffect(Unit) {
+        hour = currentHour()
+        onStopOrDispose { }
+    }
+    return when (hour) {
+        in 5..11 -> Res.string.home_greeting_morning
+        in 12..17 -> Res.string.home_greeting_afternoon
+        else -> Res.string.home_greeting_evening
+    }
+}
+
+private fun currentHour(): Int =
+    Clock.System
+        .now()
+        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
+        .hour
 
 @Composable
 private fun AppTitleWithUpdateWarning(

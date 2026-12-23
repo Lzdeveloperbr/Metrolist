@@ -92,6 +92,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.lyricsProviderName
+import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
@@ -345,8 +346,8 @@ internal fun ThemeModePreview(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(8.dp)
-    val light = Color(0xFFF4F1EC)
-    val dark = Color(0xFF292725)
+    val light = Color(0xFFF2F2F2)
+    val dark = Color(0xFF282828)
     Row(modifier.width(72.dp).height(32.dp).clip(shape)) {
         when (mode) {
             ThemeMode.AUTO -> {
@@ -475,9 +476,9 @@ internal fun ThemeSeedColorSetting(
     val presets =
         remember {
             listOf(
-                Color(0xFF6750A4) to Res.string.theme_color_purple,
+                DefaultThemeColor to Res.string.theme_color_green,
                 Color(0xFF006A6A) to Res.string.theme_color_teal,
-                Color(0xFF386A20) to Res.string.theme_color_green,
+                Color(0xFF6750A4) to Res.string.theme_color_purple,
                 Color(0xFF8C4A60) to Res.string.theme_color_rose,
                 Color(0xFF9C4146) to Res.string.theme_color_red,
                 Color(0xFF765A00) to Res.string.theme_color_gold,

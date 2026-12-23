@@ -1076,8 +1076,8 @@ private fun QueueBottomToolbar(
                     onClick = { selectionMenuOpen = true },
                     modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f).navigationPopupSource(),
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                    contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -1103,8 +1103,8 @@ private fun QueueBottomToolbar(
                 onClick = { onEvent(QueueEvent.Dismiss) },
                 modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(

@@ -506,8 +506,8 @@ private fun HomeFloatingActions(
             SmallFloatingActionButton(
                 onClick = onRecognizeMusic,
                 shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.AudioCapture,
@@ -517,6 +517,8 @@ private fun HomeFloatingActions(
             FloatingActionButton(
                 onClick = onShuffle,
                 shape = RoundedCornerShape(12.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.Shuffle,

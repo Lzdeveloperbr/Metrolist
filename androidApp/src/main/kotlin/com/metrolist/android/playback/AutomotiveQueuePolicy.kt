@@ -5,7 +5,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
-import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.shared.deviceconnect.DcRepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
@@ -14,6 +13,7 @@ import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
 import com.metrolist.shared.playback.QueuePlaybackRequest
 import com.metrolist.shared.settings.AutomotiveSongPlaybackMode
+import com.metrolist.shared.youtube.playback.asksForYouTubeSignIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
@@ -84,11 +84,7 @@ internal suspend fun nextOfflineQueueIndex(
 }
 
 internal fun automotivePlaybackErrorCode(error: Throwable?): Int {
-    val requiresLogin =
-        generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }
-            .filterIsInstance<StreamResolveException>()
-            .any { failure -> failure.diagnostics?.attempts?.any { it.outcome == "playability:LOGIN_REQUIRED" } == true }
-    if (requiresLogin) return PlaybackException.ERROR_CODE_AUTHENTICATION_EXPIRED
+    if (error?.asksForYouTubeSignIn() == true) return PlaybackException.ERROR_CODE_AUTHENTICATION_EXPIRED
     return when (PlaybackFailureClassifier.fromThrowable(error)) {
         PlaybackFailureCategory.NETWORK -> PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
         PlaybackFailureCategory.TIMEOUT -> PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT

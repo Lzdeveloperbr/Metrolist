@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="1000"
-    android:viewportHeight="1000">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
     <group
-        android:pivotX="491.7"
-        android:pivotY="507"
-        android:scaleX="0.86"
-        android:scaleY="0.86"
-        android:translateX="8.3"
-        android:translateY="-7">
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.7"
+        android:scaleY="1.7">
+        <path
+            android:pathData="M39.5,34.5V59.5A12.5,12.5 0 0 0 52,72H70.5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="12" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M481.00 220.52 A85.5 85.5 0 0 1 626.96 160.06L851.95 385.05L766.05 470.95L602.50 307.40L602.50 636.23 A85.5 85.5 0 0 1 577.46 696.69L431.83 842.32 A85.5 85.5 0 0 1 310.92 842.32L175.56 706.96 A85.5 85.5 0 0 1 175.56 586.04L316.55 445.05L402.45 530.95L286.90 646.50L369.25 728.85 A3 3 0 0 0 373.50 728.85L481.00 621.35Z" />
+            android:pathData="M54.50,39.99A3.6,3.6 0 0 1 59.90,36.87L74.61,45.38A3.6,3.6 0 0 1 74.61,51.62L59.90,60.13A3.6,3.6 0 0 1 54.50,57.01Z" />
     </group>
 </vector>

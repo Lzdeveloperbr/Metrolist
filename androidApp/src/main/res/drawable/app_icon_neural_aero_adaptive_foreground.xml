@@ -1,4 +1,41 @@
-<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/app_icon_neural_aero_foreground"
-    android:inset="12%" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M39.5,34.5V59.5A12.5,12.5 0 0 0 52,72H70.5"
+        android:strokeLineCap="round"
+        android:strokeWidth="12">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="26"
+                android:endX="54"
+                android:endY="82">
+                <item android:color="#FF6EF3C5" android:offset="0" />
+                <item android:color="#FF55C8F2" android:offset="0.35" />
+                <item android:color="#FFF04FD8" android:offset="0.7" />
+                <item android:color="#FFE978F5" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M54.50,39.99A3.6,3.6 0 0 1 59.90,36.87L74.61,45.38A3.6,3.6 0 0 1 74.61,51.62L59.90,60.13A3.6,3.6 0 0 1 54.50,57.01Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="26"
+                android:endX="54"
+                android:endY="82">
+                <item android:color="#FF6EF3C5" android:offset="0" />
+                <item android:color="#FF55C8F2" android:offset="0.35" />
+                <item android:color="#FFF04FD8" android:offset="0.7" />
+                <item android:color="#FFE978F5" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

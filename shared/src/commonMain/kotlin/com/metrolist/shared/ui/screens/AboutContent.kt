@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
+import com.metrolist.shared.generated.resources.brand_metrolist
 import com.metrolist.shared.generated.resources.brand_telegram
 import com.metrolist.shared.generated.resources.credits_android_designer
 import com.metrolist.shared.generated.resources.credits_android_developer
@@ -85,6 +86,7 @@ fun rememberAboutScreenText(): AboutScreenText =
         discord = sharedStringResource(Res.string.brand_discord),
         telegram = sharedStringResource(Res.string.brand_telegram),
         github = sharedStringResource(Res.string.brand_github),
+        originalProject = sharedStringResource(Res.string.brand_metrolist),
         license = sharedStringResource(Res.string.credits_license_name),
         licenseDescription = sharedStringResource(Res.string.credits_license_desc),
     )
@@ -230,6 +232,7 @@ enum class AboutCommunityLinkKind {
     DISCORD,
     TELEGRAM,
     REPOSITORY,
+    ORIGINAL_PROJECT,
     LICENSE,
 }
 
@@ -240,9 +243,9 @@ data class AboutCommunityLink(
 
 val aboutCommunityLinks: List<AboutCommunityLink> =
     listOf(
-        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.com/invite/zrdbeRG2Mt"),
-        AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
+        // The original project's Discord and Telegram do not support this modified version.
         AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/Lzdeveloperbr/Metrolist"),
+        AboutCommunityLink(AboutCommunityLinkKind.ORIGINAL_PROJECT, "https://github.com/MetrolistGroup/Metrolist"),
     )
 
 val aboutLicenseLink: AboutCommunityLink =
@@ -268,6 +271,7 @@ data class AboutScreenText(
     val discord: String,
     val telegram: String,
     val github: String,
+    val originalProject: String,
     val license: String,
     val licenseDescription: String,
 ) {
@@ -292,6 +296,7 @@ data class AboutScreenText(
             AboutCommunityLinkKind.DISCORD -> discord
             AboutCommunityLinkKind.TELEGRAM -> telegram
             AboutCommunityLinkKind.REPOSITORY -> github
+            AboutCommunityLinkKind.ORIGINAL_PROJECT -> originalProject
             AboutCommunityLinkKind.LICENSE -> license
         }
 }
@@ -309,7 +314,9 @@ internal fun CommunitySection(
                         when (link.kind) {
                             AboutCommunityLinkKind.DISCORD -> MetrolistIconsBrand.Discord
                             AboutCommunityLinkKind.TELEGRAM -> MetrolistIconsBrand.Telegram
-                            AboutCommunityLinkKind.REPOSITORY -> MetrolistIconsBrand.Github
+                            AboutCommunityLinkKind.REPOSITORY,
+                            AboutCommunityLinkKind.ORIGINAL_PROJECT,
+                            -> MetrolistIconsBrand.Github
                             AboutCommunityLinkKind.LICENSE -> MetrolistIcons.Outlined.Info
                         },
                     title = text.communityLabel(link.kind),
