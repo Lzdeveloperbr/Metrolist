@@ -4,16 +4,20 @@ import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeLocale
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.apiOkHttpClient
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.youtube.playback.ExtractionHttpCooldown
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +25,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
@@ -47,8 +50,8 @@ class ImportLiveProbe {
             val engine =
                 OkHttp.create {
                     preconfigured =
-                        OkHttpClient
-                            .Builder()
+                        apiOkHttpClient()
+                            .newBuilder()
                             .addNetworkInterceptor { chain ->
                                 val number = sent.incrementAndGet()
                                 val response = chain.proceed(chain.request())
@@ -62,6 +65,8 @@ class ImportLiveProbe {
                 }
             val client =
                 HttpClient(engine) {
+                    install(HttpFailureLog) { transportHandledByEngine = true }
+                    install(ExtractionHttpCooldown)
                     install(ContentNegotiation) {
                         json(
                             Json {
@@ -74,7 +79,12 @@ class ImportLiveProbe {
                         gzip(0.9F)
                         deflate(0.8F)
                     }
-                    install(HttpTimeout) { requestTimeoutMillis = 30_000 }
+                    install(WebSockets)
+                    install(HttpTimeout) {
+                        requestTimeoutMillis = 30_000
+                        connectTimeoutMillis = 15_000
+                        socketTimeoutMillis = 30_000
+                    }
                 }
             val tube = InnerTube(client)
             tube.locale = YouTubeLocale(gl = "BR", hl = "pt")
@@ -82,7 +92,7 @@ class ImportLiveProbe {
             try {
                 val failed = AtomicInteger()
                 val next = AtomicInteger()
-                val queries = rows.filter { it[4] == "This Is Frank Ocean" || it[4] == "All Out 80s" }.map { "${it[0]} ${it[1]} ${it[2]}" }
+                val queries = rows.map { "${it[0]} ${it[1]} ${it[2]}" } + rows.map { "${it[0]} ${it[1]}" } + rows.map { it[0] }
                 coroutineScope {
                     repeat(4) {
                         launch(Dispatchers.IO) {
@@ -97,7 +107,7 @@ class ImportLiveProbe {
                                 } catch (error: Exception) {
                                     val count = failed.incrementAndGet()
                                     say("FAIL $index (${query.length}) $query: ${error::class.qualifiedName}: ${error.message}")
-                                    if (count <= 2) say(error.stackTraceToString().lines().take(30).joinToString("\n"))
+                                    if (count <= 2) say(error.stackTraceToString().lines().take(60).joinToString("\n"))
                                 }
                             }
                         }
