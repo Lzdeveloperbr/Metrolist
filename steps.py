@@ -44,29 +44,8 @@ def search(words):
 
 
 log("install", adb("install", "-r", "-g", "apk/Batuque.apk", timeout=240).strip()); launch(12); onboard()
-nav("Pesquisar"); shot("pesquisar"); nav("Início")
-search("samba"); shot("resultados")
-tap("Reproduzir", wait=3); shot("mini_carregando")
-for i in range(45):
-    if find("pediu login", "Erro de repro", exact=False) is not None:
-        shot("aviso"); note("aviso"); log("notice after", i); break
-    time.sleep(0.8)
-else:
-    log("no playback message"); note("sem_aviso")
-if tap("Entrar", exact=True, wait=8): shot("tela_de_login"); note("tela_de_login"); back(); time.sleep(2)
-shot("mini_player")
-prev = find("Anterior")
-if prev is not None:
-    tap_xy(W // 4, center(prev)[1], wait=5); shot("player")
-    if tap("Fila", wait=4): shot("fila"); back()
-    if tap("Mais opções", wait=4): shot("menu_player"); back()
-    back(); time.sleep(2)
-if tap("Álbuns, chip", exact=False, wait=6):
-    tap_xy(540, 520, wait=8); shot("album"); back()
-for _ in range(3):
-    if find("Biblioteca") is not None: break
-    back()
-nav("Início"); tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3); shot("aparencia")
+nav("Início")
+tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3); shot("aparencia")
 if tap("Modo do tema", wait=2):
     shot("modo_tema"); note("modo_tema")
     if tap("Claro", wait=3):
@@ -79,12 +58,15 @@ if tap("Ícone do aplicativo", "Ícone do app", exact=False, wait=3):
     shot("icones"); sh("input swipe 540 1500 540 1100 300"); time.sleep(1); shot("icones_2"); back()
 for _ in range(4): swipe_up(wait=0.6)
 shot("aparencia_fim"); note("aparencia_fim")
-back(); back()
+back(); time.sleep(1)
+for _ in range(4): swipe_up(wait=0.6)
+if tap("Atualizações", wait=5): shot("atualizacoes"); back()
+for _ in range(6): sh("input swipe 540 700 540 1900 250"); time.sleep(0.5)
+back(); time.sleep(1); nav("Início")
+tap("Perfil", wait=3)
+if tap("Entrar", wait=6):
+    for i in range(4): shot(f"login_{i}"); time.sleep(5)
+    note("login"); back()
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
-prev = find("Anterior")
-if prev is not None:
-    tap_xy(W // 4, center(prev)[1], wait=5)
-    if tap("Letras", wait=8): shot("letras"); note("letras")
-open(f"{OUT}/crash.txt", "a").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
