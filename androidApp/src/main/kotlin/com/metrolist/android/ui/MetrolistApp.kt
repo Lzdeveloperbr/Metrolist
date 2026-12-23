@@ -665,6 +665,13 @@ fun MetrolistApp(
                 delay(1.hours)
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
+                    val installsAutomatically =
+                        Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)
+                    if (!installsAutomatically && Settings.shared.updatePromptVersion != release.updateKey) {
+                        Settings.shared.updatePromptVersion = release.updateKey
+                        Settings.shared.launchesSinceUpdatePrompt = 0
+                        updatePrompt = release
+                    }
                     updateScope.launch {
                         AppUpdateManager.autoInstall(
                             context,

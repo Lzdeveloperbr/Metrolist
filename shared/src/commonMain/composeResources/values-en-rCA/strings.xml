@@ -125,7 +125,7 @@
     <string name="upload_unsupported_type">Unsupported file type. Use mp3, m4a, wma, flac, or ogg.</string>
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_palette_style_summary">Change how the app combines generated theme colours</string>
-    <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps</string>
+    <string name="settings_stop_on_close_summary">Stop playback when Batuque is swiped out of recent apps</string>
     <string name="settings_resume_prompt_summary">Ask before resuming the saved queue when the app starts</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
