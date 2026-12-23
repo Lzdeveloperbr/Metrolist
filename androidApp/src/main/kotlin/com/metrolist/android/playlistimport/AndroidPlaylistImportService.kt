@@ -17,6 +17,7 @@ import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
+import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -220,12 +221,8 @@ object AndroidPlaylistImportTransfer {
                         result.importedTracks,
                         result.failures.size,
                     )
-                throw IllegalStateException(
-                    summary + "\n\n" +
-                        result.failures.joinToString("\n") { (name, error) ->
-                            "$name: ${error.message ?: context.getString(R.string.import_error_generic)}"
-                        },
-                )
+                val details = result.failures.map { (name, error) -> "$name: ${context.importFailureMessage(error)}" }
+                throw IllegalStateException(summary + "\n\n" + details.joinToString("\n"))
             }
             ImportProgressState.Completed(
                 playlistTitle = title,
@@ -381,6 +378,10 @@ object AndroidPlaylistImportTransfer {
     const val EXTRA_REQUEST_ID = "request_id"
 }
 
+// The message of an ImportException names its key, which is not text for people.
+private suspend fun Context.importFailureMessage(error: Throwable): String =
+    if (error.message == null) getString(R.string.import_error_generic) else importErrorMessage(error)
+
 class AndroidPlaylistImportService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -502,7 +503,7 @@ class AndroidPlaylistImportService : Service() {
                         replayPreparation = false,
                     )
                 } catch (error: Throwable) {
-                    failRequest(request, error)
+                    failRequest(request, error, importFailureMessage(error))
                 }
             }
         runningJob = job
@@ -544,8 +545,8 @@ class AndroidPlaylistImportService : Service() {
     private fun failRequest(
         request: AndroidPlaylistImportTransfer.PendingRequest,
         error: Throwable,
+        message: String = error.message ?: getString(R.string.import_error_generic),
     ) {
-        val message = error.message ?: getString(R.string.import_error_generic)
         val failed = ImportProgressState.Failed(message, error)
         PlaylistImportStatusManager.fail(request.statusId, failed)
         AndroidPlaylistImportNotifier.showFailure(this, request.playlistTitle, message)

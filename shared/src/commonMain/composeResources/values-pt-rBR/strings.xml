@@ -2391,9 +2391,9 @@
     <string name="like_all">Curtir tudo</string>
     <string name="dislike_all">Marcar tudo como 'Não gostei'</string>
     <plurals name="import_review_playlists">
-        <item quantity="one">Analisar %1$s playlist</item>
-        <item quantity="many">Analisar %1$s playlists</item>
-        <item quantity="other">Analisar %1$s playlists</item>
+        <item quantity="one">Revisar playlist do %1$s</item>
+        <item quantity="many">Revisar playlists do %1$s</item>
+        <item quantity="other">Revisar playlists do %1$s</item>
     </plurals>
     <string name="new_badge">Novo</string>
     <string name="import_error_playlist_tracks_unavailable">Não foi possível carregar as músicas da playlist do %1$s. Exporte a playlist e cole a lista de músicas.</string>
