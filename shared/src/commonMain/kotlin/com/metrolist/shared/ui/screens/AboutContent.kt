@@ -313,10 +313,13 @@ internal fun CommunitySection(
                     icon =
                         when (link.kind) {
                             AboutCommunityLinkKind.DISCORD -> MetrolistIconsBrand.Discord
+
                             AboutCommunityLinkKind.TELEGRAM -> MetrolistIconsBrand.Telegram
+
                             AboutCommunityLinkKind.REPOSITORY,
                             AboutCommunityLinkKind.ORIGINAL_PROJECT,
                             -> MetrolistIconsBrand.Github
+
                             AboutCommunityLinkKind.LICENSE -> MetrolistIcons.Outlined.Info
                         },
                     title = text.communityLabel(link.kind),
