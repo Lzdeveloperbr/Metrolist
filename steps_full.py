@@ -12,6 +12,7 @@ sh("settings put system screen_off_timeout 1800000; svc power stayon true; input
 sh("setprop persist.sys.timezone America/Sao_Paulo")
 log("install", adb("install", "-r", "-g", "apk/Batuque.apk", timeout=240).strip())
 sh("logcat -c")
+LIVE = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=open(f"{OUT}/live.txt", "wb"), stderr=subprocess.STDOUT)
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 for i in range(5):
     time.sleep(0.25); shot(f"abertura_{i}")
@@ -28,15 +29,18 @@ tap_xy(x, y)
 sh("input text 'samba'"); time.sleep(2)
 sh("input keyevent 66"); time.sleep(7); shot("resultados")
 tap("Reproduzir")
-for i in range(6):
-    time.sleep(3); shot(f"apos_tocar_{i}")
+for i in range(24):
+    time.sleep(2.5)
+    ns = nodes()
+    if i in (0, 3) : shot(f"apos_tocar_{i}")
+    if any("login" in (n.get("text") or "") or "Erro de repro" in (n.get("text") or "") for n in ns):
+        shot("aviso"); break
 note("apos_tocar")
 W, H = map(int, re.findall(r"\d+", sh("wm size"))[:2])
 prev = find("Anterior")
 if prev is not None:
     y = center(prev)[1]
     tap_xy(W // 4, y, wait=5); shot("player"); note("player")
-    if tap("Letras", "Letra", "Mostrar letras", wait=7, exact=False): shot("letras"); note("letras"); back()
     if tap("Fila", "Fila de reprodução", "A seguir", wait=4, exact=False): shot("fila"); note("fila"); back()
     back(); time.sleep(2)
 shot("depois_do_player")
@@ -77,4 +81,14 @@ sh("input keyevent 3"); time.sleep(3); shot("tela_inicial")
 sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot("gaveta")
 open(f"{OUT}/logcat.txt", "w").write(sh("logcat -d -v time *:W", timeout=90)[-400000:])
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1"); time.sleep(4)
+prev = find("Anterior")
+if prev is not None:
+    tap_xy(W // 4, center(prev)[1], wait=5)
+    if tap("Letras", wait=5):
+        shot("letras"); time.sleep(5); shot("letras_2"); note("letras")
+log("emulator alive", subprocess.run("pgrep -fa 'avd phone' | head -3; free -m | head -2; dmesg 2>/dev/null | tail -5", shell=True, capture_output=True, text=True).stdout)
+LIVE.terminate()
+raw = open(f"{OUT}/live.txt", "rb").read()
+open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
 log("done")
