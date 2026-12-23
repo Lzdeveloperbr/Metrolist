@@ -1,0 +1,137 @@
+log("device", sh("getprop ro.product.cpu.abilist").strip())
+adb("root"); time.sleep(4); adb("wait-for-device")
+sh("setprop persist.sys.locale pt-BR; settings put system system_locales pt-BR; setprop persist.sys.timezone America/Sao_Paulo")
+sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0")
+sh("stop; sleep 2; start"); time.sleep(10)
+for _ in range(90):
+    if sh("getprop sys.boot_completed").strip() == "1" and "mCurrentFocus" in sh("dumpsys window | grep mCurrentFocus"):
+        break
+    time.sleep(2)
+time.sleep(8)
+sh("settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82")
+sh("setprop persist.sys.timezone America/Sao_Paulo")
+sh("logcat -c")
+LIVE = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=open(f"{OUT}/live.txt", "wb"), stderr=subprocess.STDOUT)
+W, H = map(int, re.findall(r"\d+", sh("wm size"))[:2])
+
+
+def launch(wait=8):
+    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1"); time.sleep(wait)
+
+
+def onboard():
+    for label in ("Iniciar configuração", "Sim", "Continuar", "Continuar", "Finalizar"):
+        if not tap(label, wait=3, tries=3):
+            note("parado"); shot("parado")
+    time.sleep(12)
+
+
+
+
+def nav(label, wait=3):
+    """Taps the entry of the bottom bar, not a button with the same name higher up."""
+    c = [center(n) for n in nodes() if label in ((n.get("text") or "").strip(), (n.get("content-desc") or "").strip())]
+    c = [p for p in c if p[1] > H * 0.88]
+    if not c: log("no nav", label); return False
+    tap_xy(*max(c, key=lambda p: p[1]), wait=wait); return True
+
+
+
+import collections, io, json, sqlite3, tarfile
+
+
+def saved(name):
+    """Writes down the services, notifications, playlists and download queue at this moment."""
+    raw = adb("exec-out", f"tar -C /data/data/{PKG} -cf - databases files/datastore 2>/dev/null", binary=True, timeout=120)
+    lines = [f"== {name}"]
+    lines += [l.strip()[:420] for l in sh(f"dumpsys activity services {PKG}").splitlines()
+              if re.search(r"\* ServiceRecord|isForeground=|nfoAllowStart|allowStartForeground=", l)]
+    lines += ["  aviso: " + l.strip()[:200] for l in sh("dumpsys notification --noredact").splitlines()
+              if re.search(r"NotificationRecord\(.*" + PKG + r"|android\.(title|text)=", l)][:24]
+    try:
+        with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+            t.extractall("dados", filter="data")
+        db = sqlite3.connect("dados/databases/song.db")
+        for row in db.execute("SELECT p.id, p.name, p.isLocal, COUNT(m.songId) FROM playlist p LEFT JOIN playlist_song_map m ON m.playlistId = p.id GROUP BY p.id"):
+            lines.append(f"  playlist: {row}")
+        db.close()
+        prefs = open("dados/files/datastore/settings.preferences_pb", "rb").read().decode("utf-8", "replace")
+        at = prefs.find('[{"song":')
+        queue = json.JSONDecoder().raw_decode(prefs[at:])[0] if at >= 0 else []
+        lines.append(f"  fila: {len(queue)} {dict(collections.Counter(q.get('state', 'QUEUED') for q in queue))}")
+        for q in queue[:30]:
+            s = q["song"]
+            artists = ", ".join(a["name"] for a in s.get("artists", []))
+            lines.append(f"    {q.get('state', 'QUEUED')} | {s['title']} | {artists} | {q.get('playlistIds')} | {q.get('requestedSeparately')} | {(q.get('lastError') or '')[:110]}")
+        kept = re.search(r'\["(?:LP|PL)[^\]]*\]', prefs)
+        lines.append(f"  playlists baixadas: {kept[0] if kept else None}")
+    except Exception as e:
+        lines.append(f"  erro ao ler: {e!r}")
+    with open(f"{OUT}/estado.txt", "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    log("saved", name)
+
+
+def field():
+    return next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
+
+
+def wait_for(*labels, limit=60, exact=True):
+    end = time.time() + limit
+    while time.time() < end:
+        if find(*labels, exact=exact) is not None: return True
+        time.sleep(1.5)
+    log("never came", labels); return False
+
+
+def open_transfer(name):
+    nav("Biblioteca"); tap("Nova playlist", wait=2, tries=3); shot(name + "_menu"); note(name + "_menu")
+    tap("Transferir do Spotify", wait=4, tries=2)
+
+
+log("install", adb("install", "-r", "-g", "app.apk", timeout=240).strip()); launch(12); onboard()
+sh(f"pm revoke {PKG} android.permission.POST_NOTIFICATIONS"); time.sleep(2); launch(10)
+
+# 1. A public link, with the real Spotify
+open_transfer("link"); shot("transferir"); note("transferir")
+sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5); shot("deitado")
+sh("settings put system user_rotation 0"); time.sleep(5)
+f = field()
+if f is not None:
+    tap_xy(*center(f)); sh("input text 'https://open.spotify.com/album/1El3k8dU3sKyoGUeuyrolH'"); time.sleep(2)
+    if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
+    shot("link_colado"); tap("Iniciar importação", wait=3, tries=2)
+wait_for("Baixar para ouvir offline", limit=40); shot("destino"); note("destino")
+tap("Baixar para ouvir offline", wait=2); shot("destino_sem_baixar"); tap("Baixar para ouvir offline", wait=2)
+tap("Iniciar importação", wait=3); shot("permissao"); note("permissao")
+tap("Permitir", "Allow", wait=2)
+for i in range(5): shot(f"importando_{i}"); time.sleep(5)
+saved("link"); note("link_depois"); shot("link_depois")
+back(wait=3); nav("Biblioteca"); shot("biblioteca"); tap("Breach", wait=6, exact=False); shot("playlist"); note("playlist"); back(wait=3)
+if tap("Downloads", wait=4): shot("downloads"); note("downloads"); back(wait=2)
+
+# 2. A whole account, with the local stand-in
+sh(f"am force-stop {PKG}")
+print(subprocess.run(["bash", "fakespotify.sh"], capture_output=True, text=True))
+subprocess.Popen(["sudo", "python3", "-u", "fakespotify.py"], stdout=open(f"{OUT}/falso.txt", "w"), stderr=subprocess.STDOUT)
+time.sleep(4); launch(12)
+open_transfer("conta"); shot("conta_transferir")
+tap("Entrar na minha conta do Spotify", wait=4)
+if wait_for("Selecionar tudo", limit=60):
+    shot("escolher"); note("escolher"); tap("Selecionar tudo", wait=2); shot("escolher_tudo")
+    tap("Revisar (4)", wait=3); wait_for("Baixar para ouvir offline", limit=60); shot("revisar"); note("revisar")
+    tap("Iniciar importação", wait=1); sh("input keyevent 3"); time.sleep(1)
+    for i in range(8): time.sleep(8); saved(f"fundo_{i}")
+    sh("cmd statusbar expand-notifications"); time.sleep(3); shot("avisos"); sh("cmd statusbar collapse"); time.sleep(2)
+    launch(6); shot("volta"); note("volta"); back(wait=3)
+    nav("Biblioteca"); shot("conta_biblioteca"); note("conta_biblioteca")
+    if tap("Downloads", wait=4): shot("conta_downloads"); note("conta_downloads"); back(wait=2)
+    tap("Sertanejo", wait=6, exact=False); shot("conta_playlist"); note("conta_playlist"); back(wait=2)
+else:
+    shot("sem_lista"); note("sem_lista")
+open_transfer("de_novo"); shot("de_novo_transferir"); note("de_novo_transferir")
+back(wait=3); shot("so_importar"); note("so_importar")
+subprocess.run(["sudo", "pkill", "-f", "fakespotify.py"])
+open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
+log("done"); LIVE.terminate()
+raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-1500000:])
