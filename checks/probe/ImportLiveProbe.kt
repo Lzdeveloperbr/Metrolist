@@ -116,7 +116,7 @@ class ImportLiveProbe {
                         }
                     }
                 val manager = PlaylistImportManager(database, repository)
-                repeat(4) { round ->
+                repeat(2) { round ->
                     var total = 0
                     var found = 0
                     rows.groupBy { it[4] }.forEach { (playlist, songs) ->

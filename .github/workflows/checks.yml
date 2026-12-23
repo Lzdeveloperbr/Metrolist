@@ -121,7 +121,7 @@ jobs:
           : > "$PROBE_OUT"
           echo "=== PROBE"
           tail -n +1 -f "$PROBE_OUT" &
-          timeout 2700 ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue > "$RUNNER_TEMP/probe-gradle.txt" 2>&1 || true
+          timeout 1700 ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue > "$RUNNER_TEMP/probe-gradle.txt" 2>&1 || true
           sleep 2
           kill %1
           rm "$probe"
