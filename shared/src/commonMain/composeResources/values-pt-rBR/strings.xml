@@ -44,7 +44,7 @@
     <string name="most_viewed_videos">Videoclipes mais vistos</string>
     <!-- Search -->
     <string name="search">Pesquisar</string>
-    <string name="search_library">Busque em sua biblioteca</string>
+    <string name="search_library">Buscar na biblioteca</string>
     <string name="filter_library">Biblioteca</string>
     <string name="filter_downloaded">Baixados</string>
     <string name="filter_all">Tudo</string>
@@ -190,7 +190,7 @@
     <!-- Snackbar -->
     <string name="undo">Desfazer</string>
     <!-- Player -->
-    <string name="lyrics_not_found">A letra não foi encontrada</string>
+    <string name="lyrics_not_found">Letra não encontrada</string>
     <string name="sleep_timer">Temporizador para dormir</string>
     <string name="sleep_timer_end_current_song">Fim da música atual</string>
     <string name="sleep_timer_fade_out_enabled">O áudio irá diminuir durante o minuto final.</string>
@@ -435,7 +435,7 @@
     <string name="settings_storage_data">Armazenamento e dados</string>
     <string name="settings_backup_restore_description">Salve sua biblioteca ou importe-a de outros aplicativos</string>
     <string name="settings_application_about">Aplicativo e informações</string>
-    <string name="settings_open_supported_links_title">Abrir links suportados</string>
+    <string name="settings_open_supported_links_title">Abrir links do YouTube</string>
     <string name="settings_updates_title">Atualizações</string>
     <string name="settings_updates_available_description">Uma nova atualização do Batuque está disponível</string>
     <string name="settings_about_title">Sobre o Batuque</string>
@@ -456,9 +456,9 @@
     <string name="devtools_playback_log_export_failed">Não foi possível exportar o registro do aplicativo</string>
     <string name="devtools_playback_log_share_title">Exportar registro do aplicativo</string>
     <string name="settings_search_placeholder">Buscar configurações</string>
-    <string name="settings_search_no_results">Nenhuma configuração foi encontrada</string>
+    <string name="settings_search_no_results">Nenhuma configuração encontrada</string>
     <string name="settings_search_no_results_desc">Não foram encontradas correspondências para %1$s</string>
-    <string name="search_no_results">Nenhum resultado foi encontrado</string>
+    <string name="search_no_results">Nenhum resultado encontrado</string>
     <string name="back">Voltar</string>
     <!-- Appearance Settings -->
     <string name="appearance_title">Aparência</string>
@@ -610,7 +610,7 @@
     <string name="lyrics_display">Exibição</string>
     <string name="lyrics_accessibility">Acessibilidade</string>
     <string name="lyrics_active_by_real_timing">Destacar a letra conforme o tempo</string>
-    <string name="lyrics_active_by_real_timing_description">Destacar cada linha apenas durante o seu próprio tempo, mesmo quando as linhas se sobrepõem</string>
+    <string name="lyrics_active_by_real_timing_description">Destaca cada linha só durante o tempo dela, mesmo quando as linhas se sobrepõem</string>
     <string name="lyrics_progressive_blur">Desfoque progressivo da letra</string>
     <string name="lyrics_progressive_blur_description">Desfocar gradualmente as linhas em direção às bordas, mantendo a linha atual nítida</string>
     <string name="lyrics_plus_lighter">Clarear a letra</string>
@@ -650,7 +650,7 @@
     <string name="android_auto_youtube_playlist">Playlist do YouTube</string>
     <string name="android_auto_driving_playlists">Playlists para dirigir</string>
     <string name="android_auto_song_playback_mode">Reprodução ao selecionar música na pesquisa</string>
-    <string name="android_auto_song_playback_mode_desc">Escolha o que toca ao clicar em uma música nos resultados da pesquisa</string>
+    <string name="android_auto_song_playback_mode_desc">Escolha o que toca ao selecionar uma música nos resultados da pesquisa</string>
     <string name="android_auto_play_queue">Fila dos resultados da pesquisa</string>
     <string name="android_auto_play_single_song">Somente a música selecionada</string>
     <string name="android_auto_play_radio">Mix de rádio a partir da música selecionada</string>
@@ -1275,7 +1275,7 @@
     <string name="search_recognized_songs">Pesquisar músicas</string>
     <string name="search_songs">Pesquisar músicas</string>
     <string name="search_episodes">Buscar episódios</string>
-    <string name="search_songs_artists_podcasts">Pesquisar músicas, artistas, podcasts</string>
+    <string name="search_songs_artists_podcasts">Músicas, artistas, podcasts</string>
     <string name="see_all">Ver tudo</string>
     <string name="select_all">Selecionar tudo</string>
     <string name="select_track_by_artist">Selecionar %1$s, de %2$s</string>
@@ -1547,7 +1547,7 @@
     <string name="disconnect_cast">Desconectar</string>
     <string name="cast_listen_together_active">Saia do Ouvir em Conjunto antes de transmitir.</string>
     <string name="cast_device_description_url">URL de descrição do aparelho</string>
-    <string name="cast_device_description_url_hint">Use a URL de descrição do aparelho HTTP do renderizador com seu endereço IPv4 privado. Nomes de host não são suportados.</string>
+    <string name="cast_device_description_url_hint">Use a URL HTTP de descrição do aparelho com o endereço IPv4 da rede local. Nomes de host não são aceitos.</string>
     <string name="cast_permission_required">É necessário acesso à rede local para encontrar dispositivos de transmissão.</string>
     <string name="cast_no_media">Selecione uma música antes de transmitir.</string>
     <string name="cast_unsupported_stream">Essa música não tem um stream compatível com transmissão.</string>
@@ -1769,8 +1769,8 @@
     <string name="settings_layout_stage">Estágio</string>
     <string name="settings_floating_search">Pesquisa flutuante</string>
     <string name="settings_floating_search_description">Abrir a pesquisa no pop-up de destaque</string>
-    <string name="settings_system_window_frame">Frame da janela do sistema</string>
-    <string name="settings_system_window_frame_description">Use o frame da janela do sistema ao invés de decorações customizadas. Requer uma reinicialização.</string>
+    <string name="settings_system_window_frame">Moldura da janela do sistema</string>
+    <string name="settings_system_window_frame_description">Usa a moldura da janela do sistema em vez da personalizada. É preciso reiniciar o app.</string>
     <string name="settings_disable_wayland_fix">Desativar a correção de escala do Wayland</string>
     <string name="settings_disable_wayland_fix_description">Desativa a detecção de escala automática para sessões do Wayland. Requer uma reinicialização.</string>
     <string name="settings_crop_album_art">Cortar a arte do álbum</string>
@@ -2000,7 +2000,7 @@
     <string name="lyrics_menu">Menu de letras</string>
     <string name="make_available_offline">Disponibilizar para reprodução offline</string>
     <string name="media_details">Detalhes da mídia</string>
-    <string name="no_provider_results_found">Nenhum resultado do provedor foi encontrado</string>
+    <string name="no_provider_results_found">Nenhuma fonte trouxe resultados</string>
     <string name="remove_from_playlist">Remover da playlist</string>
     <string name="remove_from_saved_podcasts">Remover dos podcasts salvos</string>
     <string name="romanize_track">Romanizar faixa</string>
@@ -2217,7 +2217,7 @@
     <string name="import_notification_success">Foram importadas %1$d músicas para "%2$s"</string>
     <string name="import_notification_partial">Foram importadas %1$d músicas para "%2$s" (%3$d não foram encontradas)</string>
     <string name="import_notification_failed">Falha ao importar "%1$s": %2$s</string>
-    <string name="import_error_unsupported_link">Este link não é reconhecido ou não suportado.</string>
+    <string name="import_error_unsupported_link">Este link não foi reconhecido ou não é compatível.</string>
     <string name="import_error_empty_playlist">A playlist não possui músicas importáveis.</string>
     <string name="import_error_load_failed">Falha ao carregar a playlist: %1$s</string>
     <string name="import_error_details_title">Detalhes e erros de importação</string>

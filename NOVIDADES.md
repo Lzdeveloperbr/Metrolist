@@ -3,7 +3,7 @@
 - Capas novas para Curtidas, Baixadas, Top 100 e as outras playlists automáticas.
 - Miniplayer cinza com botão verde e títulos mais fáceis de ler no Início e na Pesquisa.
 - O Início agora cumprimenta você: bom dia, boa tarde ou boa noite.
-- Mais de 270 textos em português corrigidos.
+- Quase 300 textos em português corrigidos.
 - Quando o YouTube pede login para tocar uma música, o app avisa e mostra um botão para entrar.
 - Todos os ícones alternativos foram refeitos com o símbolo do Batuque.
 - Corrigido o logo que aparecia como um quadrado na tela Sobre e na imagem de compartilhar letras.
