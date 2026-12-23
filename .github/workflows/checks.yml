@@ -56,13 +56,13 @@ jobs:
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
         run: >-
-          ./gradlew :shared:desktopTest --tests '*SpotifyImportTest' --tests '*SpotifyUrlPlaylistImporterTest'
+          ./gradlew :shared:desktopTest --tests '*SpotifyImportTest' --tests '*SpotifyUrlPlaylistImporterTest' --tests '*PlaylistCopyImportTest'
           --no-daemon --continue
 
       - name: Results
         if: always()
         run: |
-          for f in shared/build/test-results/desktopTest/*Spotify*.xml; do
+          for f in shared/build/test-results/desktopTest/*Spotify*.xml shared/build/test-results/desktopTest/*PlaylistCopy*.xml; do
             [[ -f "$f" ]] && grep -oE '<testsuite [^>]*>' "$f"
           done || true
 
@@ -82,7 +82,7 @@ jobs:
           : > "$PROBE_OUT"
           echo "=== PROBE"
           tail -n +1 -f "$PROBE_OUT" &
-          timeout 780 ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue > "$RUNNER_TEMP/probe-gradle.txt" 2>&1 || true
+          timeout 1300 ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue > "$RUNNER_TEMP/probe-gradle.txt" 2>&1 || true
           sleep 2
           kill %1
           rm "$probe"
@@ -95,4 +95,4 @@ jobs:
           CI: 'false'
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck --no-daemon --continue
+        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck :desktopApp:ktlintCheck :desktopApp:compileKotlinJvm --no-daemon --continue

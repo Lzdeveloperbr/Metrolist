@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeLocale
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.network.ErrorResponseLength
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.apiOkHttpClient
 import com.metrolist.shared.playlistimport.ImportSourceType
@@ -84,6 +85,7 @@ class ImportLiveProbe {
                 HttpClient(engine) {
                     install(HttpFailureLog) { transportHandledByEngine = true }
                     install(ExtractionHttpCooldown)
+                    install(ErrorResponseLength)
                     install(ContentNegotiation) {
                         json(
                             Json {
@@ -116,7 +118,7 @@ class ImportLiveProbe {
                         }
                     }
                 val manager = PlaylistImportManager(database, repository)
-                repeat(4) { round ->
+                repeat(3) { round ->
                     var total = 0
                     var found = 0
                     rows.groupBy { it[4] }.forEach { (playlist, songs) ->
@@ -124,7 +126,9 @@ class ImportLiveProbe {
                         val started = System.currentTimeMillis()
                         val matches =
                             try {
-                                manager.resolveImportTracks(tracks, null, ImportSourceType.SPOTIFY)
+                                manager.resolveImportTracks(tracks, null, ImportSourceType.SPOTIFY) { resolved, count, _, waiting ->
+                                    if (waiting) say("${clock()} waiting at $resolved of $count")
+                                }
                             } catch (error: CancellationException) {
                                 throw error
                             } catch (error: Exception) {
