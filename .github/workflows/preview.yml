@@ -47,13 +47,17 @@ jobs:
           set -euo pipefail
           source ./source.env
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           image="system-images;android-${API:-34};google_apis;x86_64"
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install "$image" emulator platform-tools > sdk.log 2>&1 || (tail -20 sdk.log; exit 1)
           echo no | avdmanager create avd -n phone -k "$image" -d pixel_6 --force
-          printf 'hw.ramSize=4096\ndisk.dataPartition.size=6G\nhw.keyboard=yes\n' >> "$HOME/.android/avd/phone.avd/config.ini" || true
+          printf 'hw.ramSize=4096\ndisk.dataPartition.size=6G\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 4096 -cores 4 > emulator.log 2>&1 &
-          timeout 300 adb wait-for-device
+          sleep 15
+          pgrep -f "avd phone" > /dev/null || (cat emulator.log; exit 1)
+          timeout 180 adb wait-for-device
           for i in $(seq 1 150); do
             [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
             sleep 2
