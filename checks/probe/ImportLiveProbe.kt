@@ -3,12 +3,10 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeLocale
 import com.metrolist.shared.db.getDatabaseBuilder
-import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.apiOkHttpClient
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportManager
-import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.ExtractionHttpCooldown
 import com.russhwolf.settings.MapSettings
@@ -21,7 +19,7 @@ import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -30,6 +28,8 @@ import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import java.util.zip.GZIPInputStream
 
 /** Temporary: runs the import rule against YouTube Music. Copied into the checkout by the workflow, never merged. */
 class ImportLiveProbe {
@@ -45,8 +45,13 @@ class ImportLiveProbe {
             Files.deleteIfExists(path)
             val database = getDatabaseBuilder(path.toFile()).build()
             Settings.replaceSharedForTest(Settings(MapSettings()))
+            val begin = System.currentTimeMillis()
+
+            fun clock() = "%6.1fs".format((System.currentTimeMillis() - begin) / 1000.0)
             val answers = ConcurrentHashMap<String, AtomicInteger>()
             val sent = AtomicInteger()
+            val bad = AtomicInteger()
+            val spent = AtomicLong()
             val engine =
                 OkHttp.create {
                     preconfigured =
@@ -54,13 +59,25 @@ class ImportLiveProbe {
                             .newBuilder()
                             .addNetworkInterceptor { chain ->
                                 val number = sent.incrementAndGet()
-                                val response = chain.proceed(chain.request())
-                                val headers = listOf("Content-Length", "Content-Encoding", "Transfer-Encoding", "Retry-After", "Content-Type")
-                                val shape = "${response.code} ${headers.map { "$it=${response.header(it)?.let { v -> if (it == "Content-Length") "yes" else v }}" }}"
-                                if (answers.computeIfAbsent(shape) { AtomicInteger() }.incrementAndGet() <= 4 || response.code >= 400) {
-                                    say("HTTP #$number ${chain.request().url.encodedPath} request=${chain.request().body?.contentLength()}B -> ${response.code} ${headers.map { "$it=${response.header(it)}" }}")
+                                val start = System.nanoTime()
+                                try {
+                                    val response = chain.proceed(chain.request())
+                                    spent.addAndGet((System.nanoTime() - start) / 1_000_000)
+                                    answers.computeIfAbsent("${response.code}") { AtomicInteger() }.incrementAndGet()
+                                    if (response.code >= 400 && bad.incrementAndGet() <= 25) {
+                                        val raw = response.peekBody(4096).bytes()
+                                        val body =
+                                            runCatching {
+                                                if (response.header("Content-Encoding") == "gzip") GZIPInputStream(raw.inputStream()).readBytes() else raw
+                                            }.getOrDefault(raw)
+                                        say("${clock()} HTTP #$number -> ${response.code} ${response.headers.filter { it.first.lowercase() !in setOf("set-cookie", "permissions-policy", "accept-ch", "p3p") }.joinToString { "${it.first}=${it.second.take(60)}" }} | ${String(body).replace(Regex("\\s+"), " ").take(500)}")
+                                    }
+                                    response
+                                } catch (error: Exception) {
+                                    answers.computeIfAbsent(error::class.simpleName.orEmpty()) { AtomicInteger() }.incrementAndGet()
+                                    if (bad.incrementAndGet() <= 25) say("${clock()} HTTP #$number -> $error after ${(System.nanoTime() - start) / 1_000_000}ms")
+                                    throw error
                                 }
-                                response
                             }.build()
                 }
             val client =
@@ -90,52 +107,38 @@ class ImportLiveProbe {
             tube.locale = YouTubeLocale(gl = "BR", hl = "pt")
             val repository = YouTubeRepository(tube)
             try {
-                val failed = AtomicInteger()
-                val next = AtomicInteger()
-                val queries = rows.map { "${it[0]} ${it[1]} ${it[2]}" } + rows.map { "${it[0]} ${it[1]}" } + rows.map { it[0] }
-                coroutineScope {
-                    repeat(4) {
-                        launch(Dispatchers.IO) {
-                            while (true) {
-                                val index = next.getAndIncrement()
-                                val query = queries.getOrNull(index) ?: break
-                                try {
-                                    val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
-                                    if (page.items.isEmpty()) say("EMPTY $index (${query.length}) $query")
-                                } catch (error: CancellationException) {
-                                    throw error
-                                } catch (error: Exception) {
-                                    val count = failed.incrementAndGet()
-                                    say("FAIL $index (${query.length}) $query: ${error::class.qualifiedName}: ${error.message}")
-                                    if (count <= 2) say(error.stackTraceToString().lines().take(60).joinToString("\n"))
-                                }
-                            }
+                val ticker =
+                    launch(Dispatchers.IO) {
+                        while (true) {
+                            delay(10_000)
+                            val count = sent.get()
+                            say("${clock()} sent=$count average=${if (count == 0) 0 else spent.get() / count}ms $answers")
                         }
                     }
-                }
-                say("QUERIES ${queries.size} searches, ${failed.get()} failed, longest ${queries.maxOf { it.length }}")
-                answers.forEach { (shape, count) -> say("SHAPE $count x $shape") }
                 val manager = PlaylistImportManager(database, repository)
-                var total = 0
-                var found = 0
-                rows.groupBy { it[4] }.forEach { (playlist, songs) ->
-                    val tracks = songs.map { PlaylistImportManager.CsvTrack(it[0], it[1], null, album = it[2], durationSeconds = it[3].toLong()) }
-                    val started = System.currentTimeMillis()
-                    val matches =
-                        try {
-                            manager.resolveImportTracks(tracks, null, ImportSourceType.SPOTIFY)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (error: Exception) {
-                            say("$playlist STOPPED after ${sent.get()} requests: ${error.cause}")
-                            return@forEach
-                        }
-                    total += tracks.size
-                    found += matches.size
-                    say("$playlist: ${matches.size}/${tracks.size} in ${(System.currentTimeMillis() - started) / 1000}s")
-                    UnifiedPlaylistImporter.unresolvedTracks(tracks, matches).forEach { say("   missing ${it.title} | ${it.artist}") }
+                repeat(4) { round ->
+                    var total = 0
+                    var found = 0
+                    rows.groupBy { it[4] }.forEach { (playlist, songs) ->
+                        val tracks = songs.map { PlaylistImportManager.CsvTrack(it[0], it[1], null, album = it[2], durationSeconds = it[3].toLong()) }
+                        val started = System.currentTimeMillis()
+                        val matches =
+                            try {
+                                manager.resolveImportTracks(tracks, null, ImportSourceType.SPOTIFY)
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                say("${clock()} round $round $playlist STOPPED after ${sent.get()} requests: ${error.cause}")
+                                if (round == 0) say(error.stackTraceToString().lines().take(80).joinToString("\n"))
+                                return@forEach
+                            }
+                        total += tracks.size
+                        found += matches.size
+                        say("${clock()} round $round $playlist: ${matches.size}/${tracks.size} in ${(System.currentTimeMillis() - started) / 1000}s, ${sent.get()} requests so far")
+                    }
+                    say("${clock()} round $round TOTAL $found/$total $answers")
                 }
-                say("TOTAL $found/$total")
+                ticker.cancel()
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()

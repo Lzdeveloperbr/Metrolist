@@ -79,10 +79,15 @@ jobs:
         run: |
           probe=shared/src/desktopTest/kotlin/com/metrolist/shared/api/ImportLiveProbe.kt
           cp "$RUNNER_TEMP/checks/probe/ImportLiveProbe.kt" "$probe"
-          ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue || true
-          rm "$probe"
+          : > "$PROBE_OUT"
           echo "=== PROBE"
-          cat "$PROBE_OUT"
+          tail -n +1 -f "$PROBE_OUT" &
+          timeout 780 ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue > "$RUNNER_TEMP/probe-gradle.txt" 2>&1 || true
+          sleep 2
+          kill %1
+          rm "$probe"
+          echo "=== GRADLE"
+          tail -n 40 "$RUNNER_TEMP/probe-gradle.txt"
 
       - name: ktlint
         if: always()
