@@ -25,6 +25,7 @@ import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.toEntity
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -32,6 +33,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -82,6 +85,7 @@ class PlaylistImportManager(
                 } else {
                     emptyMap()
                 }
+            val answeredSearches = MutableStateFlow(0)
             val progressMutex = Mutex()
             var completed = 0
             var nextIndex = 0
@@ -97,7 +101,7 @@ class PlaylistImportManager(
                             cached[track.matchKey()]?.takeIf {
                                 track.isResolvedLocalReference || track.videoId == it.id || bestTrackMatch(track, listOf(it)) != null
                             }
-                        val song = cachedSong ?: resolveTrack(track, provider)
+                        val song = cachedSong ?: resolveTrack(track, provider, answeredSearches)
                         results[index] =
                             song?.let {
                                 val customTitle = track.customTitle?.takeIf(String::isNotBlank)
@@ -474,6 +478,7 @@ class PlaylistImportManager(
     private suspend fun resolveTrack(
         track: CsvTrack,
         provider: ImportSourceType?,
+        answeredSearches: MutableStateFlow<Int>,
     ): SongItem? {
         if (track.isResolvedLocalReference) {
             val uri = track.directReference ?: return null
@@ -493,6 +498,7 @@ class PlaylistImportManager(
         }
         val searchQueries = resolutionSearchQueries(track, provider)
         if (searchQueries.isEmpty()) return null
+        var answeredBeforeFailure = 0
         repeat(RESOLVE_RETRIES) { attempt ->
             try {
                 return resolveSongByVideoIdOrFallback(
@@ -514,12 +520,18 @@ class PlaylistImportManager(
                         if (match != null) return@resolveSongByVideoIdOrFallback match
                     }
                     null
-                }
+                }.also { answeredSearches.update { it + 1 } }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (!shouldRetryTrackResolution(attempt)) throw ImportException(ImportErrorKey.ResolutionFailed, error)
-                delay((RESOLVE_RETRY_DELAY_MILLIS * (attempt + 1)).milliseconds)
+                if (attempt == 0) answeredBeforeFailure = answeredSearches.value
+                if (!shouldRetryTrackResolution(attempt)) {
+                    if (answeredSearches.value == answeredBeforeFailure) throw ImportException(ImportErrorKey.ResolutionFailed, error)
+                    // Searches for other songs went through meanwhile, so this one must not discard the whole import.
+                    Logger.w("PlaylistImport", "Skipped a song whose search kept failing", error)
+                    return null
+                }
+                delay((RESOLVE_RETRY_DELAY_MILLIS shl attempt).milliseconds)
             }
         }
         return null
@@ -683,7 +695,7 @@ class PlaylistImportManager(
         const val MAX_CSV_CHARACTERS = 50 * 1024 * 1024
         const val MAX_PLAYLIST_TRACKS = 100_000
         private const val RESOLVE_CONCURRENCY = 4
-        private const val RESOLVE_RETRIES = 3
+        private const val RESOLVE_RETRIES = 6
         private const val RESOLVE_RETRY_DELAY_MILLIS = 500L
         private const val REMOTE_ADD_RETRIES = 2
         private const val REMOTE_ADD_RETRY_DELAY_MILLIS = 500L
