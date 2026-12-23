@@ -1,4 +1,6 @@
-- Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
-- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.
 - Novo: Transferir do Spotify. Na Biblioteca, toque em Nova playlist e em Transferir do Spotify para trazer curtidas, playlists e álbuns salvos e baixar as músicas para ouvir offline.
 - A importação de playlists acha bem mais músicas, principalmente as que têm participação de outros artistas ou a palavra Remastered no nome.
+- Se a internet ou o YouTube Music falharem no meio, a importação e os downloads esperam e continuam sozinhos, mesmo com a tela apagada.
+- As músicas de uma importação feita no Wi-Fi não gastam seus dados móveis: fora do Wi-Fi, elas esperam.
+- Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
+- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.
