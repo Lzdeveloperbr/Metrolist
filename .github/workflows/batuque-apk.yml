@@ -132,10 +132,11 @@ jobs:
         run: |
           set -euo pipefail
           previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName // empty')
-          if [[ -n "$previous" ]]; then
-            git log --no-merges --max-count=15 --format='- %s' "$previous..$GITHUB_SHA" > notes.md
+          # NOVIDADES.md holds the notes in Portuguese. Without a new edit, list the commits instead.
+          if [[ -z "$previous" ]] || ! git diff --quiet "$previous" "$GITHUB_SHA" -- NOVIDADES.md; then
+            cp NOVIDADES.md notes.md
           else
-            echo "Primeira versão do Batuque com atualização pelo próprio app." > notes.md
+            git log --no-merges --max-count=15 --format='- %s' "$previous..$GITHUB_SHA" > notes.md
           fi
           gh release create "v$VERSION" dist/Batuque.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Batuque $VERSION" --notes-file notes.md --latest

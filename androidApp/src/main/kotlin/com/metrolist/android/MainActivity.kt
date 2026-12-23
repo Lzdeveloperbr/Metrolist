@@ -353,7 +353,10 @@ class MainActivity : ComponentActivity() {
                     } else {
                         val tvDevice = remember { isAndroidTv() }
                         CompositionLocalProvider(LocalIsTv provides tvDevice) {
-                            MetrolistTheme {
+                            MetrolistTheme(
+                                darkTheme = Settings.shared.getCurrentThemeIsDark(),
+                                dynamicColor = Settings.shared.materialYouEnabled,
+                            ) {
                                 OnboardingScreen(
                                     migration = app.legacyInstallMigration,
                                     hasLegacyInstallationOverride = app.hadLegacyInstallationAtStartup,

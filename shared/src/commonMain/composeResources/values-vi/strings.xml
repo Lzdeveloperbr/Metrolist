@@ -345,7 +345,7 @@
     <string name="open_github_profile">Mở trang GitHub</string>
     <string name="sponsor_developer">Tài trợ cho lập trình viên</string>
     <string name="support_prompt_title">Bạn có thích ứng dụng này không?</string>
-    <string name="support_prompt_message">Ủng hộ sự phát triển của Batuque bằng cách ủng hộ những người tạo ra nó. Nhấp vào một người để mở trang ủng hộ của họ.</string>
+    <string name="support_prompt_message">Ủng hộ sự phát triển của Metrolist bằng cách ủng hộ những người tạo ra nó. Nhấp vào một người để mở trang ủng hộ của họ.</string>
     <string name="support_prompt_never_show">Tôi không muốn ủng hộ</string>
     <string name="credits_license_name">Giấy phép</string>
     <string name="credits_license_desc">Metrolist được cấp phép theo GPL-3.0</string>

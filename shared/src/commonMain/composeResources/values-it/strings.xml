@@ -371,7 +371,7 @@
     <string name="open_github_profile">Apri profilo GitHub</string>
     <string name="sponsor_developer">Sostieni lo sviluppatore</string>
     <string name="support_prompt_title">Ti piace l'app?</string>
-    <string name="support_prompt_message">Sostieni lo sviluppo di Batuque supportando gli sviluppatori dietro il progetto. Tocca uno di loro per aprire la loro pagina di supporto.</string>
+    <string name="support_prompt_message">Sostieni lo sviluppo di Metrolist supportando gli sviluppatori dietro il progetto. Tocca uno di loro per aprire la loro pagina di supporto.</string>
     <string name="support_prompt_never_show">Non mostrarmelo più</string>
     <string name="credits_license_name">Licenza</string>
     <string name="credits_license_desc">Metrolist è concesso in licenza sotto GPL-3.0</string>

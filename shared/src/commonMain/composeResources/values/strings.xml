@@ -38,6 +38,12 @@
     <!-- Home -->
     <!-- Translators: Home-screen destination that opens listening history. -->
     <string name="history">Listening history</string>
+    <!-- Translators: Home screen title from 5:00 to 11:59. -->
+    <string name="home_greeting_morning">Good morning</string>
+    <!-- Translators: Home screen title from 12:00 to 17:59. -->
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <!-- Translators: Home screen title from 18:00 to 4:59. -->
+    <string name="home_greeting_evening">Good evening</string>
 
     <string name="recently_played">Recently played</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
@@ -780,7 +786,7 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Sponsor developer</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Batuque's development by supporting the developers behind it. Tap someone to open their support page.</string>
+    <string name="support_prompt_message">Batuque is built on Metrolist, a free project. You can support the developers who created it. Tap someone to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
@@ -789,6 +795,8 @@
     <string name="brand_telegram" translatable="false">Telegram</string>
     <!-- Translators: Brand name for the source repository host in the About screen. -->
     <string name="brand_github" translatable="false">GitHub</string>
+    <!-- Translators: Name of the project this app is based on. -->
+    <string name="brand_metrolist" translatable="false">Metrolist</string>
     <!-- Translators: Imperative action label for credits view repo in the About screen. -->
     <!-- Translators: Label for credits license name in the About screen. -->
     <string name="credits_license_name">License</string>
@@ -3657,7 +3665,7 @@
     <!-- Translators: Message explaining sentry private in the onboarding. -->
     <string name="onboarding_sentry_private">Credentials, tokens, cookies, and signed URLs are excluded from reports.</string>
     <!-- Translators: Label for privacy policy in the onboarding. -->
-    <string name="onboarding_privacy_policy">Read our privacy policy</string>
+    <string name="onboarding_privacy_policy">Read the Metrolist privacy policy</string>
     <!-- Translators: Imperative action label for notification downloads in the onboarding. -->
     <string name="onboarding_notification_downloads">Download progress</string>
     <!-- Translators: Label for notification playback in the onboarding. -->

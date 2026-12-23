@@ -129,16 +129,17 @@ fun SectionTitle(
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Text(
                 text = title,
                 style = titleStyle,
+                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
 
@@ -149,7 +150,7 @@ fun SectionTitle(
                         text = seeAllLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -188,6 +189,10 @@ private fun SectionActionButton(
     val boxSize = if (isWide) 56.dp else 48.dp
     val surfaceSize = Modifier.size(40.dp, 32.dp)
     val iconSize = 20.dp
+    // A button without its own click only points at the page the whole header opens, so it stays neutral.
+    val containerColor =
+        if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+    val contentColor = if (onClick != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier = Modifier.size(boxSize),
@@ -198,7 +203,7 @@ private fun SectionActionButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = contentColor,
                     modifier = Modifier.size(iconSize),
                 )
             }
@@ -207,7 +212,7 @@ private fun SectionActionButton(
             Surface(
                 modifier = surfaceSize,
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = containerColor,
                 onClick = onClick,
                 content = content,
             )
@@ -215,7 +220,7 @@ private fun SectionActionButton(
             Surface(
                 modifier = surfaceSize,
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = containerColor,
                 content = content,
             )
         }

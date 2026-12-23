@@ -1,0 +1,5 @@
+- Visual novo: fundo escuro com verde em todo o app. As cores não mudam mais com a capa da música nem com o papel de parede.
+- Ícone, tela de abertura e widgets nas mesmas cores.
+- O início agora cumprimenta você: bom dia, boa tarde ou boa noite.
+- Todos os ícones alternativos foram refeitos com o símbolo do Batuque.
+- Corrigido o logo que aparecia como um quadrado na tela Sobre e na imagem de compartilhar letras.

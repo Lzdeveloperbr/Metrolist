@@ -40,7 +40,7 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF006A6A)
+val DefaultThemeColor = Color(0xFF1ED760)
 
 val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
@@ -142,11 +142,21 @@ fun themeColorScheme(
     contrastLevel: Double = 0.0,
     seedFromArtwork: Boolean = false,
 ): ColorScheme {
-    val seed = if (seedColor.isOpaqueAndFinite()) seedColor else seedColor.copy(alpha = 1f).takeIf { it.isOpaqueAndFinite() }
+    val seed =
+        if (seedColor.isOpaqueAndFinite()) {
+            seedColor
+        } else {
+            seedColor.copy(alpha = 1f).takeIf { it.isOpaqueAndFinite() } ?: DefaultThemeColor
+        }
     val contrast = contrastLevel.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
-    val style = resolvePaletteStyle(paletteStyle, seed ?: DefaultThemeColor, seedFromArtwork)
-    val scheme = generatedColorScheme(seed ?: DefaultThemeColor, isDark, style, contrast)
-    if (seed == DefaultThemeColor || scheme.isLegible(isDark)) return scheme
+    val style = resolvePaletteStyle(paletteStyle, seed, seedFromArtwork)
+    val scheme = generatedColorScheme(seed, isDark, style, contrast)
+    if (seed == DefaultThemeColor) {
+        // Picking another palette style still asks for a generated palette.
+        val usesBatuquePalette = paletteStyle == ThemePaletteStyle.DYNAMIC && !seedFromArtwork
+        return if (usesBatuquePalette) batuqueColorScheme(scheme, isDark, contrast) else scheme
+    }
+    if (scheme.isLegible(isDark)) return scheme
     Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
     return generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
 }

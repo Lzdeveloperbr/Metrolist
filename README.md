@@ -10,7 +10,7 @@ O Batuque é uma versão modificada do [Metrolist](https://github.com/MetrolistG
 
 Baixe o `Batuque.apk` na [versão mais recente](https://github.com/Lzdeveloperbr/Metrolist/releases/latest). Depois disso, o próprio app avisa quando sai uma versão nova e abre a instalação.
 
-Cada mudança na `main` gera e publica uma versão nova. Isso depende do segredo `BATUQUE_SIGNING` (`senha:keystore em base64`), que mantém a mesma assinatura em todas elas. Sem ele, o APK é compilado com uma chave temporária e não é publicado.
+Cada mudança na `main` gera e publica uma versão nova. O app mostra o texto de [NOVIDADES.md](NOVIDADES.md) no aviso, então troque esse texto junto com a mudança. A publicação depende do segredo `BATUQUE_SIGNING` (`senha:keystore em base64`), que mantém a mesma assinatura em todas elas. Sem ele, o APK é compilado com uma chave temporária e não é publicado.
 
 ---
 

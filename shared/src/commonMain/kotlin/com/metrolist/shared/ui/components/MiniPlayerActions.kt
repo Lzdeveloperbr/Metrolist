@@ -68,7 +68,7 @@ fun MiniPlayerActions(
                 label = stringResource(if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                 onClick = onLike,
                 borderColor = borderColor,
-                contentColor = if (isLiked) MaterialTheme.colorScheme.error else contentColor,
+                contentColor = if (isLiked) MaterialTheme.colorScheme.primary else contentColor,
             )
         }
     }

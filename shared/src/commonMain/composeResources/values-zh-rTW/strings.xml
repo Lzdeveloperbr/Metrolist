@@ -352,7 +352,7 @@
     <string name="open_github_profile">開啟GitHub個人資料</string>
     <string name="sponsor_developer">贊助開發者</string>
     <string name="support_prompt_title">喜歡這個 App 嗎？</string>
-    <string name="support_prompt_message">贊助開發人員來支持 Batuque 的開發。</string>
+    <string name="support_prompt_message">贊助開發人員來支持 Metrolist 的開發。</string>
     <string name="support_prompt_never_show">永遠不再顯示</string>
     <string name="credits_license_name">授權</string>
     <string name="credits_license_desc">Metrolist 依據 GPL-3.0 授權</string>

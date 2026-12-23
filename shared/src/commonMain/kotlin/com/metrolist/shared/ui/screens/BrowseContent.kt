@@ -303,7 +303,7 @@ fun BrowseContent(
                                     Text(
                                         section.title,
                                         style = MaterialTheme.typography.headlineSmallEmphasized,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         modifier =
                                             Modifier
                                                 .padding(
