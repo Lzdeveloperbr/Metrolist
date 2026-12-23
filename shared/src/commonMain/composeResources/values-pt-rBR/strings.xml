@@ -678,7 +678,7 @@
     <string name="backup_restore_title">Backup e importação</string>
     <string name="spotify_sign_in">Entrar no Spotify</string>
     <string name="spotify_sign_in_again">Entrar novamente</string>
-    <string name="spotify_choose_playlists_supporting">Selecione as playlists que você deseja importar para o Lanfy.</string>
+    <string name="spotify_choose_playlists_supporting">Selecione o que você quer trazer para o Lanfy.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selecionada</item>
         <item quantity="many">%1$d playlists selecionadas</item>
@@ -1730,16 +1730,16 @@
     <string name="spotify_login_sign_in">Login do Spotify</string>
     <string name="spotify_login_ready">Pronto para abrir a página de login do Spotify.</string>
     <string name="spotify_login_waiting">Esperando o login do Spotify…</string>
-    <string name="spotify_login_open">Login aberto</string>
+    <string name="spotify_login_open">Página de login aberta</string>
     <string name="spotify_login_button">Abrir o login do Spotify</string>
-    <string name="spotify_import_picker_title">Escolher as playlists do Spotify</string>
+    <string name="spotify_import_picker_title">Escolha o que trazer do Spotify</string>
     <string name="spotify_import_picker_description">Selecione uma playlist para adicioná-la a um destino existente, ou selecione várias para criá-las separadamente.</string>
     <string name="spotify_import_selected_count">%1$d selecionado(s)</string>
     <string name="spotify_import_playlist_label">Playlist do Spotify</string>
-    <string name="spotify_import_review">Revisão (%1$d)</string>
+    <string name="spotify_import_review">Revisar (%1$d)</string>
     <string name="spotify_import_limit_warning">Importações do Spotify estão limitadas às primeiras 5.000 faixas em cada playlist.</string>
     <string name="spotify_import_choose_destination">Escolha o destino</string>
-    <string name="spotify_import_destination_description">Crie uma playlist sincronizada do YouTube Music ou adicione essas músicas para uma que você possa editar.</string>
+    <string name="spotify_import_destination_description">Crie uma playlist sincronizada com o YouTube Music ou adicione as músicas a uma playlist que você possa editar.</string>
     <string name="spotify_import_create_new_playlist">Crie uma nova playlist do YouTube Music</string>
     <string name="spotify_import_existing_playlists">Playlists existentes</string>
     <string name="spotify_import_loading_library">Carregando sua biblioteca do Spotify</string>
@@ -1747,18 +1747,18 @@
     <string name="spotify_import_error_no_playlists">Nenhuma playlist do Spotify foi encontrada.</string>
     <string name="spotify_import_error_sign_in_failed">O login do Spotify falhou.</string>
     <string name="spotify_import_error_load_playlists">Não foi possível carregar as playlists do Spotify.</string>
-    <string name="spotify_import_error_no_matched_songs">Nenhuma música dessa playlist pode ser correspondido.</string>
-    <string name="spotify_import_error_import_failed">Importação da playlist do Spotify falhou.</string>
+    <string name="spotify_import_error_no_matched_songs">Nenhuma música dessa playlist foi encontrada.</string>
+    <string name="spotify_import_error_import_failed">Não foi possível importar a playlist do Spotify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Ignorada %1$d playlist do Spotify que não tinha músicas importáveis.</item>
         <item quantity="many">Ignoradas %1$d de playlists do Spotify que não tinham músicas importáveis.</item>
         <item quantity="other">Ignoradas %1$d playlists do Spotify que não tinham músicas importáveis.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Importou %1$d playlists do Spotify com %2$d músicas.</string>
-    <string name="spotify_import_imported_partial">Importou %1$d de %2$d playlists com %3$d músicas. %4$d falhou.</string>
+    <string name="spotify_import_imported_all">%1$d playlists do Spotify importadas, com %2$d músicas.</string>
+    <string name="spotify_import_imported_partial">%1$d de %2$d playlists importadas, com %3$d músicas. Falharam: %4$d.</string>
     <string name="spotify_import_imported_none">Não foi possível importar nenhuma das playlists selecionadas do Spotify.</string>
-    <string name="spotify_import_canceled">Importação do Spotify cancelado depois %1$d de %2$d playlists.</string>
-    <string name="spotify_import_all_already_in_destination">Todas as músicas correspondentes já estão na playlist destinatária.</string>
+    <string name="spotify_import_canceled">Importação do Spotify cancelada depois de %1$d de %2$d playlists.</string>
+    <string name="spotify_import_all_already_in_destination">Todas as músicas encontradas já estavam na playlist escolhida.</string>
     <string name="spotify_import_alert_title">Importar do Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Idioma e região</string>
@@ -2172,9 +2172,14 @@
     <string name="import_provider_amazon_desc">Conecte sua conta ou cole um link do Amazon Music</string>
     <string name="import_provider_file">Arquivo ou texto</string>
     <string name="import_provider_file_desc">Importe arquivos de playlists (CSV, TSV, M3U, M3U8, JSON)</string>
-    <string name="import_connect_spotify_account">Entrar com uma conta do Spotify</string>
-    <string name="import_spotify_account_playlists">Escolha da biblioteca do Spotify</string>
-    <string name="import_paste_spotify_link">Colar um link de uma playlist do Spotify</string>
+    <string name="import_transfer_spotify">Transferir do Spotify</string>
+    <string name="import_transfer_spotify_desc">Traga suas curtidas, playlists e álbuns salvos e baixe tudo aqui para ouvir offline. Os arquivos baixados no Spotify só tocam lá, por isso o Lanfy procura cada música de novo.</string>
+    <string name="import_download_songs">Baixar para ouvir offline</string>
+    <string name="import_download_songs_desc">As músicas são baixadas assim que forem importadas</string>
+    <string name="import_download_songs_mobile_data">Você está nos dados móveis, e baixar muitas músicas pode gastar bastante</string>
+    <string name="import_connect_spotify_account">Entrar na minha conta do Spotify</string>
+    <string name="import_spotify_account_playlists">Escolher da minha biblioteca do Spotify</string>
+    <string name="import_paste_spotify_link">Colar o link de uma playlist do Spotify</string>
     <string name="import_connect_apple_music_account">Entrar com uma conta do Apple Music</string>
     <string name="import_apple_music_account_playlists">Escolha da biblioteca do Apple Music</string>
     <string name="import_paste_apple_music_link">Colar um link do Apple Music</string>
@@ -2204,9 +2209,9 @@
     <string name="import_amazon_selected_count">%1$d selecionado(s)</string>
     <string name="amazon_music_login_failed">Falha ao fazer login no Amazon Music</string>
     <string name="import_notifier_title">Importando a playlist</string>
-    <string name="import_status_fetching_metadata">Obtendo os metadados da playlist…</string>
+    <string name="import_status_fetching_metadata">Lendo a playlist…</string>
     <string name="import_status_fetching_tracks">Carregando faixas: %1$d / %2$s…</string>
-    <string name="import_status_matching_tracks_short">Correspondendo %1$d de %2$d…</string>
+    <string name="import_status_matching_tracks_short">Procurando músicas: %1$d de %2$d…</string>
     <string name="import_status_saving_tracks">Salvando na biblioteca: %1$d / %2$d…</string>
     <string name="import_status_completed">Importação concluída</string>
     <string name="import_status_failed">Falha na importação</string>
@@ -2238,7 +2243,7 @@
     <string name="import_default_imported_playlist_title">Playlist importada</string>
     <string name="import_source_text_file">Texto / Arquivo</string>
     <string name="import_error_no_tracks_to_import">Nenhuma faixa para importar</string>
-    <string name="import_error_no_library_matches">Não foi possível corresponder nenhuma faixa à biblioteca de música</string>
+    <string name="import_error_no_library_matches">Nenhuma música da playlist foi encontrada</string>
     <string name="import_error_generic">A importação falhou</string>
     <string name="startup_error_title">Erro ao iniciar o Lanfy</string>
     <!-- Player control button labels -->

@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,10 +64,12 @@ import com.metrolist.android.R
 import com.metrolist.android.backup.AutomaticBackupWorker
 import com.metrolist.android.backup.BackupRestoreManager
 import com.metrolist.android.onboarding.LegacyInstallMigration
+import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playlistimport.AmazonMusicLoginScreen
 import com.metrolist.android.playlistimport.AndroidPlaylistImportTransfer
 import com.metrolist.android.playlistimport.AppleMusicLoginScreen
 import com.metrolist.android.playlistimport.DeezerLoginScreen
+import com.metrolist.android.playlistimport.ImportDownloadOption
 import com.metrolist.android.playlistimport.PlaylistImportPreparationType
 import com.metrolist.android.playlistimport.TidalLoginScreen
 import com.metrolist.android.playlistimport.containsAndroidInaccessibleReference
@@ -78,6 +81,7 @@ import com.metrolist.android.spotifyimport.SpotifyPlaylistPickerSheet
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPreviewSheet
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.TaskBottomSheet
+import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.utils.displayName
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
@@ -161,6 +165,8 @@ import com.metrolist.shared.generated.resources.import_provider_youtube
 import com.metrolist.shared.generated.resources.import_provider_youtube_desc
 import com.metrolist.shared.generated.resources.import_review_playlists
 import com.metrolist.shared.generated.resources.import_spotify_account_playlists
+import com.metrolist.shared.generated.resources.import_transfer_spotify
+import com.metrolist.shared.generated.resources.import_transfer_spotify_desc
 import com.metrolist.shared.generated.resources.imported_playlist
 import com.metrolist.shared.generated.resources.legacy_recovery_export_desc
 import com.metrolist.shared.generated.resources.legacy_recovery_export_failed
@@ -216,6 +222,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -265,9 +272,14 @@ private data class ApplePlaylistPreparation(
     val playlists: List<PlaylistMeta>,
 )
 
+/** Shows only the playlist imports with [importOnly], and starts on the Spotify options with [openSpotify]. */
 @Composable
 @Suppress("FunctionName")
-fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
+fun BackupRestoreScreen(
+    onNavigateBack: () -> Unit,
+    importOnly: Boolean = false,
+    openSpotify: Boolean = false,
+) {
     val importedPlaylistText = stringResource(Res.string.imported_playlist)
     val playlistText = stringResource(Res.string.playlist)
     val unknownText = stringResource(Res.string.unknown)
@@ -296,8 +308,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             PlaylistImportManager(database, GlobalYouTubeRepository.instance)
         }
     val spotifyImportManager = androidSpotifyImportManager
+    var spotifySessionChecked by remember { mutableStateOf(false) }
     LaunchedEffect(spotifyImportManager) {
         withContext(Dispatchers.IO) { spotifyImportManager.restorePersistedSession() }
+        spotifySessionChecked = true
     }
 
     var isRestoring by remember { mutableStateOf(false) }
@@ -346,7 +360,21 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var duplicateWarning by remember { mutableStateOf<ImportProgressState.DuplicateDetected?>(null) }
     var pendingDuplicateDestination by remember { mutableStateOf<PlaylistImportManager.Destination?>(null) }
 
-    var showSpotifyProviderDialog by remember { mutableStateOf(false) }
+    val downloadManager: SongDownloadManager = koinInject()
+    val requireDownloadNotifications = rememberDownloadPermissionGate()
+    val network by PlaybackNetworkStateStore.state.collectAsState()
+    var downloadSongsChoice by remember { mutableStateOf<Boolean?>(null) }
+
+    // Songs downloaded in Spotify have to be downloaded again here, so that import offers it unless it would use mobile data.
+    fun downloadsSongsFrom(provider: ImportSourceType?): Boolean =
+        downloadSongsChoice ?: (provider == ImportSourceType.SPOTIFY && !network.isCellular)
+
+    fun confirmImport(
+        provider: ImportSourceType?,
+        start: () -> Unit,
+    ) = if (downloadsSongsFrom(provider)) requireDownloadNotifications(start) else start()
+
+    var showSpotifyProviderDialog by rememberSaveable { mutableStateOf(openSpotify) }
     val spotifyInputUrl = remember { TextFieldState() }
     var showSpotifyLogin by remember { mutableStateOf(false) }
     var isSpotifyAuthenticating by remember { mutableStateOf(false) }
@@ -579,8 +607,14 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     ?.let(PlaylistImportStatusManager::dismiss)
                 clearRetainedPreparationResult()
                 AndroidPlaylistImportTransfer
-                    .start(context, playlistImportManager, data, targetTitle, destination)
-                    .onFailure { error ->
+                    .start(
+                        context,
+                        playlistImportManager,
+                        data,
+                        targetTitle,
+                        destination,
+                        downloadManager.takeIf { downloadsSongsFrom(data.provider) },
+                    ).onFailure { error ->
                         val message = importErrorMessage(error)
                         errorDetails = message to emptyList()
                     }
@@ -601,7 +635,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             try {
                 clearRetainedPreparationResult()
                 AndroidPlaylistImportTransfer
-                    .startBatch(context, playlistImportManager, imports)
+                    .startBatch(context, playlistImportManager, imports, downloadManager.takeIf { downloadsSongsFrom(provider) })
                     .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
             } finally {
                 isBusy = false
@@ -711,6 +745,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             isDeezerAuthenticating = false
             isTidalAuthenticating = false
             isAmazonAuthenticating = false
+            showSpotifyProviderDialog = false
             showSpotifyLogin = false
             showAppleMusicLogin = false
             showDeezerLogin = false
@@ -1051,20 +1086,17 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     PopupVisibility(visible = showSpotifyProviderDialog) {
+        // The saved session can finish loading after this opens.
+        val signedIn = remember(spotifySessionChecked) { spotifyImportManager.isAuthenticated }
         ProviderChoiceDialog(
-            titleRes = Res.string.import_provider_spotify,
+            titleRes = Res.string.import_transfer_spotify,
             accountActionRes =
-                if (spotifyImportManager.isAuthenticated) {
+                if (signedIn) {
                     Res.string.import_spotify_account_playlists
                 } else {
                     Res.string.import_connect_spotify_account
                 },
-            descriptionRes =
-                if (spotifyImportManager.isAuthenticated) {
-                    Res.string.import_spotify_account_playlists
-                } else {
-                    Res.string.import_provider_spotify_desc
-                },
+            descriptionRes = Res.string.import_transfer_spotify_desc,
             linkPromptRes = Res.string.import_paste_spotify_link,
             linkHintRes = Res.string.import_paste_spotify_hint,
             input = spotifyInputUrl,
@@ -1253,6 +1285,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     }
                 }
                 HorizontalDivider()
+                ImportDownloadOption(
+                    checked = downloadsSongsFrom(data.provider),
+                    onCheckedChange = { downloadSongsChoice = it },
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1289,7 +1325,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                     }
                                 }
                             showDestinationPicker = false
-                            startUnifiedImport(data, destination)
+                            confirmImport(data.provider) { startUnifiedImport(data, destination) }
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {
@@ -1475,6 +1511,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 playlists = loaded,
                 selectedPlaylistUri = previewSelectedUri,
                 onPlaylistSelected = { previewSelectedUri = it },
+                downloadSongs = downloadsSongsFrom(ImportSourceType.SPOTIFY),
+                onDownloadSongsChange = { downloadSongsChoice = it },
                 onBack = {
                     showSpotifyPreviewSheet = false
                     AndroidPlaylistImportTransfer.restorePreviousPreparation()
@@ -1482,7 +1520,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 onContinue = continueImport@{
                     showSpotifyPreviewSheet = false
                     if (loaded.size > 1) {
-                        startBatchImport(loaded, spotifySource, ImportSourceType.SPOTIFY)
+                        confirmImport(ImportSourceType.SPOTIFY) { startBatchImport(loaded, spotifySource, ImportSourceType.SPOTIFY) }
                         return@continueImport
                     }
                     val data =
@@ -1571,6 +1609,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 playlists = loaded,
                 selectedPlaylistUri = appleMusicPreviewSelectedUri,
                 onPlaylistSelected = { appleMusicPreviewSelectedUri = it },
+                downloadSongs = downloadsSongsFrom(ImportSourceType.APPLE_MUSIC),
+                onDownloadSongsChange = { downloadSongsChoice = it },
                 onBack = {
                     showAppleMusicPreviewSheet = false
                     AndroidPlaylistImportTransfer.restorePreviousPreparation()
@@ -1578,7 +1618,9 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 onContinue = continueImport@{
                     showAppleMusicPreviewSheet = false
                     if (loaded.size > 1) {
-                        startBatchImport(loaded, appleMusicSource, ImportSourceType.APPLE_MUSIC)
+                        confirmImport(ImportSourceType.APPLE_MUSIC) {
+                            startBatchImport(loaded, appleMusicSource, ImportSourceType.APPLE_MUSIC)
+                        }
                         return@continueImport
                     }
                     val data =
@@ -1846,136 +1888,138 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     SettingsSubScreen(
-        title = stringResource(Res.string.backup_restore_title),
+        title = stringResource(if (importOnly) Res.string.playlist_imports_title else Res.string.backup_restore_title),
         onNavigateBack = onNavigateBack,
     ) {
-        val frequency = AutoBackupFrequency.fromSetting(appSettings.autoBackupFrequency)
-        SettingsSubScreenGroup(
-            title = stringResource(Res.string.automatic_backup),
-            description = stringResource(Res.string.automatic_backup_location),
-            items =
-                listOf(
-                    switchSettingsItem(
-                        title = stringResource(Res.string.automatic_backup),
-                        description = stringResource(Res.string.automatic_backup_description),
-                        checked = appSettings.autoBackupEnabled,
-                        currentChecked = { appSettings.autoBackupEnabled },
-                        onCheckedChange = { appSettings.autoBackupEnabled = it },
+        if (!importOnly) {
+            val frequency = AutoBackupFrequency.fromSetting(appSettings.autoBackupFrequency)
+            SettingsSubScreenGroup(
+                title = stringResource(Res.string.automatic_backup),
+                description = stringResource(Res.string.automatic_backup_location),
+                items =
+                    listOf(
+                        switchSettingsItem(
+                            title = stringResource(Res.string.automatic_backup),
+                            description = stringResource(Res.string.automatic_backup_description),
+                            checked = appSettings.autoBackupEnabled,
+                            currentChecked = { appSettings.autoBackupEnabled },
+                            onCheckedChange = { appSettings.autoBackupEnabled = it },
+                        ),
+                        listChooserSettingsItem(
+                            title = stringResource(Res.string.automatic_backup_frequency),
+                            options = AutoBackupFrequency.entries,
+                            selectedOption = frequency,
+                            optionToString = { selectedFrequency ->
+                                stringResource(
+                                    when (selectedFrequency) {
+                                        AutoBackupFrequency.DAILY -> Res.string.automatic_backup_daily
+                                        AutoBackupFrequency.WEEKLY -> Res.string.automatic_backup_weekly
+                                        AutoBackupFrequency.MONTHLY -> Res.string.automatic_backup_monthly
+                                    },
+                                )
+                            },
+                            enabled = appSettings.autoBackupEnabled,
+                        ) { selectedFrequency -> appSettings.autoBackupFrequency = selectedFrequency.name },
                     ),
-                    listChooserSettingsItem(
-                        title = stringResource(Res.string.automatic_backup_frequency),
-                        options = AutoBackupFrequency.entries,
-                        selectedOption = frequency,
-                        optionToString = { selectedFrequency ->
-                            stringResource(
-                                when (selectedFrequency) {
-                                    AutoBackupFrequency.DAILY -> Res.string.automatic_backup_daily
-                                    AutoBackupFrequency.WEEKLY -> Res.string.automatic_backup_weekly
-                                    AutoBackupFrequency.MONTHLY -> Res.string.automatic_backup_monthly
+            )
+            if (isBusy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            SettingsSubScreenGroup(
+                title = stringResource(Res.string.backup_restore_title),
+                items =
+                    listOfNotNull(
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.action_backup),
+                            description =
+                                if (isBusy) {
+                                    stringResource(
+                                        Res.string.backup_restore_busy,
+                                    )
+                                } else {
+                                    stringResource(Res.string.backup_restore_export_desc)
+                                },
+                            enabled = controlsEnabled,
+                            onClick = {
+                                shareBackupAfterWarning = false
+                                showBackupWarning = true
+                            },
+                        ),
+                        SettingsSubScreenItem(
+                            title = shareBackupTitle,
+                            description =
+                                if (isBusy) {
+                                    stringResource(Res.string.backup_restore_busy)
+                                } else {
+                                    stringResource(Res.string.backup_share_desc)
+                                },
+                            enabled = controlsEnabled,
+                            onClick = {
+                                shareBackupAfterWarning = true
+                                showBackupWarning = true
+                            },
+                        ),
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.action_restore),
+                            description =
+                                if (isBusy) {
+                                    stringResource(
+                                        Res.string.backup_restore_busy,
+                                    )
+                                } else {
+                                    stringResource(Res.string.backup_restore_import_desc)
+                                },
+                            enabled = controlsEnabled,
+                            onClick = {
+                                scope.launch {
+                                    automaticBackups =
+                                        withContext(Dispatchers.IO) {
+                                            File(context.filesDir, "automatic-backups")
+                                                .listFiles { file -> file.isFile && file.extension == "zip" }
+                                                .orEmpty()
+                                                .sortedByDescending(File::lastModified)
+                                        }
+                                    if (automaticBackups.isNotEmpty()) {
+                                        showAutomaticBackupPicker = true
+                                    } else {
+                                        restoreLauncher.launchSafely(
+                                            context,
+                                            arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                        )
+                                    }
+                                }
+                            },
+                        ),
+                        legacyRecoveryCopy?.let {
+                            SettingsSubScreenItem(
+                                title = stringResource(Res.string.legacy_recovery_export_title),
+                                description = stringResource(Res.string.legacy_recovery_export_desc),
+                                enabled = controlsEnabled,
+                                onClick = {
+                                    exportRecoveryLauncher.launchSafely(context, "${defaultBackupFilename(backupFilenamePrefix)}-v13.zip")
                                 },
                             )
                         },
-                        enabled = appSettings.autoBackupEnabled,
-                    ) { selectedFrequency -> appSettings.autoBackupFrequency = selectedFrequency.name },
-                ),
-        )
-        if (isBusy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-        SettingsSubScreenGroup(
-            title = stringResource(Res.string.backup_restore_title),
-            items =
-                listOfNotNull(
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.action_backup),
-                        description =
-                            if (isBusy) {
-                                stringResource(
-                                    Res.string.backup_restore_busy,
-                                )
-                            } else {
-                                stringResource(Res.string.backup_restore_export_desc)
-                            },
-                        enabled = controlsEnabled,
-                        onClick = {
-                            shareBackupAfterWarning = false
-                            showBackupWarning = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = shareBackupTitle,
-                        description =
-                            if (isBusy) {
-                                stringResource(Res.string.backup_restore_busy)
-                            } else {
-                                stringResource(Res.string.backup_share_desc)
-                            },
-                        enabled = controlsEnabled,
-                        onClick = {
-                            shareBackupAfterWarning = true
-                            showBackupWarning = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.action_restore),
-                        description =
-                            if (isBusy) {
-                                stringResource(
-                                    Res.string.backup_restore_busy,
-                                )
-                            } else {
-                                stringResource(Res.string.backup_restore_import_desc)
-                            },
-                        enabled = controlsEnabled,
-                        onClick = {
-                            scope.launch {
-                                automaticBackups =
-                                    withContext(Dispatchers.IO) {
-                                        File(context.filesDir, "automatic-backups")
-                                            .listFiles { file -> file.isFile && file.extension == "zip" }
-                                            .orEmpty()
-                                            .sortedByDescending(File::lastModified)
-                                    }
-                                if (automaticBackups.isNotEmpty()) {
-                                    showAutomaticBackupPicker = true
-                                } else {
-                                    restoreLauncher.launchSafely(
-                                        context,
-                                        arrayOf("application/zip", "application/octet-stream", "*/*"),
-                                    )
-                                }
-                            }
-                        },
-                    ),
-                    legacyRecoveryCopy?.let {
                         SettingsSubScreenItem(
-                            title = stringResource(Res.string.legacy_recovery_export_title),
-                            description = stringResource(Res.string.legacy_recovery_export_desc),
+                            title = stringResource(Res.string.foreign_import_title),
+                            description =
+                                if (isBusy) {
+                                    stringResource(Res.string.backup_restore_busy)
+                                } else {
+                                    stringResource(Res.string.foreign_import_desc)
+                                },
                             enabled = controlsEnabled,
                             onClick = {
-                                exportRecoveryLauncher.launchSafely(context, "${defaultBackupFilename(backupFilenamePrefix)}-v13.zip")
+                                foreignImportLauncher.launchSafely(
+                                    context,
+                                    arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                )
                             },
-                        )
-                    },
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.foreign_import_title),
-                        description =
-                            if (isBusy) {
-                                stringResource(Res.string.backup_restore_busy)
-                            } else {
-                                stringResource(Res.string.foreign_import_desc)
-                            },
-                        enabled = controlsEnabled,
-                        onClick = {
-                            foreignImportLauncher.launchSafely(
-                                context,
-                                arrayOf("application/zip", "application/octet-stream", "*/*"),
-                            )
-                        },
+                        ),
                     ),
-                ),
-        )
+            )
+        }
 
         SettingsSubScreenGroup(
-            title = stringResource(Res.string.playlist_imports_title),
+            title = stringResource(Res.string.playlist_imports_title).takeUnless { importOnly },
             items =
                 listOf(
                     SettingsSubScreenItem(

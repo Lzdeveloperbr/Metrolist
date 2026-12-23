@@ -10,6 +10,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.metrolist.android.R
+import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
@@ -154,12 +155,14 @@ object AndroidPlaylistImportTransfer {
         return startService(context, request).map { request.requestId }
     }
 
+    /** Downloads the imported songs with [downloads] when it is set. */
     suspend fun start(
         context: Context,
         manager: PlaylistImportManager,
         data: ImportedPlaylistData,
         title: String,
         destination: PlaylistImportManager.Destination,
+        downloads: SongDownloadManager? = null,
     ): Result<ImportProgressState.Completed> =
         runForeground(
             context = context,
@@ -177,6 +180,7 @@ object AndroidPlaylistImportTransfer {
                     provider = data.provider,
                     sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                     coverUrl = data.coverUrl,
+                    onImported = { playlist, songs -> downloads?.downloadImportedSongs(playlist, songs, destination) },
                 ).getOrThrow()
         }
 
@@ -184,6 +188,7 @@ object AndroidPlaylistImportTransfer {
         context: Context,
         manager: PlaylistImportManager,
         playlists: List<ImportedPlaylistData>,
+        downloads: SongDownloadManager? = null,
     ): Result<ImportProgressState.Completed> {
         val title = context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
         return runForeground(context, title, playlists.first().source, completed = { it }) { update ->
@@ -202,6 +207,7 @@ object AndroidPlaylistImportTransfer {
                         destination = destination,
                         provider = data.provider,
                         coverUrl = data.coverUrl,
+                        onImported = { playlist, songs -> downloads?.downloadImportedSongs(playlist, songs, destination) },
                         onStateUpdate = onStateUpdate,
                     )
                 }

@@ -1,2 +1,3 @@
 - Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
 - Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.
+- Novo: Transferir do Spotify. Na Biblioteca, toque em Nova playlist e em Transferir do Spotify para trazer curtidas, playlists e álbuns salvos e baixar as músicas para ouvir offline.

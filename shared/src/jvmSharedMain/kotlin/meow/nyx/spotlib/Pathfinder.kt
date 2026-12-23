@@ -8,6 +8,7 @@ internal object Queries {
     const val PATHFINDER_URL = "https://api-partner.spotify.com/pathfinder/v2/query"
     const val LIBRARY_V3_HASH = "390c78e5b951029bad359785e69b07b536a509c581cbcd0aded5e5067f187455"
     const val PLAYLIST_CONTENTS_HASH = "e4b2953f160e58e38ac025d79b5a9b3aceee5c4c716598e9830bfceb69faff5f"
+    const val ALBUM_HASH = "b9bfabef66ed756e5e13f68a942deb60bd4125ec1f1be8cc42769dc0259b4b10"
     const val LIBRARY_TRACKS_HASH = "087278b20b743578a6262c2b0b4bcd20d879c503cc359a2285baf083ef944240"
     const val PROFILE_ATTRIBUTES_HASH = "08ffb4730af3746e04a8301396f20875dbbce10c75243803091a9274eacc8ac0"
     const val SEARCH_SUGGESTIONS_HASH = "b50ebd72524415b132ddaca04158fd7aca529da28be322c9924643c0633df5bd"
@@ -31,6 +32,13 @@ private fun JsonObject?.array(key: String): JsonArray = this?.get(key) as? JsonA
 
 private fun JsonObject?.objects(key: String): List<JsonObject> =
     (this?.get(key) as? JsonArray)?.filterIsInstance<JsonObject>() ?: emptyList()
+
+private fun JsonObject?.artistNames(): List<String> =
+    this
+        ?.obj("artists")
+        ?.objects("items")
+        ?.mapNotNull { it.obj("profile")?.string("name") }
+        .orEmpty()
 
 internal data class LibraryPage(
     val playlists: List<PlaylistMeta> = emptyList(),
@@ -76,6 +84,24 @@ internal fun parseLibraryPage(
                         description = data?.string("description").orEmpty(),
                         image = image,
                         folderPath = folderPath,
+                    ),
+                )
+            }
+
+            "AlbumResponseWrapper" -> {
+                playlists.add(
+                    PlaylistMeta(
+                        uri = uri,
+                        name = name,
+                        owner = data.artistNames().joinToString(", ").ifBlank { null },
+                        image =
+                            data
+                                ?.obj("coverArt")
+                                ?.objects("sources")
+                                ?.firstOrNull()
+                                ?.string("url"),
+                        folderPath = folderPath,
+                        source = PlaylistSource.ALBUM,
                     ),
                 )
             }
@@ -134,20 +160,10 @@ internal fun parseTrackItem(
         uri = uri,
         name = node.string("name").orEmpty(),
         type = node.string("__typename") ?: "Track",
-        artists =
-            node
-                .obj("artists")
-                ?.objects("items")
-                ?.mapNotNull { it.obj("profile")?.string("name") }
-                .orEmpty(),
+        artists = node.artistNames(),
         album = albumNode?.string("name"),
         albumUri = albumNode?.string("uri"),
-        albumArtists =
-            albumNode
-                ?.obj("artists")
-                ?.objects("items")
-                ?.mapNotNull { it.obj("profile")?.string("name") }
-                .orEmpty(),
+        albumArtists = albumNode.artistNames(),
         releaseDate = albumNode?.obj("date")?.string("isoString"),
         durationMs = durationMs,
         trackNumber = node["trackNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
@@ -182,6 +198,17 @@ internal fun parsePlaylistContentsPage(page: JsonObject): Pair<List<TrackItem>, 
             (item as? JsonObject)?.let { parseTrackItem(it, index + 1) }
         }
     return items to (content["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
+}
+
+internal fun parseAlbumPage(page: JsonObject): Pair<List<TrackItem>, Int> {
+    val album = page.obj("data")?.obj("albumUnion")
+    val tracks = album?.obj("tracksV2") ?: return emptyList<TrackItem>() to 0
+    val items =
+        tracks.array("items").mapIndexedNotNull { index, item ->
+            // Album pages name the album once instead of on each track.
+            (item as? JsonObject)?.let { parseTrackItem(it, index + 1).copy(album = album.string("name")) }
+        }
+    return items to (tracks["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
 }
 
 internal fun parseProfile(page: JsonObject): AccountProfile {

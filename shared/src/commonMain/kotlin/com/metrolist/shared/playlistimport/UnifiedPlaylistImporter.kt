@@ -1,6 +1,7 @@
 package com.metrolist.shared.playlistimport
 
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_source_text_file
@@ -238,6 +239,7 @@ object UnifiedPlaylistImporter {
         )
     }
 
+    /** [onImported] gets the matched songs once the destination was saved, even if some of them could not be added to it. */
     suspend fun executeImport(
         manager: PlaylistImportManager,
         title: String,
@@ -246,6 +248,7 @@ object UnifiedPlaylistImporter {
         provider: ImportSourceType? = null,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        onImported: suspend (playlist: PlaylistEntity, songs: List<SongItem>) -> Unit = { _, _ -> },
         onStateUpdate: (ImportProgressState) -> Unit,
     ): Result<ImportProgressState.Completed> {
         return try {
@@ -308,6 +311,13 @@ object UnifiedPlaylistImporter {
                     onStateUpdate(ImportProgressState.SavingToLibrary(imported, total))
                 }
 
+            importResult
+                .fold(
+                    onSuccess = { it.playlist },
+                    onFailure = { error ->
+                        (error as? PlaylistImportManager.IncompleteImportException)?.takeIf { it.importedSongCount > 0 }?.playlist
+                    },
+                )?.let { onImported(it, resolvedSongs) }
             val finalResult = importResult.getOrThrow()
             val destinationName =
                 when (destination) {
