@@ -70,7 +70,9 @@ yt = YTMusic(language="pt", location="BR")
 def search(query):
     for _ in range(3):
         try:
-            return [s for s in yt.search(query, filter="songs", limit=20) if s.get("resultType") == "song"]
+            songs = [s for s in yt.search(query, filter="songs", limit=20) if s.get("resultType") == "song"]
+            for s in songs: s["artists"] = [a for a in s["artists"] if not a["name"].startswith("Tocou ")]
+            return songs
         except Exception as error:
             last = error
     print("search failed", query, repr(last)[:120]); return []

@@ -4,10 +4,13 @@ name: Match rate
 on:
   push:
     branches: [ci/preview]
-    paths: ['checks/match_rate.py', '.github/workflows/match.yml']
+    paths: ['checks/match_rate.py', 'checks/credits.py', '.github/workflows/match.yml']
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: match
 
 jobs:
   rate:
@@ -19,10 +22,19 @@ jobs:
           persist-credentials: false
       - run: |
           python3 -m pip install -q --break-system-packages ytmusicapi || pip install -q ytmusicapi
-          python3 -u checks/match_rate.py report.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+          mkdir -p out
+          python3 -u checks/credits.py out/credits.json || true
+          python3 -u checks/match_rate.py out/report.json
+      - name: Publish the numbers
         if: always()
-        with:
-          name: match-report
-          path: report.json
-          retention-days: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd out
+          git init -q -b ci/preview-output
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Match rate $GITHUB_RUN_ID"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" ci/preview-output
