@@ -1,1 +1,2 @@
 - Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
+- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.

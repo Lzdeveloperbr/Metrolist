@@ -336,6 +336,11 @@ object AppUpdateManager {
                     if (update != null && notify && !crashRecovery) notifyAvailable(context, update)
                     update
                 }.getOrElse {
+                    // A failed check does not count as done, or opening the app offline would hide an update for an hour.
+                    if (!crashRecovery) {
+                        Settings.shared.lastUpdateCheckAttemptTimestamp =
+                            System.currentTimeMillis() - CHECK_INTERVAL_MILLIS + RETRY_INTERVAL_MILLIS
+                    }
                     val cached = if (crashRecovery) null else cachedAvailableRelease()
                     val nextState = cached?.let(AppUpdateState::Available) ?: AppUpdateState.Error(UpdateFailure.CHECK)
                     if (preserveInstallError) {
@@ -1056,6 +1061,7 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
+private const val RETRY_INTERVAL_MILLIS = 5 * 60 * 1_000L
 private const val CACHE_SOURCE = "github-releases-batuque-v1"
 private val PREFERRED_APK_NAMES =
     listOf(
