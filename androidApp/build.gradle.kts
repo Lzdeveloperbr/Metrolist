@@ -298,6 +298,8 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 157
+        // CI numbers each published build so Android accepts it as an update.
+        providers.gradleProperty("appVersionCode").orNull?.let { versionCode = it.toInt() }
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -315,10 +317,9 @@ android {
         create("standard") {
             dimension = "store"
         }
-        // The free build ships without Sentry, the in-app updater or install permissions.
+        // The Batuque release build: no Sentry, with the in-app updater reading this repository's releases.
         create("foss") {
             dimension = "store"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 

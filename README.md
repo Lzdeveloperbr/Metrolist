@@ -6,15 +6,11 @@
 
 O Batuque é uma versão modificada do [Metrolist](https://github.com/MetrolistGroup/Metrolist), criada em dezembro de 2026 e distribuída sob a mesma licença, a [GPL-3.0](LICENSE). Não é um produto oficial do projeto Metrolist.
 
-## Baixar o APK
+## Instalar e atualizar
 
-1. Abra a aba **Actions** e escolha **Batuque APK**.
-2. Abra a execução mais recente que terminou com sucesso.
-3. Baixe **Batuque-APK** em **Artifacts**, extraia o arquivo e instale o `Batuque.apk`.
+Baixe o `Batuque.apk` na [versão mais recente](https://github.com/Lzdeveloperbr/Metrolist/releases/latest). Depois disso, o próprio app avisa quando sai uma versão nova e abre a instalação.
 
-## Assinatura
-
-Sem os segredos `KEYSTORE_PATH` (keystore em base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD`, cada build usa uma chave temporária. Nesse caso, faça um backup no app e desinstale a versão anterior antes de instalar outra.
+Cada mudança na `main` gera e publica uma versão nova. Isso depende do segredo `BATUQUE_SIGNING` (`senha:keystore em base64`), que mantém a mesma assinatura em todas elas. Sem ele, o APK é compilado com uma chave temporária e não é publicado.
 
 ---
 
