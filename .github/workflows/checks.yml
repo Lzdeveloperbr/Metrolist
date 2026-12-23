@@ -4,7 +4,7 @@ name: Checks
 on:
   push:
     branches: [ci/preview]
-    paths: ['checks/ref', 'checks/spotify_album.py', '.github/workflows/checks.yml']
+    paths: ['checks/ref', 'checks/probe/**', '.github/workflows/checks.yml']
 
 permissions:
   contents: read
@@ -65,6 +65,24 @@ jobs:
           for f in shared/build/test-results/desktopTest/*Spotify*.xml; do
             [[ -f "$f" ]] && grep -oE '<testsuite [^>]*>' "$f"
           done || true
+
+      - name: Import against YouTube Music
+        if: always()
+        continue-on-error: true
+        env:
+          CI: 'false'
+          PROBE_TRACKS: ${{ runner.temp }}/checks/probe/tracks.tsv
+          PROBE_OUT: ${{ runner.temp }}/probe.txt
+          JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: |
+          probe=shared/src/desktopTest/kotlin/com/metrolist/shared/api/ImportLiveProbe.kt
+          cp "$RUNNER_TEMP/checks/probe/ImportLiveProbe.kt" "$probe"
+          ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue || true
+          rm "$probe"
+          echo "=== PROBE"
+          cat "$PROBE_OUT"
 
       - name: ktlint
         if: always()
