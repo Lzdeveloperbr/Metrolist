@@ -29,14 +29,15 @@ jobs:
           set -euo pipefail
           source ./source.env
           if [[ -n "${APK_RUN_ID:-}" ]]; then
-            gh run download "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Batuque-APK --dir apk
+            gh run download "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Lanfy-APK --dir apk
           else
             gh release download "$APK_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern Batuque.apk --dir apk
           fi
           if [[ -n "${UPDATE_FROM:-}" ]]; then
             gh release download "$UPDATE_FROM" --repo "$GITHUB_REPOSITORY" --pattern Batuque.apk --dir old
           fi
-          unzip -l apk/Batuque.apk | grep -E "\.so$" || echo "no native libraries"
+          mv apk/*.apk app.apk
+          unzip -l app.apk | grep -E "\.so$" || echo "no native libraries"
 
       - name: Allow KVM
         run: |

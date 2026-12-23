@@ -36,47 +36,54 @@ def nav(label, wait=3):
     tap_xy(*max(c, key=lambda p: p[1]), wait=wait); return True
 
 
-def search(words):
-    nav("Pesquisar")
+def drawer(name):
+    sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot(name); back()
+
+
+# The version people have today, with something saved in it
+log("install old", adb("install", "-r", "-g", "old/Batuque.apk", timeout=240).strip()); launch(12); onboard()
+nav("Biblioteca"); time.sleep(2)
+if tap("Nova playlist", wait=3):
     f = next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
-    x, y = center(f) if f is not None else (540, 200)
-    tap_xy(x, y); sh(f"input text '{words}'"); time.sleep(2); sh("input keyevent 66"); time.sleep(7)
-
-
-log("install", adb("install", "-r", "-g", "apk/Batuque.apk", timeout=240).strip()); launch(12); onboard()
-shot("inicio"); nav("Pesquisar"); shot("pesquisar")
-search("samba"); tap("Reproduzir", wait=3)
-for i in range(45):
-    if find("pediu login", "Erro de repro", exact=False) is not None: shot("aviso"); break
-    time.sleep(0.8)
-time.sleep(12); shot("miniplayer")
-for _ in range(4):
-    if find("Biblioteca") is not None and find("Limpar") is None: break
-    back()
-sh("input keyevent 111"); time.sleep(1)
-nav("Início"); shot("inicio_com_miniplayer")
-tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3)
-if tap("Modo do tema", wait=2):
-    shot("modo_tema"); note("modo_tema")
-    if tap("Preto puro", wait=3):
-        shot("preto_aparencia"); back(); back(); time.sleep(2); shot("preto_inicio")
-        tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3)
-        if tap("Modo do tema", wait=2): tap("Escuro", wait=2)
-swipe_up()
+    if f is not None: tap_xy(*center(f), wait=1)
+    sh("input text 'Teste'"); time.sleep(1); shot("antiga_criando"); note("antiga_criando")
+    tap("Criar", "Salvar", "OK", "Adicionar", "Criar playlist", wait=4)
+shot("antiga_biblioteca"); note("antiga_biblioteca")
+# Updating over it
+log("update", adb("install", "-r", "app.apk", timeout=240).strip())
+log("version", sh(f"dumpsys package {PKG} | grep -m1 versionName").strip())
+drawer("gaveta")
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+for i in range(3): shot(f"abertura_{i}")
+time.sleep(12); shot("inicio"); note("inicio")
+nav("Biblioteca"); time.sleep(3); shot("biblioteca"); note("biblioteca"); swipe_up(); shot("biblioteca_2")
+nav("Início"); tap("Perfil", wait=3); shot("menu_conta"); tap("Configurações", wait=3)
+tap("Aparência", wait=3); swipe_up()
 if tap("Ícone do aplicativo", "Ícone do app", exact=False, wait=3):
-    shot("icones")
-    for i in range(3): sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot(f"icones_{i + 2}")
+    shot("icones"); sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot("icones_2"); sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot("icones_3"); back()
+back(); time.sleep(1)
+for _ in range(4): swipe_up(wait=0.7)
+shot("configuracoes_fim")
+for _ in range(3):
+    n = find("Sobre o Lanfy")
+    if n is None: break
+    tap_xy(*center(n), wait=4)
+    if find("Versão do Lanfy", "Colaboradores", "GPL-3.0", exact=False) is not None: break
+shot("sobre"); note("sobre"); swipe_up(); shot("sobre_2"); back()
+if tap("Atualizações", wait=6): shot("atualizacoes"); note("atualizacoes"); back()
+for _ in range(3):
+    if find("Biblioteca") is not None: break
     back()
-back(); back()
+nav("Pesquisar")
+f = next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
+if f is not None: tap_xy(*center(f))
+sh("input text 'samba'"); time.sleep(2); sh("input keyevent 66"); time.sleep(7)
+tap("Reproduzir", wait=6); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("notificacao"); sh("cmd statusbar collapse"); time.sleep(1)
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
-sh("input keyevent 3"); time.sleep(2)
-sh("input swipe 540 1000 540 1000 1200"); time.sleep(2); shot("menu_da_tela")
-if tap("Widgets", wait=4):
-    shot("widgets")
-    for _ in range(8):
-        n = find("Batuque")
-        if n is not None and center(n)[1] < H * 0.85:
-            tap_xy(*center(n), wait=4); shot("widgets_batuque"); swipe_up(); shot("widgets_batuque_2"); break
-        sh("input swipe 540 1700 540 1100 400"); time.sleep(1.2)
+# A first install
+log("uninstall", adb("uninstall", PKG).strip()); log("install new", adb("install", "-r", "-g", "app.apk", timeout=240).strip())
+launch(12); shot("primeira_vez"); note("primeira_vez")
+if tap("Iniciar configuração", wait=3): shot("primeira_vez_2")
+open(f"{OUT}/crash.txt", "a").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
