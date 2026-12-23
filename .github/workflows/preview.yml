@@ -4,6 +4,7 @@ name: Preview
 on:
   push:
     branches: [ci/preview]
+    paths: ['source.env', 'drive.py', 'steps.py']
 
 permissions:
   actions: read

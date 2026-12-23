@@ -1,0 +1,73 @@
+# Temporary: runs the checks that the fork skips, on the commit named in checks/ref. Never merged.
+name: Checks
+
+on:
+  push:
+    branches: [ci/preview]
+    paths: ['checks/**', '.github/workflows/checks.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks
+  cancel-in-progress: true
+
+jobs:
+  kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Read the commit to check
+        id: target
+        run: |
+          echo "sha=$(tr -d '[:space:]' < checks/ref)" >> "$GITHUB_OUTPUT"
+          cp -r checks "$RUNNER_TEMP/checks"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.target.outputs.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Ask Spotify for an album
+        continue-on-error: true
+        run: python3 "$RUNNER_TEMP/checks/spotify_album.py" shared/src/jvmSharedMain/kotlin/meow/nyx/spotlib/Pathfinder.kt
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: preview-checks
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+
+      - name: Tests of the Spotify import
+        env:
+          JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: >-
+          ./gradlew :shared:desktopTest --tests '*SpotifyImportTest' --tests '*SpotifyUrlPlaylistImporterTest'
+          --no-daemon --continue
+
+      - name: Results
+        if: always()
+        run: |
+          for f in shared/build/test-results/desktopTest/*Spotify*.xml; do
+            [[ -f "$f" ]] && grep -oE '<testsuite [^>]*>' "$f"
+          done || true
+
+      - name: ktlint
+        if: always()
+        env:
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck --no-daemon --continue
