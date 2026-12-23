@@ -5102,6 +5102,8 @@
     <!-- Translators: Progress or status message for matching tracks in the playlist import. %1$d is the current track number; %2$d is the total track count; %3$s is the track title. -->
     <!-- Translators: Progress or status message for matching tracks short in the playlist import. %1$d is the current track number; %2$d is the total track count. -->
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
+    <!-- Translators: Status while a playlist import is on hold because YouTube Music does not answer. It continues on its own. %1$d is the current track number; %2$d is the total track count. -->
+    <string name="import_status_waiting">Waiting for YouTube Music: %1$d of %2$d…</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
@@ -5637,6 +5639,8 @@
     <string name="listen_together_suggestion_waiting">Waiting for the host to review your suggestion</string>
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
+    <!-- Translators: Error after a playlist import ended early and saved only a part. %1$d is the number of imported songs; %2$d is the number of missing songs. -->
+    <string name="import_error_resolution_interrupted">YouTube Music stopped answering. Imported songs: %1$d, missing: %2$d. Import again later into the same playlist to add the rest.</string>
     <string name="import_error_incomplete_source">Could not load the complete playlist. Please try again.</string>
     <string name="ios_screen_privacy">Hide screen previews and recordings</string>
     <string name="ios_screen_privacy_description">Hide app content in the app switcher and during screen recording or mirroring. iOS still allows screenshots.</string>

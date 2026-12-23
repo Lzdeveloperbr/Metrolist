@@ -59,15 +59,35 @@ class PlaylistImportManager(
     private val database: MusicDatabase,
     private val repository: YouTubeRepository,
 ) {
+    /**
+     * [onProgress] is told to be waiting while YouTube Music does not answer. If that lasts too long, the matches found
+     * until then come with an [InterruptedResolutionException].
+     */
     suspend fun resolveImportTracks(
         tracks: List<CsvTrack>,
         destination: Destination?,
         provider: ImportSourceType?,
-        onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
-    ): List<Pair<CsvTrack, SongItem>> =
+        onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?, waiting: Boolean) -> Unit = { _, _, _, _ -> },
+    ): List<Pair<CsvTrack, SongItem>> {
+        if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
+        val results = arrayOfNulls<Pair<CsvTrack, SongItem>>(tracks.size)
+        try {
+            fillImportMatches(results, tracks, destination, provider, onProgress)
+        } catch (error: ImportException) {
+            val matches = results.filterNotNull()
+            throw if (matches.isEmpty()) error else InterruptedResolutionException(matches, error)
+        }
+        return results.filterNotNull()
+    }
+
+    private suspend fun fillImportMatches(
+        results: Array<Pair<CsvTrack, SongItem>?>,
+        importTracks: List<CsvTrack>,
+        destination: Destination?,
+        provider: ImportSourceType?,
+        onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?, waiting: Boolean) -> Unit,
+    ) {
         coroutineScope {
-            if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
-            val importTracks = tracks
             val playlist = (destination as? Destination.EXISTING)?.playlist
             val cached =
                 if (playlist != null && provider != null) {
@@ -89,7 +109,6 @@ class PlaylistImportManager(
             val progressMutex = Mutex()
             var completed = 0
             var nextIndex = 0
-            val results = arrayOfNulls<Pair<CsvTrack, SongItem>>(importTracks.size)
             List(minOf(RESOLVE_CONCURRENCY, importTracks.size)) {
                 async {
                     while (true) {
@@ -101,7 +120,10 @@ class PlaylistImportManager(
                             cached[track.matchKey()]?.takeIf {
                                 track.isResolvedLocalReference || track.videoId == it.id || bestTrackMatch(track, listOf(it)) != null
                             }
-                        val song = cachedSong ?: resolveTrack(track, provider, answeredSearches)
+                        val song =
+                            cachedSong ?: resolveTrack(track, provider, answeredSearches) {
+                                progressMutex.withLock { onProgress(completed, importTracks.size, track, true) }
+                            }
                         results[index] =
                             song?.let {
                                 val customTitle = track.customTitle?.takeIf(String::isNotBlank)
@@ -118,13 +140,13 @@ class PlaylistImportManager(
                             }
                         progressMutex.withLock {
                             completed++
-                            onProgress(completed, importTracks.size, track)
+                            onProgress(completed, importTracks.size, track, false)
                         }
                     }
                 }
             }.awaitAll()
-            results.filterNotNull()
         }
+    }
 
     suspend fun importResolvedTracks(
         name: String,
@@ -479,6 +501,7 @@ class PlaylistImportManager(
         track: CsvTrack,
         provider: ImportSourceType?,
         answeredSearches: MutableStateFlow<Int>,
+        onWaiting: suspend () -> Unit,
     ): SongItem? {
         if (track.isResolvedLocalReference) {
             val uri = track.directReference ?: return null
@@ -498,8 +521,10 @@ class PlaylistImportManager(
         }
         val searchQueries = resolutionSearchQueries(track, provider)
         if (searchQueries.isEmpty()) return null
-        var answeredBeforeFailure = 0
-        repeat(RESOLVE_RETRIES) { attempt ->
+        var ownFailures = 0
+        var unansweredFailures = 0
+        var answeredAtFailure = answeredSearches.value
+        while (true) {
             try {
                 return resolveSongByVideoIdOrFallback(
                     track.videoId,
@@ -524,17 +549,27 @@ class PlaylistImportManager(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (attempt == 0) answeredBeforeFailure = answeredSearches.value
-                if (!shouldRetryTrackResolution(attempt)) {
-                    if (answeredSearches.value == answeredBeforeFailure) throw ImportException(ImportErrorKey.ResolutionFailed, error)
-                    // Searches for other songs went through meanwhile, so this one must not discard the whole import.
+                // Answers for other songs show that only this search fails. Without any, YouTube Music is out of reach or
+                // refuses every search, which has nothing to do with the song.
+                val answered = answeredSearches.value
+                if (answered == answeredAtFailure) {
+                    ownFailures = 0
+                    unansweredFailures++
+                } else {
+                    ownFailures++
+                    unansweredFailures = 0
+                }
+                answeredAtFailure = answered
+                if (ownFailures == RESOLVE_ATTEMPTS) {
                     Logger.w("PlaylistImport", "Skipped a song whose search kept failing", error)
                     return null
                 }
-                delay((RESOLVE_RETRY_DELAY_MILLIS shl attempt).milliseconds)
+                if (unansweredFailures == RESOLVE_ATTEMPTS_WITHOUT_ANSWER) throw ImportException(ImportErrorKey.ResolutionFailed, error)
+                if (unansweredFailures >= FAILURES_BEFORE_WAITING) onWaiting()
+                val retryDelay = RESOLVE_RETRY_DELAY_MILLIS shl (ownFailures + unansweredFailures - 1)
+                delay(retryDelay.coerceAtMost(RESOLVE_MAX_RETRY_DELAY_MILLIS).milliseconds)
             }
         }
-        return null
     }
 
     private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
@@ -680,6 +715,18 @@ class PlaylistImportManager(
         cause: Throwable?,
     ) : Exception(cause?.message, cause)
 
+    /** YouTube Music stopped answering after [matches] were found. */
+    class InterruptedResolutionException(
+        val matches: List<Pair<CsvTrack, SongItem>>,
+        cause: Throwable?,
+    ) : ImportException(ImportErrorKey.ResolutionFailed, cause) {
+        /** The error to report once [matches] were saved as [result]. */
+        fun incompleteImport(
+            result: ImportResult,
+            trackCount: Int,
+        ) = IncompleteImportException(result.playlist, result.importedSongCount, trackCount - matches.size, this)
+    }
+
     data class CsvTrack(
         val title: String,
         val artist: String,
@@ -695,12 +742,15 @@ class PlaylistImportManager(
         const val MAX_CSV_CHARACTERS = 50 * 1024 * 1024
         const val MAX_PLAYLIST_TRACKS = 100_000
         private const val RESOLVE_CONCURRENCY = 4
-        private const val RESOLVE_RETRIES = 6
+        private const val RESOLVE_ATTEMPTS = 5
+
+        // Covers about half an hour with the delays below.
+        private const val RESOLVE_ATTEMPTS_WITHOUT_ANSWER = 37
+        private const val FAILURES_BEFORE_WAITING = 4
         private const val RESOLVE_RETRY_DELAY_MILLIS = 500L
+        private const val RESOLVE_MAX_RETRY_DELAY_MILLIS = 60_000L
         private const val REMOTE_ADD_RETRIES = 2
         private const val REMOTE_ADD_RETRY_DELAY_MILLIS = 500L
-
-        internal fun shouldRetryTrackResolution(attempt: Int): Boolean = attempt < RESOLVE_RETRIES - 1
 
         internal fun shouldRetryRemoteAdd(
             attempt: Int,

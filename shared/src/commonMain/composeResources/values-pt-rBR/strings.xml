@@ -2214,6 +2214,7 @@
     <string name="import_status_fetching_metadata">Lendo a playlist…</string>
     <string name="import_status_fetching_tracks">Carregando faixas: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Procurando músicas: %1$d de %2$d…</string>
+    <string name="import_status_waiting">Aguardando o YouTube Music: %1$d de %2$d…</string>
     <string name="import_status_saving_tracks">Salvando na biblioteca: %1$d / %2$d…</string>
     <string name="import_status_completed">Importação concluída</string>
     <string name="import_status_failed">Falha na importação</string>
@@ -2523,6 +2524,7 @@
     <string name="listen_together_suggestion_waiting">Aguardando o anfitrião avaliar sua sugestão</string>
     <string name="playlist_update_partially_failed">A playlist foi renomeada, mas não foi possível salvar a descrição. Tente editar a descrição novamente.</string>
     <string name="import_error_resolution_failed">Não foi possível buscar músicas. Verifique sua conexão e tente importar novamente.</string>
+    <string name="import_error_resolution_interrupted">O YouTube Music parou de responder. Músicas importadas: %1$d, faltando: %2$d. Mais tarde, importe de novo para a mesma playlist para trazer o resto.</string>
     <string name="import_error_incomplete_source">Não foi possível carregar a playlist completa. Tente novamente.</string>
     <string name="ios_screen_privacy">Ocultar prévias e gravações da tela</string>
     <string name="ios_screen_privacy_description">Oculta o conteúdo do aplicativo no seletor de aplicativos e durante a gravação ou o espelhamento da tela. O iOS ainda permite capturas de tela.</string>

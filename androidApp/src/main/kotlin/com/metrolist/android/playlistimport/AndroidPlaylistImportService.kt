@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.annotation.RequiresApi
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -190,7 +191,7 @@ object AndroidPlaylistImportTransfer {
         playlists: List<ImportedPlaylistData>,
         downloads: ImportedSongDownloads? = null,
     ): Result<ImportProgressState.Completed> {
-        val title = context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
+        val title = context.resources.getQuantityString(R.plurals.spotify_playlist_count, playlists.size, playlists.size)
         return runForeground(context, title, playlists.first().source, completed = { it }) { update ->
             val destination =
                 if (GlobalYouTubeRepository.instance.canManagePlaylists()) {
@@ -396,6 +397,11 @@ class AndroidPlaylistImportService : Service() {
     @Volatile
     private var runningJob: Job? = null
 
+    // Without it, an import stalls while a phone with its screen off sleeps.
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:PlaylistImport")
+    }
+
     override fun onCreate() {
         super.onCreate()
         AndroidPlaylistImportNotifier.ensureChannel(this)
@@ -506,7 +512,9 @@ class AndroidPlaylistImportService : Service() {
                 }
             }
         runningJob = job
+        wakeLock.acquire(IMPORT_TIMEOUT_MILLIS)
         job.invokeOnCompletion { cause ->
+            wakeLock.release()
             try {
                 if (cause != null && !request.result.isCompleted) {
                     if (cause is CancellationException && cause !is ImportTimeoutException) {
@@ -601,7 +609,7 @@ class AndroidPlaylistImportService : Service() {
             }
 
             is ImportProgressState.ResolvingTracks -> {
-                getString(R.string.import_status_matching_tracks_short, resolved, total)
+                getString(if (waiting) R.string.import_status_waiting else R.string.import_status_matching_tracks_short, resolved, total)
             }
 
             is ImportProgressState.SavingToLibrary -> {

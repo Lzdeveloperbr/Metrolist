@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.generated.resources.import_status_fetching_tracks
 import com.metrolist.shared.generated.resources.import_status_matching_tracks_short
 import com.metrolist.shared.generated.resources.import_status_saving_tracks
+import com.metrolist.shared.generated.resources.import_status_waiting
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.delay
@@ -218,7 +219,11 @@ private fun ImportProgressState.statusText(): String =
         }
 
         is ImportProgressState.ResolvingTracks -> {
-            stringResource(Res.string.import_status_matching_tracks_short, resolved, total)
+            stringResource(
+                if (waiting) Res.string.import_status_waiting else Res.string.import_status_matching_tracks_short,
+                resolved,
+                total,
+            )
         }
 
         is ImportProgressState.SavingToLibrary -> {

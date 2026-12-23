@@ -62,6 +62,7 @@ sealed interface ImportProgressState {
         val total: Int,
         val currentTrackTitle: String,
         val currentTrackArtist: String,
+        val waiting: Boolean = false,
     ) : ImportProgressState
 
     data class SavingToLibrary(
@@ -239,7 +240,10 @@ object UnifiedPlaylistImporter {
         )
     }
 
-    /** [onImported] gets the matched songs once the destination was saved, even if some of them could not be added to it. */
+    /**
+     * [onImported] gets the matched songs once the destination was saved, even if some of them could not be added to it or
+     * YouTube Music stopped answering before the search was through.
+     */
     suspend fun executeImport(
         manager: PlaylistImportManager,
         title: String,
@@ -271,16 +275,23 @@ object UnifiedPlaylistImporter {
                 ),
             )
 
+            var interruption: PlaylistImportManager.InterruptedResolutionException? = null
             val matches =
-                manager.resolveImportTracks(tracks, destination, provider) { completed, total, currentTrack ->
-                    onStateUpdate(
-                        ImportProgressState.ResolvingTracks(
-                            resolved = completed,
-                            total = total,
-                            currentTrackTitle = currentTrack?.title.orEmpty(),
-                            currentTrackArtist = currentTrack?.artist.orEmpty(),
-                        ),
-                    )
+                try {
+                    manager.resolveImportTracks(tracks, destination, provider) { completed, total, currentTrack, waiting ->
+                        onStateUpdate(
+                            ImportProgressState.ResolvingTracks(
+                                resolved = completed,
+                                total = total,
+                                currentTrackTitle = currentTrack?.title.orEmpty(),
+                                currentTrackArtist = currentTrack?.artist.orEmpty(),
+                                waiting = waiting,
+                            ),
+                        )
+                    }
+                } catch (error: PlaylistImportManager.InterruptedResolutionException) {
+                    interruption = error
+                    error.matches
                 }
 
             val resolvedSongs = matches.map { it.second }
@@ -319,6 +330,7 @@ object UnifiedPlaylistImporter {
                     },
                 )?.let { onImported(it, resolvedSongs) }
             val finalResult = importResult.getOrThrow()
+            interruption?.let { throw it.incompleteImport(finalResult, tracks.size) }
             val destinationName =
                 when (destination) {
                     is PlaylistImportManager.Destination.EXISTING -> destination.playlist.name
@@ -348,7 +360,7 @@ object UnifiedPlaylistImporter {
                 ImportProgressState.Failed(
                     message = "",
                     cause = e,
-                    errorKey = (e as? ImportException)?.errorKey ?: ImportErrorKey.Generic,
+                    errorKey = e.importErrorKey() ?: ImportErrorKey.Generic,
                 )
             onStateUpdate(failure)
             Result.failure(e)
@@ -368,7 +380,10 @@ object UnifiedPlaylistImporter {
     }
 }
 
-class ImportException(
+open class ImportException(
     val errorKey: ImportErrorKey,
     cause: Throwable? = null,
 ) : Exception(errorKey.name, cause)
+
+/** The key of this error, or of the one that kept an import incomplete. */
+fun Throwable.importErrorKey(): ImportErrorKey? = (this as? ImportException ?: cause as? ImportException)?.errorKey

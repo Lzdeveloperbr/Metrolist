@@ -11,6 +11,7 @@ import com.metrolist.shared.generated.resources.import_error_no_library_matches
 import com.metrolist.shared.generated.resources.import_error_no_tracks_recognized
 import com.metrolist.shared.generated.resources.import_error_no_tracks_to_import
 import com.metrolist.shared.generated.resources.import_error_resolution_failed
+import com.metrolist.shared.generated.resources.import_error_resolution_interrupted
 import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_link
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
@@ -25,7 +26,10 @@ import org.jetbrains.compose.resources.getString
 
 /** Message for a failed import in the Android and desktop backup settings. */
 suspend fun importErrorMessage(throwable: Throwable?): String {
-    val key = (throwable as? ImportException)?.errorKey ?: (throwable?.cause as? ImportException)?.errorKey
+    val key = throwable?.importErrorKey()
+    if (key == ImportErrorKey.ResolutionFailed && throwable is PlaylistImportManager.IncompleteImportException) {
+        return getString(Res.string.import_error_resolution_interrupted, throwable.importedSongCount, throwable.failedSongCount)
+    }
     return when (key) {
         ImportErrorKey.EmptyInput -> getString(Res.string.import_error_empty_input)
         ImportErrorKey.YouTubeDedicatedFlow -> getString(Res.string.import_error_youtube_dedicated_flow)

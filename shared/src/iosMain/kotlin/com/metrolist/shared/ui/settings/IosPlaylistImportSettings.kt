@@ -63,6 +63,7 @@ import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.generated.resources.import_status_fetching_tracks
 import com.metrolist.shared.generated.resources.import_status_matching_tracks_short
 import com.metrolist.shared.generated.resources.import_status_saving_tracks
+import com.metrolist.shared.generated.resources.import_status_waiting
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.load_playlist
 import com.metrolist.shared.generated.resources.local_playlist
@@ -449,7 +450,7 @@ private fun ImportProgressMessage(state: ImportProgressState) {
 
             is ImportProgressState.ResolvingTracks -> {
                 stringResource(
-                    Res.string.import_status_matching_tracks_short,
+                    if (state.waiting) Res.string.import_status_waiting else Res.string.import_status_matching_tracks_short,
                     state.resolved,
                     state.total,
                 )
