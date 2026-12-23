@@ -27,17 +27,24 @@ x, y = center(f) if f is not None else (540, 200)
 tap_xy(x, y)
 sh("input text 'samba'"); time.sleep(2)
 sh("input keyevent 66"); time.sleep(7); shot("resultados")
-tap("Reproduzir"); time.sleep(12); shot("mini_player"); note("mini_player")
-sh("cmd media_session dispatch pause") if False else None
+tap("Reproduzir")
+for i in range(6):
+    time.sleep(3); shot(f"apos_tocar_{i}")
+note("apos_tocar")
 W, H = map(int, re.findall(r"\d+", sh("wm size"))[:2])
-# the mini player sits right above the navigation bar
-nav = find("Biblioteca")
-ny = center(nav)[1] if nav is not None else H - 180
-tap_xy(W // 3, ny - 260, wait=4); shot("player"); note("player")
-time.sleep(6); shot("player_2")
-if tap("Letras", "Letra", "Mostrar letras", wait=6, exact=False): shot("letras"); note("letras"); back()
-if tap("Fila", "Fila de reprodução", "A seguir", wait=4, exact=False): shot("fila"); note("fila"); back()
-back(); time.sleep(2); shot("depois_do_player")
+prev = find("Anterior")
+if prev is not None:
+    y = center(prev)[1]
+    tap_xy(W // 4, y, wait=5); shot("player"); note("player")
+    if tap("Letras", "Letra", "Mostrar letras", wait=7, exact=False): shot("letras"); note("letras"); back()
+    if tap("Fila", "Fila de reprodução", "A seguir", wait=4, exact=False): shot("fila"); note("fila"); back()
+    back(); time.sleep(2)
+shot("depois_do_player")
+if tap("Álbuns, chip", "Álbuns", exact=False, wait=6):
+    shot("res_albuns")
+    tap_xy(540, 520, wait=8); shot("album"); note("album"); swipe_up(); shot("album_2"); back()
+if tap("Artistas, chip", "Artistas", exact=False, wait=6):
+    tap_xy(540, 520, wait=8); shot("artista"); note("artista"); swipe_up(); shot("artista_2"); back()
 back(); back()
 tap("Biblioteca"); time.sleep(4); shot("biblioteca"); note("biblioteca")
 tap("Início"); time.sleep(3)
@@ -51,7 +58,23 @@ swipe_up(); shot("aparencia_2"); note("aparencia_2")
 back(); time.sleep(1)
 for _ in range(4): swipe_up(wait=0.6)
 shot("configuracoes_fim"); note("configuracoes_fim")
-tap("Sobre o Batuque", "Sobre", exact=False); time.sleep(3); shot("sobre"); note("sobre")
+time.sleep(2)
+for _ in range(3):
+    n = find("Sobre o Batuque")
+    if n is None: break
+    x, y = center(n); tap_xy(x, y, wait=4)
+shot("sobre"); note("sobre"); swipe_up(); shot("sobre_2")
+back(); time.sleep(1)
+tap("Atualizações", wait=6); shot("atualizacoes"); note("atualizacoes"); back()
+for _ in range(5): sh("input swipe 540 700 540 1900 250"); time.sleep(0.6)
+tap("Aparência", wait=3)
+if tap("Modo do tema", "Tema escuro", "Modo escuro", "Tema", exact=False, wait=2):
+    shot("modo_tema"); note("modo_tema")
+    if tap("Claro", exact=True, wait=2) or tap("Desativado", exact=True, wait=2):
+        shot("claro_aparencia"); back(); back(); back(); time.sleep(2); shot("claro_inicio")
+        tap("Biblioteca", wait=4); shot("claro_biblioteca")
+sh("input keyevent 3"); time.sleep(3); shot("tela_inicial")
+sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot("gaveta")
 open(f"{OUT}/logcat.txt", "w").write(sh("logcat -d -v time *:W", timeout=90)[-400000:])
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done")
