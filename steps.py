@@ -40,33 +40,44 @@ def drawer(name):
     sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot(name); back()
 
 
-# The version people have today, with something saved in it
-log("install old", adb("install", "-r", "-g", "old/Batuque.apk", timeout=240).strip()); launch(12); onboard()
-nav("Biblioteca"); time.sleep(2)
-tap("Nova playlist", wait=2); tap("Criar playlist", wait=3)
-f = next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
-if f is not None: tap_xy(*center(f), wait=1)
-sh("input text 'Teste'"); time.sleep(1)
-c = [center(n) for n in nodes() if "Criar playlist" in (n.get("text"), n.get("content-desc"))]
-if c: tap_xy(*max(c, key=lambda p: p[1]), wait=5)
-shot("antiga_criada"); note("antiga_criada")
-for _ in range(3):
-    if find("Pesquisar") is not None and find("Biblioteca") is not None: break
-    back()
-nav("Biblioteca"); shot("antiga_biblioteca"); note("antiga_biblioteca")
-nav("Início"); tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3)
-if tap("Modo do tema", wait=2): tap("Claro", wait=2)
-shot("antiga_tema")
-sh("input keyevent 3"); time.sleep(3)
-log("update", adb("install", "-r", "app.apk", timeout=240).strip())
-log("version", sh(f"dumpsys package {PKG} | grep -m1 versionName").strip())
-act = sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {PKG} | tail -1").strip()
-sh(f"am start -n {act} > /dev/null; for i in 1 2 3 4 5 6 7 8; do screencap -p /sdcard/s$i.png; done", timeout=90)
-for i in range(1, 9):
-    adb("pull", f"/sdcard/s{i}.png", f"{OUT}/9{i}_abertura.png")
-time.sleep(10); shot("inicio"); note("inicio")
-nav("Biblioteca"); time.sleep(3); shot("biblioteca"); note("biblioteca")
-if tap("Teste", wait=4): shot("playlist"); note("playlist")
+
+def ver(): return sh(f"dumpsys package {PKG} | grep -m1 versionName").strip()
+
+
+log("install old", adb("install", "-r", "-g", "app.apk", timeout=240).strip()); log("version", ver()); launch(12)
+if find("está disponível", exact=False) is None: onboard()
+for i in range(10):
+    if find("está disponível", exact=False) is not None: break
+    time.sleep(2)
+shot("aviso"); note("aviso")
+start = ver()
+if not tap("Atualizar", wait=2):
+    launch(10); shot("aviso_2"); note("aviso_2"); tap("Atualizar", wait=2)
+last = None
+for i in range(70):
+    now = ver()
+    if now and now != start: log("updated to", now); break
+    ns = nodes(); t = [n.get("text") or n.get("content-desc") or "" for n in ns]
+    key = " | ".join(x for x in t if x)[:160]
+    if key != last:
+        last = key; shot(f"passo_{i}"); log("screen", key)
+    pk = {n.get("package") for n in ns}
+    if any("packageinstaller" in (p or "") for p in pk):
+        for label in ("Atualizar", "Instalar", "Continuar"):
+            if find(label, ns=ns) is not None: tap(label, wait=3); break
+        else:
+            tap("Configurações", "Configurações", wait=3)
+    elif any("settings" in (p or "") for p in pk):
+        n = next((n for n in ns if "Permitir" in (n.get("text") or "")), None)
+        if n is not None: tap_xy(*center(n), wait=2)
+        shot("permissao"); back(wait=3)
+    elif find("Instalar", ns=ns) is not None: tap("Instalar", wait=3)
+    elif find("Configurações", ns=ns) is not None and find("Cancelar", ns=ns) is not None: tap("Configurações", wait=3)
+    time.sleep(1.5)
+log("final version", ver()); time.sleep(6); shot("logo_depois"); note("logo_depois")
+launch(12); shot("nova_versao"); note("nova_versao")
+tap("OK", "Fechar", "Entendi", wait=2); shot("nova_inicio")
+sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot("gaveta")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
