@@ -43,47 +43,30 @@ def drawer(name):
 # The version people have today, with something saved in it
 log("install old", adb("install", "-r", "-g", "old/Batuque.apk", timeout=240).strip()); launch(12); onboard()
 nav("Biblioteca"); time.sleep(2)
-if tap("Nova playlist", wait=3):
-    f = next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
-    if f is not None: tap_xy(*center(f), wait=1)
-    sh("input text 'Teste'"); time.sleep(1); shot("antiga_criando"); note("antiga_criando")
-    tap("Criar", "Salvar", "OK", "Adicionar", "Criar playlist", wait=4)
-shot("antiga_biblioteca"); note("antiga_biblioteca")
-# Updating over it
+tap("Nova playlist", wait=2); tap("Criar playlist", wait=3)
+f = next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
+if f is not None: tap_xy(*center(f), wait=1)
+sh("input text 'Teste'"); time.sleep(1)
+c = [center(n) for n in nodes() if "Criar playlist" in (n.get("text"), n.get("content-desc"))]
+if c: tap_xy(*max(c, key=lambda p: p[1]), wait=5)
+shot("antiga_criada"); note("antiga_criada")
+for _ in range(3):
+    if find("Pesquisar") is not None and find("Biblioteca") is not None: break
+    back()
+nav("Biblioteca"); shot("antiga_biblioteca"); note("antiga_biblioteca")
+nav("Início"); tap("Perfil", wait=3); tap("Configurações", wait=3); tap("Aparência", wait=3)
+if tap("Modo do tema", wait=2): tap("Claro", wait=2)
+shot("antiga_tema")
+sh("input keyevent 3"); time.sleep(3)
 log("update", adb("install", "-r", "app.apk", timeout=240).strip())
 log("version", sh(f"dumpsys package {PKG} | grep -m1 versionName").strip())
-drawer("gaveta")
-sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
-for i in range(3): shot(f"abertura_{i}")
-time.sleep(12); shot("inicio"); note("inicio")
-nav("Biblioteca"); time.sleep(3); shot("biblioteca"); note("biblioteca"); swipe_up(); shot("biblioteca_2")
-nav("Início"); tap("Perfil", wait=3); shot("menu_conta"); tap("Configurações", wait=3)
-tap("Aparência", wait=3); swipe_up()
-if tap("Ícone do aplicativo", "Ícone do app", exact=False, wait=3):
-    shot("icones"); sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot("icones_2"); sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot("icones_3"); back()
-back(); time.sleep(1)
-for _ in range(4): swipe_up(wait=0.7)
-shot("configuracoes_fim")
-for _ in range(3):
-    n = find("Sobre o Lanfy")
-    if n is None: break
-    tap_xy(*center(n), wait=4)
-    if find("Versão do Lanfy", "Colaboradores", "GPL-3.0", exact=False) is not None: break
-shot("sobre"); note("sobre"); swipe_up(); shot("sobre_2"); back()
-if tap("Atualizações", wait=6): shot("atualizacoes"); note("atualizacoes"); back()
-for _ in range(3):
-    if find("Biblioteca") is not None: break
-    back()
-nav("Pesquisar")
-f = next((n for n in nodes() if n.get("class") == "android.widget.EditText"), None)
-if f is not None: tap_xy(*center(f))
-sh("input text 'samba'"); time.sleep(2); sh("input keyevent 66"); time.sleep(7)
-tap("Reproduzir", wait=6); sh("cmd statusbar expand-notifications"); time.sleep(3); shot("notificacao"); sh("cmd statusbar collapse"); time.sleep(1)
+act = sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {PKG} | tail -1").strip()
+sh(f"am start -n {act} > /dev/null; for i in 1 2 3 4 5 6 7 8; do screencap -p /sdcard/s$i.png; done", timeout=90)
+for i in range(1, 9):
+    adb("pull", f"/sdcard/s{i}.png", f"{OUT}/9{i}_abertura.png")
+time.sleep(10); shot("inicio"); note("inicio")
+nav("Biblioteca"); time.sleep(3); shot("biblioteca"); note("biblioteca")
+if tap("Teste", wait=4): shot("playlist"); note("playlist")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
-# A first install
-log("uninstall", adb("uninstall", PKG).strip()); log("install new", adb("install", "-r", "-g", "app.apk", timeout=240).strip())
-launch(12); shot("primeira_vez"); note("primeira_vez")
-if tap("Iniciar configuração", wait=3): shot("primeira_vez_2")
-open(f"{OUT}/crash.txt", "a").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
