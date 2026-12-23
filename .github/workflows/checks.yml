@@ -51,6 +51,7 @@ jobs:
 
       - name: Tests of the Spotify import
         env:
+          CI: 'false' # As on a developer's machine: published FFmpeg instead of the one built for releases.
           JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
@@ -68,6 +69,7 @@ jobs:
       - name: ktlint
         if: always()
         env:
+          CI: 'false'
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
         run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck --no-daemon --continue
