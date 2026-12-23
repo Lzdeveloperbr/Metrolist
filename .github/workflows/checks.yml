@@ -66,6 +66,45 @@ jobs:
             [[ -f "$f" ]] && grep -oE '<testsuite [^>]*>' "$f"
           done || true
 
+      - name: ktlint
+        if: always()
+        env:
+          CI: 'false'
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck :desktopApp:ktlintCheck :desktopApp:compileKotlinJvm --no-daemon --continue
+
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Read the commit to check
+        id: target
+        run: |
+          echo "sha=$(tr -d '[:space:]' < checks/ref)" >> "$GITHUB_OUTPUT"
+          cp -r checks "$RUNNER_TEMP/checks"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.target.outputs.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: preview-checks
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+
       - name: Import against YouTube Music
         if: always()
         continue-on-error: true
@@ -88,11 +127,3 @@ jobs:
           rm "$probe"
           echo "=== GRADLE"
           tail -n 40 "$RUNNER_TEMP/probe-gradle.txt"
-
-      - name: ktlint
-        if: always()
-        env:
-          CI: 'false'
-          GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck :desktopApp:ktlintCheck :desktopApp:compileKotlinJvm --no-daemon --continue
