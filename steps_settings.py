@@ -1,0 +1,58 @@
+log("device", sh("getprop ro.product.cpu.abilist").strip())
+adb("root"); time.sleep(4); adb("wait-for-device")
+sh("setprop persist.sys.locale pt-BR; settings put system system_locales pt-BR; setprop persist.sys.timezone America/Sao_Paulo")
+sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0")
+sh("stop; sleep 2; start"); time.sleep(10)
+for _ in range(90):
+    if sh("getprop sys.boot_completed").strip() == "1" and "mCurrentFocus" in sh("dumpsys window | grep mCurrentFocus"):
+        break
+    time.sleep(2)
+time.sleep(8)
+sh("settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82")
+sh("setprop persist.sys.timezone America/Sao_Paulo")
+log("install", adb("install", "-r", "-g", "apk/Batuque.apk", timeout=240).strip())
+sh("logcat -c")
+LIVE = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=open(f"{OUT}/live.txt", "wb"), stderr=subprocess.STDOUT)
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+for i in range(5):
+    time.sleep(0.25); shot(f"abertura_{i}")
+time.sleep(10); shot("boas_vindas")
+for label in ("Iniciar configuração", "Sim", "Continuar", "Continuar", "Finalizar"):
+    if not tap(label, wait=3, tries=3):
+        note("parado"); shot("parado")
+time.sleep(15); shot("inicio"); note("inicio")
+swipe_up(); shot("inicio_2")
+tap("Biblioteca"); time.sleep(4); shot("biblioteca"); note("biblioteca")
+tap("Início"); time.sleep(3)
+tap("Perfil"); time.sleep(3); shot("menu_conta"); note("menu_conta")
+tap("Configurações"); time.sleep(3); shot("configuracoes"); note("configuracoes")
+swipe_up(); shot("configuracoes_2"); note("configuracoes_2")
+sh("input swipe 540 700 540 1900 300"); time.sleep(1)
+tap("Aparência", exact=True); time.sleep(3); shot("aparencia"); note("aparencia")
+if tap("Ícone do aplicativo", "Ícone do app", exact=False): shot("icones"); note("icones"); back()
+swipe_up(); shot("aparencia_2"); note("aparencia_2")
+back(); time.sleep(1)
+for _ in range(4): swipe_up(wait=0.6)
+shot("configuracoes_fim"); note("configuracoes_fim")
+time.sleep(2)
+for _ in range(3):
+    n = find("Sobre o Batuque")
+    if n is None: break
+    x, y = center(n); tap_xy(x, y, wait=4)
+shot("sobre"); note("sobre"); swipe_up(); shot("sobre_2")
+back(); time.sleep(1)
+tap("Atualizações", wait=6); shot("atualizacoes"); note("atualizacoes"); back()
+for _ in range(5): sh("input swipe 540 700 540 1900 250"); time.sleep(0.6)
+tap("Aparência", wait=3)
+if tap("Modo do tema", "Tema escuro", "Modo escuro", "Tema", exact=False, wait=2):
+    shot("modo_tema"); note("modo_tema")
+    if tap("Claro", exact=True, wait=2) or tap("Desativado", exact=True, wait=2):
+        shot("claro_aparencia"); back(); back(); back(); time.sleep(2); shot("claro_inicio")
+        tap("Biblioteca", wait=4); shot("claro_biblioteca")
+sh("input keyevent 3"); time.sleep(3); shot("tela_inicial")
+sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot("gaveta")
+open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
+log("done")
+LIVE.terminate()
+raw = open(f"{OUT}/live.txt", "rb").read()
+open(f"{OUT}/live.txt", "wb").write(raw[-900000:])

@@ -54,7 +54,7 @@ jobs:
           sdkmanager --install "$image" emulator platform-tools > sdk.log 2>&1 || (tail -20 sdk.log; exit 1)
           echo no | avdmanager create avd -n phone -k "$image" -d pixel_6 --force
           printf 'hw.ramSize=4096\ndisk.dataPartition.size=6G\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
-          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 4096 -cores 4 > emulator.log 2>&1 &
+          nohup emulator -avd phone -no-window -gpu ${GPU:-swiftshader_indirect} -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 4096 -cores 4 > emulator.log 2>&1 &
           sleep 15
           pgrep -f "avd phone" > /dev/null || (cat emulator.log; exit 1)
           timeout 180 adb wait-for-device
