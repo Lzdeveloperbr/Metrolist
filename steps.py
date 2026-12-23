@@ -41,51 +41,21 @@ def drawer(name):
 
 
 
-def ver(): return sh(f"dumpsys package {PKG} | grep -m1 versionName").strip()
-
-
-log("runner sees", subprocess.run("curl -sS -D - -o /dev/null https://api.github.com/repos/Lzdeveloperbr/Metrolist/releases | grep -i '^HTTP\\|ratelimit'", shell=True, capture_output=True, text=True).stdout.replace("\r", "").replace("\n", " | "))
-log("install old", adb("install", "-r", "-g", "app.apk", timeout=240).strip()); log("version", ver()); launch(12)
-if find("está disponível", exact=False) is None: onboard()
-for i in range(10):
-    if find("está disponível", exact=False) is not None: break
-    time.sleep(2)
-shot("aviso"); note("aviso")
-start = ver()
-if not tap("Atualizar", wait=2):
-    log("runner sees", subprocess.run("curl -sS -D - -o /dev/null https://api.github.com/repos/Lzdeveloperbr/Metrolist/releases | grep -i '^HTTP\\|ratelimit'", shell=True, capture_output=True, text=True).stdout.replace("\r", "").replace("\n", " | "))
+def updates_page(name):
     tap("Perfil", wait=3); tap("Configurações", wait=3)
     for _ in range(5): swipe_up(wait=0.6)
-    tap("Atualizações", wait=4); shot("tela_atualizacoes"); note("tela_atualizacoes")
-    tap("Atualização do app", wait=5); shot("detalhes"); note("detalhes")
-    for label in ("Buscar por atualizações", "Buscar atualizações", "Tente novamente"):
-        if tap(label, wait=8): shot("depois_de_buscar"); note("depois_de_buscar"); break
-    tap("Atualizar", "Instalar", wait=3)
-last = None
-for i in range(70):
-    now = ver()
-    if now and now != start: log("updated to", now); break
-    ns = nodes(); t = [n.get("text") or n.get("content-desc") or "" for n in ns]
-    key = " | ".join(x for x in t if x)[:160]
-    if key != last:
-        last = key; shot(f"passo_{i}"); log("screen", key)
-    pk = {n.get("package") for n in ns}
-    if any("packageinstaller" in (p or "") for p in pk):
-        for label in ("Atualizar", "Instalar", "Continuar"):
-            if find(label, ns=ns) is not None: tap(label, wait=3); break
-        else:
-            tap("Configurações", "Configurações", wait=3)
-    elif any("settings" in (p or "") for p in pk):
-        n = next((n for n in ns if "Permitir" in (n.get("text") or "")), None)
-        if n is not None: tap_xy(*center(n), wait=2)
-        shot("permissao"); back(wait=3)
-    elif find("Instalar", ns=ns) is not None: tap("Instalar", wait=3)
-    elif find("Configurações", ns=ns) is not None and find("Cancelar", ns=ns) is not None: tap("Configurações", wait=3)
-    time.sleep(1.5)
-log("final version", ver()); time.sleep(6); shot("logo_depois"); note("logo_depois")
-launch(12); shot("nova_versao"); note("nova_versao")
-tap("OK", "Fechar", "Entendi", wait=2); shot("nova_inicio")
-sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1900 540 600 300"); time.sleep(3); shot("gaveta")
+    tap("Atualizações", wait=4); shot(name); note(name); back(); back()
+
+
+log("install", adb("install", "-r", "-g", "app.apk", timeout=240).strip()); launch(6)
+drawer("gaveta")
+# The first check happens without internet
+sh("svc wifi disable; svc data disable"); time.sleep(4)
+launch(6); onboard(); shot("sem_internet"); updates_page("sem_internet_atualizacoes"); t = time.time()
+sh(f"am force-stop {PKG}"); sh("svc wifi enable; svc data enable"); time.sleep(20)
+launch(10); updates_page("logo_depois")
+sh(f"am force-stop {PKG}"); time.sleep(max(0, 330 - (time.time() - t)))
+launch(14); updates_page("apos_5_min")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("done"); LIVE.terminate()
 raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-900000:])
