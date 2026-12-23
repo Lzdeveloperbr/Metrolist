@@ -5,9 +5,9 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M76.85,43.87A25,25 0 0 1 76.85,64.13M64.13,76.85A25,25 0 0 1 43.87,76.85M31.15,64.13A25,25 0 0 1 31.15,43.87M43.87,31.15A25,25 0 0 1 64.13,31.15"
+        android:pathData="M39.5,34.5V59.5A12.5,12.5 0 0 0 52,72H70.5"
         android:strokeLineCap="round"
-        android:strokeWidth="6">
+        android:strokeWidth="12">
         <aapt:attr name="android:strokeColor">
             <gradient
                 android:type="linear"
@@ -25,43 +25,8 @@
         </aapt:attr>
     </path>
     <path
-        android:pathData="M67.38,71.68a4.3,4.3 0 1 0 8.6,0a4.3,4.3 0 1 0 -8.6,0zM32.02,71.68a4.3,4.3 0 1 0 8.6,0a4.3,4.3 0 1 0 -8.6,0zM32.02,36.32a4.3,4.3 0 1 0 8.6,0a4.3,4.3 0 1 0 -8.6,0zM67.38,36.32a4.3,4.3 0 1 0 8.6,0a4.3,4.3 0 1 0 -8.6,0z">
+        android:pathData="M54.50,39.99A3.6,3.6 0 0 1 59.90,36.87L74.61,45.38A3.6,3.6 0 0 1 74.61,51.62L59.90,60.13A3.6,3.6 0 0 1 54.50,57.01Z">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="54"
-                android:startY="26"
-                android:endX="54"
-                android:endY="82">
-                <item android:color="#FFFF4B4B" android:offset="0" />
-                <item android:color="#FFFFB02E" android:offset="0.25" />
-                <item android:color="#FF8BE04E" android:offset="0.45" />
-                <item android:color="#FF2FD0C8" android:offset="0.65" />
-                <item android:color="#FF4F8DFF" android:offset="0.85" />
-                <item android:color="#FFB06BFF" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:pathData="M49.2,45.3L63.2,54L49.2,62.7Z"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="54"
-                android:startY="26"
-                android:endX="54"
-                android:endY="82">
-                <item android:color="#FFFF4B4B" android:offset="0" />
-                <item android:color="#FFFFB02E" android:offset="0.25" />
-                <item android:color="#FF8BE04E" android:offset="0.45" />
-                <item android:color="#FF2FD0C8" android:offset="0.65" />
-                <item android:color="#FF4F8DFF" android:offset="0.85" />
-                <item android:color="#FFB06BFF" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
             <gradient
                 android:type="linear"
                 android:startX="54"

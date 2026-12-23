@@ -1,16 +1,18 @@
 <div align="center">
-  <img src="assets/ic_launcher-playstore.png" alt="Ícone do Batuque" width="140" height="140" />
-  <h1>Batuque</h1>
+  <img src="assets/ic_launcher-playstore.png" alt="Ícone do Lanfy" width="140" height="140" />
+  <h1>Lanfy</h1>
   <p>Cliente de YouTube Music para Android, em português.</p>
 </div>
 
-O Batuque é uma versão modificada do [Metrolist](https://github.com/MetrolistGroup/Metrolist), criada em dezembro de 2026 e distribuída sob a mesma licença, a [GPL-3.0](LICENSE). Não é um produto oficial do projeto Metrolist.
+O Lanfy é uma versão modificada do [Metrolist](https://github.com/MetrolistGroup/Metrolist), criada em dezembro de 2026 e distribuída sob a mesma licença, a [GPL-3.0](LICENSE). Não é um produto oficial do projeto Metrolist.
 
 ## Instalar e atualizar
 
-Baixe o `Batuque.apk` na [versão mais recente](https://github.com/Lzdeveloperbr/Metrolist/releases/latest). Depois disso, o próprio app avisa quando sai uma versão nova e abre a instalação.
+Baixe o `Lanfy.apk` na [versão mais recente](https://github.com/Lzdeveloperbr/Metrolist/releases/latest). Depois disso, o próprio app avisa quando sai uma versão nova e abre a instalação.
 
 Cada mudança na `main` gera e publica uma versão nova. O app mostra o texto de [NOVIDADES.md](NOVIDADES.md) no aviso, então troque esse texto junto com a mudança. A publicação depende do segredo `BATUQUE_SIGNING` (`senha:keystore em base64`), que mantém a mesma assinatura em todas elas. Sem ele, o APK é compilado com uma chave temporária e não é publicado.
+
+O app já se chamou Batuque. O identificador `com.lzdeveloper.batuque`, o segredo e o arquivo `batuque-apk.yml` mantêm o nome antigo para que as versões instaladas continuem recebendo atualizações.
 
 ---
 

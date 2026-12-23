@@ -12,12 +12,12 @@ import androidx.compose.ui.graphics.Color
  * The default app palette: neutral grays with green kept for accents. Generated palettes tint every surface with the
  * seed color, so the default theme sets the roles itself and keeps [base] only for the roles it does not name.
  */
-internal fun batuqueColorScheme(
+internal fun lanfyColorScheme(
     base: ColorScheme,
     isDark: Boolean,
     contrastLevel: Double,
 ): ColorScheme {
-    val scheme = if (isDark) darkBatuqueColorScheme(base, contrastLevel) else lightBatuqueColorScheme(base, contrastLevel)
+    val scheme = if (isDark) darkLanfyColorScheme(base, contrastLevel) else lightLanfyColorScheme(base, contrastLevel)
     return scheme.copy(
         primaryFixed = Color(0xFFB4F8CB),
         primaryFixedDim = DefaultThemeColor,
@@ -34,7 +34,7 @@ internal fun batuqueColorScheme(
     )
 }
 
-private fun darkBatuqueColorScheme(
+private fun darkLanfyColorScheme(
     base: ColorScheme,
     contrastLevel: Double,
 ): ColorScheme =
@@ -76,7 +76,7 @@ private fun darkBatuqueColorScheme(
         surfaceContainerHighest = Color(0xFF333333),
     )
 
-private fun lightBatuqueColorScheme(
+private fun lightLanfyColorScheme(
     base: ColorScheme,
     contrastLevel: Double,
 ): ColorScheme =

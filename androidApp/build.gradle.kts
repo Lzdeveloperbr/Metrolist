@@ -294,6 +294,7 @@ android {
     }
 
     defaultConfig {
+        // Android ties updates and saved data to this ID, so it keeps the first name of the app.
         applicationId = "com.lzdeveloper.batuque"
         minSdk = 24
         targetSdk = 37
@@ -317,7 +318,7 @@ android {
         create("standard") {
             dimension = "store"
         }
-        // The Batuque release build: no Sentry, with the in-app updater reading this repository's releases.
+        // The Lanfy release build: no Sentry, with the in-app updater reading this repository's releases.
         create("foss") {
             dimension = "store"
         }

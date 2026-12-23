@@ -149,7 +149,7 @@
     <string name="save">Salvar</string>
     <string name="edit_playlist">Editar playlist</string>
     <string name="edit_playlist_cover">Editar capa da playlist</string>
-    <string name="playlist_cover_local">Somente no Batuque</string>
+    <string name="playlist_cover_local">Somente no Lanfy</string>
     <string name="playlist_cover_local_description">Alterar a capa neste dispositivo sem alterar no YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronizar com o YouTube Music</string>
     <string name="edit_playlist_cover_note">Sua conta deve estar conectada a um número de telefone e verificada no YouTube Music para mudar a capa da playlist</string>
@@ -374,28 +374,28 @@
     <string name="open_github_profile">Abrir perfil do GitHub</string>
     <string name="sponsor_developer">Patrocinar desenvolvedor</string>
     <string name="support_prompt_title">Está gostando do app?</string>
-    <string name="support_prompt_message">O Batuque é feito a partir do Metrolist, um projeto gratuito. Você pode apoiar os desenvolvedores que o criaram. Toque em um deles para abrir a página de doação.</string>
+    <string name="support_prompt_message">O Lanfy é feito a partir do Metrolist, um projeto gratuito. Você pode apoiar os desenvolvedores que o criaram. Toque em um deles para abrir a página de doação.</string>
     <string name="support_prompt_never_show">Não mostrar isso novamente</string>
     <string name="credits_license_name">Licença</string>
-    <string name="credits_license_desc">O Batuque é uma versão modificada do Metrolist, licenciada sob a GPL-3.0</string>
+    <string name="credits_license_desc">O Lanfy é uma versão modificada do Metrolist, licenciada sob a GPL-3.0</string>
     <string name="credits_collaborators_section">Colaboradores</string>
     <string name="credits_leads_section">Líderes</string>
     <string name="credits_creator_section">Criador</string>
     <string name="devmode_already_active" translatable="true">O modo de desenvolvedor já está ativo</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Rich Presence do Discord</string>
-    <string name="discord_listen_to_metrolist">Ouvir Batuque</string>
+    <string name="discord_listen_to_metrolist">Ouvir Lanfy</string>
     <string name="discord_login_description">Conecte sua conta do Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estado</string>
     <string name="discord_button1_text_default">Ouvir no YouTube Music</string>
-    <string name="discord_button2_text_default">Visite o Batuque</string>
+    <string name="discord_button2_text_default">Visite o Lanfy</string>
     <string name="discord_status_authorizing">Autorizando…</string>
     <string name="discord_status_not_initialized">Não inicializado</string>
     <string name="discord_status_authorized">Autorizado</string>
     <string name="discord_activity_sharing_hint">Se os outros não conseguirem ver sua música, ative "Compartilhar minha atividade" nas configurações do Discord desta conta.</string>
     <string name="discord_error_denied">Autorização negada pelo Discord.</string>
-    <string name="discord_error_connection_failed">Não foi possível conectar ao Discord. O Batuque tentará novamente automaticamente.</string>
+    <string name="discord_error_connection_failed">Não foi possível conectar ao Discord. O Lanfy tentará novamente automaticamente.</string>
     <string name="discord_error_no_browser">Nenhum aplicativo disponível para abrir a autorização do Discord.</string>
     <string name="discord_browsing">Navegando</string>
     <string name="discord_error_token_exchange_failed">Falha na troca de tokens. Tente novamente.</string>
@@ -437,8 +437,8 @@
     <string name="settings_application_about">Aplicativo e informações</string>
     <string name="settings_open_supported_links_title">Abrir links do YouTube</string>
     <string name="settings_updates_title">Atualizações</string>
-    <string name="settings_updates_available_description">Uma nova atualização do Batuque está disponível</string>
-    <string name="settings_about_title">Sobre o Batuque</string>
+    <string name="settings_updates_available_description">Uma nova atualização do Lanfy está disponível</string>
+    <string name="settings_about_title">Sobre o Lanfy</string>
     <string name="metro_easter_egg_enabled">🚇 Bem-vindo ao Metro! Cuidado com o vão.</string>
     <string name="metro_easter_egg_disabled">Modo Metro desativado</string>
     <string name="metro_easter_egg_title">Modo Metro</string>
@@ -515,7 +515,7 @@
     <string name="app_icon_lavender">Lavanda</string>
     <string name="app_icon_grape">Uva</string>
     <string name="app_font_choose">Escolha o arquivo da fonte</string>
-    <string name="app_font_picker_desc">Selecione um arquivo TTF ou OTF. O Batuque copia o arquivo para o armazenamento privado do app.</string>
+    <string name="app_font_picker_desc">Selecione um arquivo TTF ou OTF. O Lanfy copia o arquivo para o armazenamento privado do app.</string>
     <string name="app_font_system">Padrão do sistema</string>
     <string name="app_font_applied">Usando %1$s</string>
     <string name="app_font_invalid">Não foi possível usar essa fonte. Escolha um arquivo TTF ou OTF válido com menos de 20 MB.</string>
@@ -678,7 +678,7 @@
     <string name="backup_restore_title">Backup e importação</string>
     <string name="spotify_sign_in">Entrar no Spotify</string>
     <string name="spotify_sign_in_again">Entrar novamente</string>
-    <string name="spotify_choose_playlists_supporting">Selecione as playlists que você deseja importar para o Batuque.</string>
+    <string name="spotify_choose_playlists_supporting">Selecione as playlists que você deseja importar para o Lanfy.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selecionada</item>
         <item quantity="many">%1$d playlists selecionadas</item>
@@ -710,7 +710,7 @@
     <string name="backup_restore_export_desc">Exporta configurações, banco de dados da biblioteca, playlists, curtidas e histórico para um arquivo .zip</string>
     <string name="backup_share_title">Compartilhar backup</string>
     <string name="backup_share_desc">Criar um backup e enviar direto para outro aplicativo</string>
-    <string name="backup_restore_import_desc">Restaura um backup do Batuque. O app reinicia depois da restauração.</string>
+    <string name="backup_restore_import_desc">Restaura um backup do Lanfy. O app reinicia depois da restauração.</string>
     <string name="backup_restore_busy">Aguarde…</string>
     <string name="automatic_backup">Backup automático</string>
     <string name="automatic_backup_description">Salvar um backup local automaticamente e manter as 10 cópias mais recentes.</string>
@@ -718,7 +718,7 @@
     <string name="automatic_backup_daily">Diário</string>
     <string name="automatic_backup_weekly">Semanal</string>
     <string name="automatic_backup_monthly">Mensal</string>
-    <string name="automatic_backup_location">Os backups ficam neste aparelho. Os sistemas operacionais móveis podem adiá-los. No computador, os backups rodam enquanto o Batuque está aberto.</string>
+    <string name="automatic_backup_location">Os backups ficam neste aparelho. Os sistemas operacionais móveis podem adiá-los. No computador, os backups rodam enquanto o Lanfy está aberto.</string>
     <string name="automatic_backup_restore">Restaurar um backup automático</string>
     <string name="automatic_backup_restore_empty">Nenhum backup automático disponível.</string>
     <string name="automatic_backup_restore_desc">Escolha um backup automático salvo para restaurar.</string>
@@ -734,7 +734,7 @@
     <string name="foreign_import_error_generic">Não foi possível importar o backup</string>
     <string name="backup_sensitive_title">Backup sensível</string>
     <string name="backup_sensitive_message">Os backups contêm chaves de API, credenciais de conta, cookies de autenticação, tokens de sessão e outras informações sensíveis. Qualquer pessoa com esse arquivo pode acessar suas contas. Guarde com segurança e nunca compartilhe.</string>
-    <string name="restore_in_progress">Restaurando seu backup...\nO Batuque irá reiniciar automaticamente.</string>
+    <string name="restore_in_progress">Restaurando seu backup...\nO Lanfy irá reiniciar automaticamente.</string>
     <string name="scrobble_tap_to_disconnect">Toque para desconectar</string>
     <string name="scrobble_enable">Scrobbling</string>
     <string name="scrobble_now_playing">Atualizações do Now Playing</string>
@@ -791,7 +791,7 @@
     <string name="teal_app_password">Senha de app</string>
     <string name="teal_public_notice">O teal.fm salva suas reproduções na sua conta, onde qualquer pessoa pode vê-las.</string>
     <string name="teal_invalid_credentials">Verifique seu identificador e sua senha de app</string>
-    <string name="restore_database_incompatible">Esse backup usa a versão %1$d do banco de dados, mas esse aplicativo suporta até a versão %2$d. Atualize o Batuque e tente novamente.</string>
+    <string name="restore_database_incompatible">Esse backup usa a versão %1$d do banco de dados, mas esse aplicativo suporta até a versão %2$d. Atualize o Lanfy e tente novamente.</string>
     <string name="restore_failed_detail">Não foi possível restaurar o backup no estágio %1$s.\n\nMotivo: %2$s</string>
     <string name="restore_error_unknown">Nenhum detalhe adicional está disponível.</string>
     <string name="restore_stage_reading_backup">Lendo o arquivo de restauração</string>
@@ -820,7 +820,7 @@
     <string name="minimum_song_duration">Duração mínima da música</string>
     <string name="minimum_song_duration_desc">Oculta músicas com menos de %1$d segundos</string>
     <string name="skip_soundproof_artists">Pular músicas de IA com SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Baixa a lista SoundProof do GitHub diariamente. O Batuque verifica os nomes dos artistas neste aparelho e pode pular artistas que compartilham um nome. Dados de NuclearBlox (ODbL 1.0) e Soul0verAI, de xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Baixa a lista SoundProof do GitHub diariamente. O Lanfy verifica os nomes dos artistas neste aparelho e pode pular artistas que compartilham um nome. Dados de NuclearBlox (ODbL 1.0) e Soul0verAI, de xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Ocultar músicas geradas por IA</string>
     <string name="block_ai_slop_artists_desc">Oculta os canais listados em Override92/AiSList. A lista (CC BY-NC 4.0) é atualizada todo dia e funciona offline.</string>
     <!-- Settings: Listen Together -->
@@ -902,9 +902,9 @@
     <string name="updates_title">Atualização do app</string>
     <string name="updates_check">Buscar atualizações</string>
     <string name="updates_checking">Buscando atualizações…</string>
-    <string name="updates_no_updates">O Batuque está atualizado</string>
+    <string name="updates_no_updates">O Lanfy está atualizado</string>
     <string name="updates_error">Não foi possível buscar atualizações</string>
-    <string name="updates_status_current">Atualizado para o Batuque %1$s</string>
+    <string name="updates_status_current">Atualizado para o Lanfy %1$s</string>
     <string name="updates_auto_check">Buscar atualizações automaticamente</string>
     <string name="updates_notifications">Notificações de atualização</string>
     <string name="updates_nightly_builds">Versões nightly</string>
@@ -917,18 +917,18 @@
     <string name="updates_pending_title">Atualização pendente</string>
     <string name="updates_installing_title">Instalando a atualização</string>
     <string name="updates_installing_description">Baixando e instalando a atualização</string>
-    <string name="updates_installing_prompt_description">Confirme o aviso de atualização do sistema, se ele aparecer. O Batuque vai fechar brevemente enquanto o Android aplica a atualização.</string>
+    <string name="updates_installing_prompt_description">Confirme o aviso de atualização do sistema, se ele aparecer. O Lanfy vai fechar brevemente enquanto o Android aplica a atualização.</string>
     <string name="updates_install_prompt_notification_title">Atualização pronta para instalar</string>
     <string name="updates_install_prompt_notification_text">Toque para confirmar o aviso de atualização do Android</string>
     <string name="updates_install_failed_title">Não foi possível instalar a atualização</string>
-    <string name="updates_install_failed_notification_title">A atualização do Batuque falhou</string>
+    <string name="updates_install_failed_notification_title">A atualização do Lanfy falhou</string>
     <string name="updates_install_failed_notification_text">Toque para ver os detalhes da atualização e tentar de novo</string>
     <string name="updates_install_status_blocked">A instalação foi bloqueada pelo sistema ou pelas configurações de segurança do aparelho.</string>
     <string name="updates_install_status_conflict">O pacote baixado entra em conflito com o app instalado atualmente.</string>
     <string name="updates_install_status_incompatible">Este APK não é compatível com o seu aparelho.</string>
     <string name="updates_install_status_invalid">O APK baixado é inválido ou está corrompido.</string>
     <string name="updates_install_status_storage">Não há espaço de armazenamento suficiente para instalar a atualização.</string>
-    <string name="updates_version">Versão do Batuque</string>
+    <string name="updates_version">Versão do Lanfy</string>
     <string name="updates_size">Tamanho da atualização</string>
     <string name="updates_date">Data</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -936,21 +936,21 @@
     <string name="updates_install">Instalar</string>
     <string name="updates_retry">Tentar novamente</string>
     <string name="updates_force_install">Instalar mesmo assim</string>
-    <string name="updates_available_title">O Batuque %1$s está disponível</string>
+    <string name="updates_available_title">O Lanfy %1$s está disponível</string>
     <string name="updates_available_message">Toque em Atualizar para baixar a atualização e continuar para o instalador do Android.</string>
     <string name="updates_changelog_preview">Novidades</string>
     <string name="updates_pending_parenthetical">(atualização pendente)</string>
     <string name="update_pending">Atualização pendente</string>
     <string name="updates_action">Atualizar</string>
-    <string name="updates_notification_title">O Batuque %1$s está pronto</string>
+    <string name="updates_notification_title">O Lanfy %1$s está pronto</string>
     <string name="updates_notification_text">Toque para baixar e instalar a atualização</string>
     <string name="updates_channel_name">Atualizações do app</string>
-    <string name="updates_channel_description">Notificações sobre novas versões do Batuque</string>
+    <string name="updates_channel_description">Notificações sobre novas versões do Lanfy</string>
     <string name="updates_download_failed">Não foi possível baixar a atualização.</string>
     <string name="updates_digest_failed">A atualização baixada não corresponde ao checksum do GitHub.</string>
     <string name="updates_installer_failed">O instalador de pacotes do Android está indisponível ou a instalação de aplicativos está restrita neste dispositivo.</string>
     <string name="updates_release_unavailable">Essa versão não inclui um APK compatível.</string>
-    <string name="updates_release_notes_title">Novidades no Batuque %1$s</string>
+    <string name="updates_release_notes_title">Novidades no Lanfy %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Conectar aparelhos</string>
     <string name="device_connect_summary">Pareie aparelhos de confiança na sua rede local. As conexões são criptografadas.</string>
@@ -995,7 +995,7 @@
     <string name="device_connect_server_port_auto_active">Automático (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Bem-vindo ao Batuque</string>
+    <string name="side_menu_welcome">Bem-vindo ao Lanfy</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Essa ação não pode ser desfeita.</string>
     <string name="add">Adicionar</string>
@@ -1579,7 +1579,7 @@
     <string name="play_pause">Reproduzir/Pausar</string>
     <string name="next">Próximo</string>
     <string name="not_playing">Nenhuma música está tocando</string>
-    <string name="tap_to_play">Toque para abrir o Batuque</string>
+    <string name="tap_to_play">Toque para abrir o Lanfy</string>
     <string name="widget_description">Player de música com controles de reprodução</string>
     <string name="turntable_widget_description">Capa circular com controles de reprodução</string>
     <string name="widget_music_player">Player de música</string>
@@ -1670,10 +1670,10 @@
     <string name="onboarding_welcome_description">Configure as permissões de privacidade e do sistema antes de ouvir pela primeira vez.</string>
     <string name="onboarding_welcome_privacy_description">Defina suas preferências de privacidade antes de começar a ouvir.</string>
     <string name="onboarding_migration_title">Sua biblioteca v13 está aqui</string>
-    <string name="onboarding_migration_description">Encontramos um banco de dados independente do Batuque. Migre playlists, histórico, curtidas e dados da biblioteca no local. Você pode recuperar o banco de dados original se a migração falhar.</string>
+    <string name="onboarding_migration_description">Encontramos um banco de dados independente do Lanfy. Migre playlists, histórico, curtidas e dados da biblioteca no local. Você pode recuperar o banco de dados original se a migração falhar.</string>
     <string name="onboarding_migration_complete_title">Sua conta foi migrada</string>
-    <string name="onboarding_migration_complete_description">Sua conta, playlists, histórico, curtidas, e dados de biblioteca estão prontos nesta versão do Batuque.</string>
-    <string name="onboarding_crash_reports_title">Ajude a melhorar o Batuque</string>
+    <string name="onboarding_migration_complete_description">Sua conta, playlists, histórico, curtidas, e dados de biblioteca estão prontos nesta versão do Lanfy.</string>
+    <string name="onboarding_crash_reports_title">Ajude a melhorar o Lanfy</string>
     <string name="onboarding_crash_reports_description">Compartilhe diagnósticos opcionais via Sentry para nos ajudar a encontrar e corrigir problemas mais rápido. Você pode alterar isso a qualquer momento nas Configurações.</string>
     <string name="onboarding_notifications_title">Permitir notificações</string>
     <string name="onboarding_notifications_description">Ative os alertas de reprodução e downloads.</string>
@@ -1690,7 +1690,7 @@
     <string name="onboarding_finish_description">Configuração concluída. Comece a ouvir, ou traga sua conta e dados primeiro.</string>
     <string name="finish">Finalizar</string>
     <string name="onboarding_restore_backup">Restaurar do backup</string>
-    <string name="onboarding_settings_hint">Abra as Configurações no menu do canto superior direito para deixar o Batuque do seu jeito.</string>
+    <string name="onboarding_settings_hint">Abra as Configurações no menu do canto superior direito para deixar o Lanfy do seu jeito.</string>
     <string name="onboarding_no_saved_accounts">Nenhuma conta vinculada foi encontrada.</string>
     <string name="onboarding_account_picture">Foto de perfil de %1$s</string>
     <string name="migrated">Migrado</string>
@@ -1842,7 +1842,7 @@
     <string name="menu_keyboard_shortcuts">Teclas de atalho</string>
     <string name="menu_application_logs">Registros do aplicativo</string>
     <string name="menu_report_issue">Reportar um problema…</string>
-    <string name="menu_about_metrolist">Sobre o Batuque</string>
+    <string name="menu_about_metrolist">Sobre o Lanfy</string>
     <string name="menu_song">Música</string>
     <string name="menu_stop">Parar</string>
     <string name="menu_go_to_current_song">Ir para a música atual</string>
@@ -1909,11 +1909,11 @@
     <string name="create_backup">Criar um backup</string>
     <string name="create_backup_desc">Exporta todas as configurações, contas, credenciais e os dados da biblioteca</string>
     <string name="restore_backup">Restaurar um backup</string>
-    <string name="restore_backup_desc">Importe um backup da versão de Android ou de outro Batuque de computador e reinicie</string>
+    <string name="restore_backup_desc">Importe um backup da versão de Android ou de outro Lanfy de computador e reinicie</string>
     <string name="sensitive_backup">Backup sensível</string>
     <string name="restore_backup_confirm">Restaurar o backup?</string>
     <string name="restore">Restaurar</string>
-    <string name="restoring_backup">Restaurando seu backup...\nO Batuque irá reiniciar automaticamente.</string>
+    <string name="restoring_backup">Restaurando seu backup...\nO Lanfy irá reiniciar automaticamente.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Itens escondidos (%1$d)</string>
@@ -1925,7 +1925,7 @@
     <string name="privacy_policy">Ler nossa política de privacidade</string>
     <string name="log_in">Entrar</string>
     <string name="restore_from_backup">Restaurar de um backup</string>
-    <string name="onboarding_backup_picker_title">Restaurar um backup do Batuque</string>
+    <string name="onboarding_backup_picker_title">Restaurar um backup do Lanfy</string>
     <string name="onboarding_backup_picker_error">Não foi possível abrir o selecionador de backup: %1$s</string>
     <string name="onboarding_backup_restore_failed">Restauração falhou: %1$s</string>
     <!-- Desktop: misc -->
@@ -2028,12 +2028,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Dados do aplicativo</string>
-    <string name="backup_picker_title">Restaurar backup do Batuque</string>
-    <string name="create_backup_dialog_title">Criar um backup do Batuque</string>
+    <string name="backup_picker_title">Restaurar backup do Lanfy</string>
+    <string name="create_backup_dialog_title">Criar um backup do Lanfy</string>
     <string name="backup_created">Backup criado</string>
     <string name="backup_failed">Backup falhou: %1$s</string>
     <string name="could_not_open_file_picker">Não foi possível abrir o selecionador de arquivos: %1$s</string>
-    <string name="restore_replaces_data">Isso substitui suas configurações atuais, credenciais, contas e dados da biblioteca. O Batuque será reiniciado automaticamente.</string>
+    <string name="restore_replaces_data">Isso substitui suas configurações atuais, credenciais, contas e dados da biblioteca. O Lanfy será reiniciado automaticamente.</string>
     <string name="create_backup_countdown">Criar backup (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Como funciona</string>
@@ -2111,7 +2111,7 @@
     <string name="tray_show_window">Mostrar janela</string>
     <string name="tray_show_miniplayer">Mostrar o miniplayer</string>
     <string name="tray_settings">Configurações</string>
-    <string name="tray_quit_metrolist">Sair do Batuque</string>
+    <string name="tray_quit_metrolist">Sair do Lanfy</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Entrar no Discord</string>
     <string name="discord_sign_in_unavailable">Login do Discord indisponível</string>
@@ -2240,7 +2240,7 @@
     <string name="import_error_no_tracks_to_import">Nenhuma faixa para importar</string>
     <string name="import_error_no_library_matches">Não foi possível corresponder nenhuma faixa à biblioteca de música</string>
     <string name="import_error_generic">A importação falhou</string>
-    <string name="startup_error_title">Erro ao iniciar o Batuque</string>
+    <string name="startup_error_title">Erro ao iniciar o Lanfy</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Visualizador de vídeo</string>
     <string name="subtitles">Legendas</string>
@@ -2331,7 +2331,7 @@
     <string name="no_device_connected">Nenhum dispositivo conectado</string>
     <string name="no_other_devices_nearby">Não há nenhum dispositivo próximo</string>
     <string name="no_device_found">Nenhum dispositivo encontrado</string>
-    <string name="no_compatible_devices">Nenhum dispositivo compatível com Google Cast, FCast, DLNA ou Batuque foi encontrado.</string>
+    <string name="no_compatible_devices">Nenhum dispositivo compatível com Google Cast, FCast, DLNA ou Lanfy foi encontrado.</string>
     <string name="playlist_order_original">Ordem da playlist</string>
     <string name="show_player_cast_button">Botão de transmissão</string>
     <string name="show_player_video_button">Seletor de áudio/vídeo</string>
@@ -2354,7 +2354,7 @@
     <string name="no_match_found">Nenhum resultado encontrado</string>
     <string name="recognition_error">Erro de reconhecimento</string>
     <string name="try_again">Tentar novamente</string>
-    <string name="play_on_app">Reproduzir no Batuque</string>
+    <string name="play_on_app">Reproduzir no Lanfy</string>
     <string name="re_listen">Ouvir novamente</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Este projeto está com a Palestina</string>
@@ -2446,7 +2446,7 @@
     <string name="onboarding_continue_without_migration">Continuar com uma biblioteca vazia</string>
     <string name="onboarding_migration_recovery_description">Você pode tentar novamente ou continuar com uma biblioteca vazia. Uma cópia de recuperação do banco de dados original ficará neste dispositivo. Você pode restaurar um backup após a configuração.</string>
     <string name="onboarding_migration_failed">Não foi possível preparar sua biblioteca. Seus dados originais foram preservados.</string>
-    <string name="onboarding_library_migrated_description">Suas playlists, histórico, curtidas e dados da biblioteca estão prontos nesta versão do Batuque.</string>
+    <string name="onboarding_library_migrated_description">Suas playlists, histórico, curtidas e dados da biblioteca estão prontos nesta versão do Lanfy.</string>
     <string name="onboarding_notifications_denied">As notificações estão desativadas. Você pode ativá-las depois nas configurações do aplicativo no Android ou escolher Não para continuar.</string>
     <string name="mini_player_video_prerequisite">Primeiro, ative Reproduzir videoclipes nas configurações de Reprodução</string>
     <string name="download_folder_access_failed">Não foi possível salvar a permissão de acesso a esta pasta. Escolha uma pasta com acesso de leitura e gravação.</string>
@@ -2471,9 +2471,9 @@
     <string name="updates_notification_settings">Configurações de notificações do Android</string>
     <string name="widget_recognizer_open_result">Abrir música identificada</string>
     <string name="statistics_load_failed">Não foi possível atualizar as estatísticas. Tente novamente.</string>
-    <string name="desktop_platform_unsupported">Este sistema operacional não é compatível com o Batuque. Use Windows 10 ou posterior, macOS ou uma distribuição Linux que não seja Omarchy.</string>
+    <string name="desktop_platform_unsupported">Este sistema operacional não é compatível com o Lanfy. Use Windows 10 ou posterior, macOS ou uma distribuição Linux que não seja Omarchy.</string>
     <string name="shortcut_toggle_expanded">Expandir ou recolher o player</string>
-    <string name="desktop_display_unavailable">O Batuque não conseguiu se conectar à tela X desta sessão. Inicie-o pela sua sessão de desktop com a variável DISPLAY definida.</string>
+    <string name="desktop_display_unavailable">O Lanfy não conseguiu se conectar à tela X desta sessão. Inicie-o pela sua sessão de desktop com a variável DISPLAY definida.</string>
     <string name="webkit_install_hint">O login integrado requer WebKitGTK 4.1 (%1$s). Instale-o usando o gerenciador de pacotes do sistema.</string>
     <string name="webkit_install_command">Instale com:\n%1$s</string>
     <string name="webkit_appimage_hint">As versões AppImage também usam as bibliotecas WebKitGTK do sistema para o login.</string>
@@ -2482,7 +2482,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d quadros perdidos (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Áudio: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Volume: %2$s</string>
-    <string name="download_folder_unavailable">Não foi possível usar esta pasta. Escolha uma pasta com permissão de gravação à qual o sistema ou o ambiente isolado permita o acesso do Batuque.</string>
+    <string name="download_folder_unavailable">Não foi possível usar esta pasta. Escolha uma pasta com permissão de gravação à qual o sistema ou o ambiente isolado permita o acesso do Lanfy.</string>
     <string name="window_maximize">Maximizar</string>
     <string name="window_restore">Restaurar janela</string>
     <string name="equalizer_stream_unavailable">O equalizador e o pré-amplificador não estão disponíveis para esta transmissão. As alterações serão aplicadas quando uma faixa compatível for reproduzida.</string>
@@ -2497,7 +2497,7 @@
     <string name="queue_youtube_history_paused_desc">Retome o histórico de reprodução para salvar registros de reprodução enquanto estiver offline</string>
     <string name="search_online_failed">Não foi possível buscar online. Verifique sua conexão e tente novamente.</string>
     <string name="search_load_more_failed">Não foi possível carregar mais resultados.</string>
-    <string name="discord_error_gateway_configuration">O Discord rejeitou a configuração da conexão. Atualize o Batuque antes de tentar novamente.</string>
+    <string name="discord_error_gateway_configuration">O Discord rejeitou a configuração da conexão. Atualize o Lanfy antes de tentar novamente.</string>
     <string name="discord_preview_buttons_adjusted">O Discord encurta rótulos longos de botões e omite botões com links muito longos. Esta prévia mostra os botões que serão enviados.</string>
     <string name="discord_presence_status_warning">O status de atividade detalhado envia o status Online ao Discord. Pode substituir Invisível ou Não perturbe, mesmo quando a reprodução parar.</string>
     <string name="discord_refresh_queued">Atualização do status de atividade adicionada à fila.</string>
@@ -2532,8 +2532,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Vermelho</string>
     <string name="theme_color_gold">Dourado</string>
-    <string name="backup_unsupported_format">O formato deste backup não é compatível com esta versão do Batuque.</string>
-    <string name="backup_unsupported_database">A versão do banco de dados deste backup não é compatível com esta versão do Batuque.</string>
+    <string name="backup_unsupported_format">O formato deste backup não é compatível com esta versão do Lanfy.</string>
+    <string name="backup_unsupported_database">A versão do banco de dados deste backup não é compatível com esta versão do Lanfy.</string>
     <string name="backup_too_large">O backup excede o limite de tamanho ou de entradas permitido.</string>
     <string name="backup_invalid_data">Não foi possível ler ou validar o backup. Ele pode estar corrompido ou conter dados incompatíveis.</string>
     <string name="search_history_removal_failed">Não foi possível limpar o histórico de pesquisa da conta. Tente novamente quando estiver conectado.</string>
@@ -2549,7 +2549,7 @@
     <string name="settings_appearance_overview">Tema, fontes e aparência do player</string>
     <string name="settings_android_auto_overview">Playlists no carro e destino para adição rápida</string>
     <string name="settings_about_overview">Colaboradores, links da comunidade e licenças</string>
-    <string name="settings_supported_links_overview">Escolha quais links do YouTube abrem no Batuque</string>
+    <string name="settings_supported_links_overview">Escolha quais links do YouTube abrem no Lanfy</string>
     <string name="settings_equalizer_overview">Predefinições de som, bandas de frequência e perfis</string>
     <string name="settings_fonts_overview">Seleção e importação de fontes</string>
     <string name="settings_artwork_overview">Capas animadas, fontes de imagens e qualidade de vídeo</string>
@@ -2565,7 +2565,7 @@
     <string name="settings_listen_together_overview">Servidor, pedidos de entrada e sugestões de músicas</string>
     <string name="settings_device_connect_overview">Dispositivos próximos, pareamento e reprodução remota</string>
     <string name="settings_release_overview">Notas de versão e opções de instalação</string>
-    <string name="settings_notification_access_summary">Escolha quais notificações o Android permite para o Batuque</string>
+    <string name="settings_notification_access_summary">Escolha quais notificações o Android permite para o Lanfy</string>
     <string name="settings_crash_reports_summary">Leia e compartilhe relatórios de falhas salvos</string>
     <string name="settings_content_language_summary">Idioma das buscas e recomendações do YouTube Music</string>
     <string name="settings_content_country_summary">Região das paradas e recomendações do YouTube Music</string>
@@ -2584,7 +2584,7 @@
     <string name="settings_mini_player_progress_summary">Mostra o progresso da reprodução ao redor da capa do miniplayer</string>
     <string name="settings_normalization_summary">Equilibra o volume entre as músicas para evitar grandes mudanças</string>
     <string name="settings_loudness_target_summary">Defina o volume desejado quando a normalização de áudio estiver ativada</string>
-    <string name="settings_stop_on_close_summary">Para a reprodução quando o Batuque é removido dos apps recentes. Na Android TV, a reprodução também pausa quando você sai do app.</string>
+    <string name="settings_stop_on_close_summary">Para a reprodução quando o Lanfy é removido dos apps recentes. Na Android TV, a reprodução também pausa quando você sai do app.</string>
     <string name="settings_screen_awake_summary">Escolha se o player ou as letras mantêm a tela acesa</string>
     <string name="settings_translation_mode_summary">Traduz as palavras ou transcreve a pronúncia no sistema de escrita de destino</string>
     <string name="settings_translation_provider_summary">Escolha o serviço que traduz as letras</string>
@@ -2603,7 +2603,7 @@
     <string name="settings_reset_download_folder_summary">Use a pasta padrão para as músicas baixadas</string>
     <string name="settings_diagnostic_logs_summary">Leia e copie o registro de diagnóstico do aplicativo</string>
     <string name="settings_log_directory_summary">Explore os arquivos de registro salvos no gerenciador de arquivos</string>
-    <string name="settings_check_releases_summary">Procure uma versão mais recente do Batuque no GitHub</string>
+    <string name="settings_check_releases_summary">Procure uma versão mais recente do Lanfy no GitHub</string>
     <string name="settings_share_apk_summary">Compartilhe o pacote do aplicativo instalado como arquivo</string>
     <string name="settings_system_font_summary">Use a fonte fornecida pelo sistema operacional</string>
     <string name="settings_thumbnail_shape_summary">Escolha o formato das capas no player aberto</string>
@@ -2617,11 +2617,11 @@
     <string name="lyrics_provider_youtube_captions_description">Legendas do próprio vídeo do YouTube, com tempo por palavra quando disponível</string>
     <string name="lyrics_provider_youtube_music_description">Letras do YouTube Music, simples ou sincronizadas por linha</string>
     <string name="lyrics_provider_simpmusic_description">Letras da comunidade associadas pelo ID do YouTube. A busca automática usa esta fonte só para videoclipes.</string>
-    <string name="device_connect_forget_failed">Não foi possível salvar que o aparelho foi esquecido. Abra o Batuque de novo e confira se ele não está mais pareado.</string>
+    <string name="device_connect_forget_failed">Não foi possível salvar que o aparelho foi esquecido. Abra o Lanfy de novo e confira se ele não está mais pareado.</string>
     <string name="ai_model_recommended">Recomendados para letras</string>
     <string name="ai_model_others">Outros modelos, não testados com letras</string>
     <string name="ai_model_show_all">Mostrar todos os modelos</string>
-    <string name="ai_translation_enable_online_description">Mostra a letra no seu idioma abaixo do texto original. O Batuque envia a letra da música para um serviço de IA on-line.</string>
+    <string name="ai_translation_enable_online_description">Mostra a letra no seu idioma abaixo do texto original. O Lanfy envia a letra da música para um serviço de IA online.</string>
     <string name="statistics_duration_minutes">%1$d min</string>
     <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
     <string name="statistics_play_count_duration">%1$s · %2$s</string>
@@ -2642,7 +2642,7 @@
     <string name="podcast_skip_next_episode">Ir para o próximo episódio</string>
     <string name="podcast_skip_previous_episode">Ir para o episódio anterior</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
-    <string name="token_login_guide">1. Em um aparelho onde você já entrou, abra o menu da conta no Batuque e selecione "%1$s". Ative "%2$s" e copie o token inteiro.\n2. Neste aparelho, ative "%2$s", substitua todo o texto pelo seu token e selecione "%3$s".\n\nSe a verificação falhar, confira a conexão e se você copiou o token inteiro. Se ainda aparecer como desconectado, escolha "%4$s" no menu da conta.\n\nQualquer pessoa com o seu token pode acessar a sua conta.</string>
+    <string name="token_login_guide">1. Em um aparelho onde você já entrou, abra o menu da conta no Lanfy e selecione "%1$s". Ative "%2$s" e copie o token inteiro.\n2. Neste aparelho, ative "%2$s", substitua todo o texto pelo seu token e selecione "%3$s".\n\nSe a verificação falhar, confira a conexão e se você copiou o token inteiro. Se ainda aparecer como desconectado, escolha "%4$s" no menu da conta.\n\nQualquer pessoa com o seu token pode acessar a sua conta.</string>
     <string name="legacy_shuffle">Modo aleatório antigo</string>
     <string name="legacy_shuffle_desc">O modo aleatório antigo coloca a música atual em primeiro lugar e também embaralha as já tocadas. Desative para embaralhar só as próximas. Itens marcados como mix automático ou recomendações mantêm a ordem nos dois modos.</string>
     <string name="sync_playlist">Sincronizar playlist</string>
@@ -2669,9 +2669,9 @@
     <string name="lyrics_translation_again">Traduzir de novo</string>
     <string name="lyrics_translation_again_description">Pedir uma nova tradução à IA</string>
     <string name="cast_add_device_url">Adicionar aparelho por URL</string>
-    <string name="cast_keep_app_open">Mantenha o Batuque aberto para transmitir sem interrupções.</string>
-    <string name="cast_background_expired">A transmissão em segundo plano terminou. Reconecte e mantenha o Batuque aberto.</string>
-    <string name="cast_sonos_upnp_disabled">O Sonos está bloqueando o Batuque. No app do Sonos, abra Conta &gt; Privacidade e segurança &gt; Segurança da conexão e ative o UPnP.</string>
+    <string name="cast_keep_app_open">Mantenha o Lanfy aberto para transmitir sem interrupções.</string>
+    <string name="cast_background_expired">A transmissão em segundo plano terminou. Reconecte e mantenha o Lanfy aberto.</string>
+    <string name="cast_sonos_upnp_disabled">O Sonos está bloqueando o Lanfy. No app do Sonos, abra Conta &gt; Privacidade e segurança &gt; Segurança da conexão e ative o UPnP.</string>
     <string name="cast_receiver_taken_over">A transmissão terminou porque outra coisa começou a tocar neste alto-falante.</string>
     <string name="lyrics_text_color">Cor do texto da letra</string>
     <string name="lyrics_color_follow_theme">Seguir o tema</string>
@@ -2727,10 +2727,10 @@
         <item quantity="other">%1$d min</item>
     </plurals>
     <string name="desktop_minimize_to_tray">Minimizar para a bandeja</string>
-    <string name="desktop_minimize_to_tray_desc">Fechar a janela minimiza o Batuque para a bandeja</string>
+    <string name="desktop_minimize_to_tray_desc">Fechar a janela minimiza o Lanfy para a bandeja</string>
     <string name="desktop_tray_toggle_on_click">Mostrar ou ocultar ao clicar na bandeja</string>
-    <string name="desktop_tray_toggle_on_click_desc">Clicar com o botão esquerdo no ícone da bandeja abre ou fecha a janela do Batuque</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Clicar com o botão direito no ícone da bandeja abre ou fecha a janela do Batuque</string>
+    <string name="desktop_tray_toggle_on_click_desc">Clicar com o botão esquerdo no ícone da bandeja abre ou fecha a janela do Lanfy</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Clicar com o botão direito no ícone da bandeja abre ou fecha a janela do Lanfy</string>
     <string name="desktop_show_taskbar_progress">Mostrar o progresso na barra de tarefas</string>
     <string name="desktop_show_taskbar_progress_desc">Exibe o progresso da faixa atual no ícone da barra de tarefas</string>
     <string name="channel_switch_browse_hint">Abra o menu da foto de perfil na página do YouTube Music e escolha o seu canal. Depois, selecione %1$s.</string>
@@ -2768,7 +2768,7 @@
     <string name="partial_song_count">≥ %1$s</string>
     <string name="recognition_resolving_youtube">Procurando no YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nenhuma correspondência no YouTube Music</string>
-    <string name="search_in_app">Pesquisar no Batuque</string>
+    <string name="search_in_app">Pesquisar no Lanfy</string>
     <string name="recognition_listening_internal_hint">Ouvindo o áudio do aparelho</string>
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
@@ -2797,7 +2797,7 @@
     <string name="application_failure_log_raw_description">Eventos de reprodução e falhas do aplicativo ficam registrados aqui. Eventos da interface não entram.</string>
     <string name="application_failure_log_raw_empty">Nenhum evento registrado ainda.</string>
     <string name="audio_boost">Pré-amplificação</string>
-    <string name="equalizer_usage_warning">A equipe do Batuque não se responsabiliza pelo uso do MetroEQ.</string>
+    <string name="equalizer_usage_warning">A equipe do Lanfy não se responsabiliza pelo uso do MetroEQ.</string>
     <string name="playlist_cover_updated">Capa da playlist atualizada</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -2898,7 +2898,7 @@
     <string name="keep_paused_on_song_change">Continuar pausado ao trocar de música</string>
     <string name="keep_paused_on_song_change_description">Mantém a pausa ao pular ou escolher outra música neste aparelho</string>
     <string name="play_alongside_other_apps">Tocar junto com outros apps</string>
-    <string name="play_alongside_other_apps_description">Mantém a música tocando quando outros apps reproduzem áudio ou usam o microfone. O Batuque não pedirá o foco de áudio, exceto em carros, que precisam dele para emitir som.</string>
+    <string name="play_alongside_other_apps_description">Mantém a música tocando quando outros apps reproduzem áudio ou usam o microfone. O Lanfy não pedirá o foco de áudio, exceto em carros, que precisam dele para emitir som.</string>
     <string name="playlist_removed_from_youtube">Esta playlist não está mais disponível no YouTube Music e foi removida da sua biblioteca. As músicas baixadas continuam disponíveis.</string>
     <string name="mini_player_cookie_artwork">Capa em formato de biscoito</string>
     <string name="mini_player_shape_motion">Girar o formato durante a reprodução</string>
@@ -2944,17 +2944,17 @@
     <string name="ai_translation_failed_invalid">A tradução por IA falhou: resposta inválida</string>
     <string name="ai_translation_failed_incomplete">A tradução por IA falhou: resposta incompleta</string>
     <string name="ai_setup_summary">Leia letras no seu idioma. Grátis e sem precisar de conta.</string>
-    <string name="ai_setup_intro">O Batuque pode mostrar uma tradução abaixo de cada linha da música. A IA escreve enquanto você ouve.</string>
+    <string name="ai_setup_intro">O Lanfy pode mostrar uma tradução abaixo de cada linha da música. A IA escreve enquanto você ouve.</string>
     <string name="ai_setup_language">Traduzir para</string>
-    <string name="ai_setup_free_facts">É grátis e você não precisa de conta. O Batuque envia a letra da música para %1$s, um serviço de IA on-line, que pode guardá-la.</string>
-    <string name="ai_setup_openrouter_facts">Você está conectado ao OpenRouter. Uma conta gratuita pode fazer cerca de %1$d solicitações por dia, e uma música longa pode usar mais de uma. O Batuque envia a letra ao OpenRouter, que a repassa a uma empresa de IA que pode guardá-la.</string>
+    <string name="ai_setup_free_facts">É grátis e você não precisa de conta. O Lanfy envia a letra da música para %1$s, um serviço de IA online, que pode guardá-la.</string>
+    <string name="ai_setup_openrouter_facts">Você está conectado ao OpenRouter. Uma conta gratuita pode fazer cerca de %1$d solicitações por dia, e uma música longa pode usar mais de uma. O Lanfy envia a letra ao OpenRouter, que a repassa a uma empresa de IA que pode guardá-la.</string>
     <string name="ai_setup_turn_on">Ativar tradução</string>
     <string name="ai_setup_checking">Verificando se funciona…</string>
     <string name="ai_setup_use_openrouter">Usar uma conta do OpenRouter</string>
     <string name="ai_setup_use_free">Usar o serviço gratuito sem conta</string>
-    <string name="ai_setup_openrouter_intro">O OpenRouter é um site que dá aos apps acesso à IA. Para conectá-lo ao Batuque:</string>
+    <string name="ai_setup_openrouter_intro">O OpenRouter é um site que dá aos apps acesso à IA. Para conectá-lo ao Lanfy:</string>
     <string name="ai_setup_openrouter_step_open">1. Abra o OpenRouter no navegador e entre, ou crie uma conta gratuita.</string>
-    <string name="ai_setup_openrouter_step_copy">2. Permita o acesso do Batuque. O OpenRouter mostrará um código. Copie-o.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Permita o acesso do Lanfy. O OpenRouter mostrará um código. Copie-o.</string>
     <string name="ai_setup_openrouter_step_paste">3. Volte aqui e cole o código.</string>
     <string name="ai_setup_openrouter_open">Abrir o OpenRouter</string>
     <string name="ai_setup_openrouter_open_again">Abrir o OpenRouter de novo</string>
@@ -2982,7 +2982,7 @@
     <string name="discord_preview_edit_hint">Toque em uma linha da prévia para editar</string>
     <string name="discord_time_left">Faltam %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Retrospectiva Batuque</string>
+    <string name="wrapped">Retrospectiva Lanfy</string>
     <string name="wrapped_short">Retrospectiva</string>
     <string name="wrapped_cover_heading">Você deu o play.</string>
     <string name="wrapped_time_heading">Tempo bem gasto</string>
@@ -3021,8 +3021,8 @@
     <string name="car_lights_enable">Ativar luzes do carro</string>
     <string name="car_lights_enable_description">Envia as cores do tema para as luzes do carro por Bluetooth</string>
     <string name="car_lights_auto_connect">Conectar automaticamente</string>
-    <string name="car_lights_auto_connect_description">Conecta às luzes salvas ao alcance enquanto o Batuque está em execução</string>
-    <string name="car_lights_auto_connect_description_legacy">Conecta enquanto o Batuque está aberto ou tocando. O Android 10 e o 11 limitam buscas em segundo plano.</string>
+    <string name="car_lights_auto_connect_description">Conecta às luzes salvas ao alcance enquanto o Lanfy está em execução</string>
+    <string name="car_lights_auto_connect_description_legacy">Conecta enquanto o Lanfy está aberto ou tocando. O Android 10 e o 11 limitam buscas em segundo plano.</string>
     <string name="car_lights_zone_all">Cor da luz</string>
     <string name="car_lights_status_off">Desconectado</string>
     <string name="car_lights_status_waiting">Aguardando %1$s</string>
@@ -3060,7 +3060,7 @@
     <string name="settings_remote_api_overview">Permite que scripts e assistentes de IA gerenciem playlists e a reprodução</string>
     <string name="remote_api_enable">Ativar API remota</string>
     <string name="remote_api_summary">Permite que scripts e assistentes de IA pesquisem músicas, criem e editem playlists e controlem a reprodução por HTTP. Cada cliente precisa do próprio token de acesso.</string>
-    <string name="remote_api_footer">A API funciona enquanto o Batuque está aberto. Por padrão, só apps deste aparelho podem se conectar.</string>
+    <string name="remote_api_footer">A API funciona enquanto o Lanfy está aberto. Por padrão, só apps deste aparelho podem se conectar.</string>
     <string name="remote_api_failed">Não foi possível iniciar a API remota</string>
     <string name="remote_api_mcp">Adaptador MCP</string>
     <string name="remote_api_mcp_summary">Também oferece o Model Context Protocol para assistentes de IA. Usa os mesmos clientes e permissões da API.</string>
@@ -3080,7 +3080,7 @@
     <string name="remote_api_new_token_done">Concluído</string>
     <string name="remote_api_client_last_used">Último uso: %1$s</string>
     <string name="remote_api_client_never_used">Nunca usado</string>
-    <string name="remote_api_local_network_denied">Outros aparelhos não conseguem acessar o Batuque sem a permissão de rede local. Permita nas configurações do sistema para ativar esta opção.</string>
+    <string name="remote_api_local_network_denied">Outros aparelhos não conseguem acessar o Lanfy sem a permissão de rede local. Permita nas configurações do sistema para ativar esta opção.</string>
     <string name="remote_api_revoke">Revogar</string>
     <string name="remote_api_revoke_message">%1$s será desconectado e não poderá mais se conectar. Não é possível desfazer.</string>
 </resources>

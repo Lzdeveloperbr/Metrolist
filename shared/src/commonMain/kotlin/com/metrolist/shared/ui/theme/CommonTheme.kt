@@ -153,8 +153,8 @@ fun themeColorScheme(
     val scheme = generatedColorScheme(seed, isDark, style, contrast)
     if (seed == DefaultThemeColor) {
         // Picking another palette style still asks for a generated palette.
-        val usesBatuquePalette = paletteStyle == ThemePaletteStyle.DYNAMIC && !seedFromArtwork
-        return if (usesBatuquePalette) batuqueColorScheme(scheme, isDark, contrast) else scheme
+        val usesLanfyPalette = paletteStyle == ThemePaletteStyle.DYNAMIC && !seedFromArtwork
+        return if (usesLanfyPalette) lanfyColorScheme(scheme, isDark, contrast) else scheme
     }
     if (scheme.isLegible(isDark)) return scheme
     Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
