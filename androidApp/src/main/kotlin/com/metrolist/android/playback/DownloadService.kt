@@ -100,7 +100,7 @@ class DownloadService : Service() {
                     manager.resetInterruptedDownloads()
                     var completedStartId = 0
                     do {
-                        while (isActive && (manager.processNext() || awaitNetwork())) {
+                        while (isActive && (manager.processNext() || manager.awaitRetry() || awaitNetwork())) {
                         }
                     } while (
                         synchronized(drainLock) {

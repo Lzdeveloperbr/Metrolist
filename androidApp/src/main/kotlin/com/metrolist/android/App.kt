@@ -579,6 +579,15 @@ class App :
         get<CoroutineScope>().launch(Dispatchers.IO) {
             if (get<SongDownloadManager>().hasRunnableDownloads()) DownloadService.start(this@App)
         }
+        get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
+            // Android 12 and later refuse to start the service while the app is in the background.
+            ProcessLifecycleOwner
+                .get()
+                .lifecycle.currentStateFlow
+                .map { it.isAtLeast(Lifecycle.State.STARTED) }
+                .distinctUntilChanged()
+                .collect { inForeground -> if (inForeground) get<SongDownloadManager>().resumeInterrupted() }
+        }
     }
 
     override fun newImageLoader(context: Context): ImageLoader = createAppImageLoader(context)

@@ -366,13 +366,14 @@ fun BackupRestoreScreen(
     val requireDownloadNotifications = rememberDownloadPermissionGate()
     val network by PlaybackNetworkStateStore.state.collectAsState()
     var downloadSongsChoice by remember { mutableStateOf<Boolean?>(null) }
+    val downloadsUseMobileData = network.isCellular && !appSettings.downloadOnWifiOnly
 
     // Songs downloaded in Spotify have to be downloaded again here, so that import offers it unless it would use mobile data.
     fun downloadsSongsFrom(provider: ImportSourceType?): Boolean =
-        downloadSongsChoice ?: (provider == ImportSourceType.SPOTIFY && !network.isCellular)
+        downloadSongsChoice ?: (provider == ImportSourceType.SPOTIFY && !downloadsUseMobileData)
 
     fun songDownloadsFor(provider: ImportSourceType?): ImportedSongDownloads? =
-        if (downloadsSongsFrom(provider)) ImportedSongDownloads(downloadManager, wifiOnly = !network.isCellular) else null
+        if (downloadsSongsFrom(provider)) ImportedSongDownloads(downloadManager, wifiOnly = !downloadsUseMobileData) else null
 
     fun confirmImport(
         provider: ImportSourceType?,

@@ -158,6 +158,14 @@
     <string name="download_waiting_connection">Waiting for a connection</string>
     <!-- Translators: Status of queued downloads that must not use mobile data. They continue on their own on Wi-Fi. -->
     <string name="download_waiting_wifi">Waiting for Wi-Fi</string>
+    <!-- Translators: Status of downloads that failed and start again on their own. %1$s is a time of day, such as 14:30. -->
+    <string name="download_retry_at">Trying again at %1$s</string>
+    <!-- Translators: Message above the download queue while YouTube rejects every download. %1$s is a time of day, such as 14:30. -->
+    <string name="downloads_refused">YouTube is not allowing downloads right now. The queue continues on its own at %1$s.</string>
+    <!-- Translators: Switch in Storage settings. Downloads wait while the device uses mobile data. -->
+    <string name="download_on_wifi_only">Download over Wi-Fi only</string>
+    <!-- Translators: Supporting text of the switch that keeps downloads off mobile data. -->
+    <string name="download_on_wifi_only_desc">On mobile data, songs wait in the queue until you are back on Wi-Fi</string>
     <!-- Translators: Confirmation message about downloads completed in the Android app. -->
     <string name="downloads_completed">Downloads completed</string>
     <!-- Translators: Label for downloads finished in the Android app. -->

@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import com.metrolist.android.playback.DownloadFailureCode
 import com.metrolist.android.playback.DownloadQueueState
 import com.metrolist.android.playback.DownloadRequest
 import com.metrolist.android.playback.SongDownloadManager
+import com.metrolist.android.playback.downloadRetryTime
 import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.ui.screens.settings.SettingsSubScreen
 import com.metrolist.shared.generated.resources.Res
@@ -59,6 +61,7 @@ import com.metrolist.shared.generated.resources.download_pause_all
 import com.metrolist.shared.generated.resources.download_paused
 import com.metrolist.shared.generated.resources.download_queue_pending
 import com.metrolist.shared.generated.resources.download_resume_all
+import com.metrolist.shared.generated.resources.download_retry_at
 import com.metrolist.shared.generated.resources.download_waiting_connection
 import com.metrolist.shared.generated.resources.download_waiting_wifi
 import com.metrolist.shared.generated.resources.downloading
@@ -66,6 +69,7 @@ import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.downloads_empty
 import com.metrolist.shared.generated.resources.downloads_empty_hint
 import com.metrolist.shared.generated.resources.downloads_failed_banner
+import com.metrolist.shared.generated.resources.downloads_refused
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.queued
@@ -89,7 +93,9 @@ fun DownloadsScreen(
 ) {
     val manager: SongDownloadManager = koinInject()
     val requests by manager.requests.collectAsStateWithLifecycle()
+    val refusedUntil by manager.refusedUntil.collectAsStateWithLifecycle()
     val visible = remember(requests) { requests.pendingDownloads() }
+    val now = remember(requests, refusedUntil) { System.currentTimeMillis() }
     var showCancelAllDialog by remember { mutableStateOf(false) }
     LaunchedEffect(requestCancelAllConfirmation) {
         if (requestCancelAllConfirmation) {
@@ -102,6 +108,11 @@ fun DownloadsScreen(
         onNavigateBack = onNavigateBack,
         contentScrollable = false,
         actions = {
+            if (visible.any { it.state == DownloadQueueState.FAILED }) {
+                IconButton(onClick = manager::retryFailed, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MetrolistIcons.Filled.Refresh, stringResource(Res.string.retry))
+                }
+            }
             if (visible.any { it.state.isRunnable }) {
                 IconButton(onClick = manager::pauseAll, shapes = IconButtonDefaults.shapes()) {
                     Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.download_pause_all))
@@ -122,9 +133,13 @@ fun DownloadsScreen(
         if (visible.isEmpty()) {
             DownloadsEmptyState()
         } else {
+            val retryAt = refusedUntil?.takeIf { it > now && visible.any { request -> request.state == DownloadQueueState.QUEUED } }
             LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                if (retryAt != null) {
+                    item(key = "refused") { RefusedDownloadsBanner(retryAt, onRetry = manager::resumeAll, Modifier.animateItem()) }
+                }
                 items(visible, key = { it.song.id }) { request ->
-                    DownloadQueueRow(request, manager, Modifier.animateItem())
+                    DownloadQueueRow(request, manager, request.retryAt?.takeIf { it > now }, Modifier.animateItem())
                 }
             }
         }
@@ -141,6 +156,31 @@ fun DownloadsScreen(
                 manager.cancelAll()
             },
         )
+    }
+}
+
+/** Explains why nothing downloads while YouTube refuses all of the queue. */
+@Composable
+private fun RefusedDownloadsBanner(
+    retryAt: Long,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)) {
+            Text(
+                stringResource(Res.string.downloads_refused, downloadRetryTime(LocalContext.current, retryAt)),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(end = 12.dp),
+            )
+            TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes(), modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(Res.string.retry))
+            }
+        }
     }
 }
 
@@ -214,7 +254,9 @@ internal fun DownloadQueuePanel(
     modifier: Modifier = Modifier,
 ) {
     val requests by manager.requests.collectAsStateWithLifecycle()
+    val refusedUntil by manager.refusedUntil.collectAsStateWithLifecycle()
     val pending = remember(requests) { requests.pendingDownloads() }
+    val now = remember(requests, refusedUntil) { System.currentTimeMillis() }
     if (pending.isEmpty()) return
     val failedCount = pending.count { it.state == DownloadQueueState.FAILED }
     val waitingCount = pending.size - failedCount
@@ -242,7 +284,9 @@ internal fun DownloadQueuePanel(
                 }
                 TextButton(onClick = onSeeAll, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.see_all)) }
             }
-            pending.take(PANEL_ROWS).forEach { DownloadQueueRow(it, manager) }
+            pending.take(PANEL_ROWS).forEach { request ->
+                DownloadQueueRow(request, manager, request.nextTryAt(refusedUntil).takeIf { it > now })
+            }
             Row(Modifier.align(Alignment.End)) {
                 if (failedCount > 0) {
                     TextButton(
@@ -275,9 +319,11 @@ internal fun DownloadQueuePanel(
 private fun DownloadQueueRow(
     request: DownloadRequest,
     manager: SongDownloadManager,
+    retryAt: Long?,
     modifier: Modifier = Modifier,
 ) {
     val songId = request.song.id
+    val storageFull = request.lastError == DownloadFailureCode.STORAGE_FULL.name
     val network by PlaybackNetworkStateStore.state.collectAsStateWithLifecycle()
     Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -295,17 +341,16 @@ private fun DownloadQueueRow(
                     }
 
                     DownloadQueueState.QUEUED -> {
-                        stringResource(
-                            when {
-                                !network.connected -> Res.string.download_waiting_connection
-                                request.needsWifi(network) -> Res.string.download_waiting_wifi
-                                else -> Res.string.queued
-                            },
-                        )
+                        when {
+                            !network.connected -> stringResource(Res.string.download_waiting_connection)
+                            request.needsWifi(network) -> stringResource(Res.string.download_waiting_wifi)
+                            retryAt == null -> stringResource(Res.string.queued)
+                            else -> stringResource(Res.string.download_retry_at, downloadRetryTime(LocalContext.current, retryAt))
+                        }
                     }
 
                     DownloadQueueState.PAUSED -> {
-                        stringResource(Res.string.download_paused)
+                        stringResource(if (storageFull) Res.string.download_error_storage_full else Res.string.download_paused)
                     }
 
                     else -> {
@@ -324,12 +369,12 @@ private fun DownloadQueueRow(
                 status,
                 style = MaterialTheme.typography.bodySmall,
                 color =
-                    if (request.state == DownloadQueueState.FAILED) {
+                    if (request.state == DownloadQueueState.FAILED || storageFull) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (request.state == DownloadQueueState.RUNNING) {

@@ -3093,4 +3093,8 @@
     <string name="remote_api_revoke">Revogar</string>
     <string name="remote_api_revoke_message">%1$s será desconectado e não poderá mais se conectar. Não é possível desfazer.</string>
     <string name="music_link_failed">Não foi possível abrir este link do Spotify ou do Apple Music. Confira o link e a sua conexão e tente de novo.</string>
+    <string name="download_retry_at">Nova tentativa às %1$s</string>
+    <string name="downloads_refused">O YouTube não está liberando downloads agora. A fila continua sozinha às %1$s.</string>
+    <string name="download_on_wifi_only">Baixar só no Wi-Fi</string>
+    <string name="download_on_wifi_only_desc">Nos dados móveis, as músicas esperam na fila até você voltar para o Wi-Fi</string>
 </resources>

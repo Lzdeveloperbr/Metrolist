@@ -81,6 +81,8 @@ import com.metrolist.shared.generated.resources.disable
 import com.metrolist.shared.generated.resources.download_folder_access_failed
 import com.metrolist.shared.generated.resources.download_location
 import com.metrolist.shared.generated.resources.download_migration_failed
+import com.metrolist.shared.generated.resources.download_on_wifi_only
+import com.metrolist.shared.generated.resources.download_on_wifi_only_desc
 import com.metrolist.shared.generated.resources.downloaded_songs
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error_title
@@ -692,6 +694,18 @@ fun StorageSettingsScreen(
                                 onClick = onNavigateToDownloads,
                             ),
                         isFirst = true,
+                        isLast = false,
+                    )
+                    SettingsSubScreenItemRow(
+                        item =
+                            switchSettingsItem(
+                                title = stringResource(Res.string.download_on_wifi_only),
+                                description = stringResource(Res.string.download_on_wifi_only_desc),
+                                checked = Settings.shared.downloadOnWifiOnly,
+                                currentChecked = { Settings.shared.downloadOnWifiOnly },
+                                onCheckedChange = songDownloadManager::setWifiOnly,
+                            ),
+                        isFirst = false,
                         isLast = false,
                     )
                     val isCustomLocation = downloadLocation == AudioCacheManager.LOCATION_CUSTOM

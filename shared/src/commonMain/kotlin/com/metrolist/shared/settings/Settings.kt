@@ -97,6 +97,7 @@ import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DownloadOnWifiOnlyKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -809,6 +810,9 @@ class Settings(
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
     var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
+
+    /** Android only: change it through the download manager, so that queued songs follow it. */
+    var downloadOnWifiOnly by preference(DownloadOnWifiOnlyKey, false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
     var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
