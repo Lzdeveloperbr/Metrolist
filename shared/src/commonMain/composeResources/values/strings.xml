@@ -1480,6 +1480,8 @@
     <string name="spotify_sign_in_again">Sign in again</string>
     <!-- Translators: Imperative action label for choose playlists supporting in the Spotify playlist import. -->
     <string name="spotify_choose_playlists_supporting">Select what you want to import into Lanfy.</string>
+    <!-- Translators: Note on a playlist or album in the list to choose from. Lanfy has it from an earlier import, so that importing it again only adds new songs. -->
+    <string name="import_playlist_already_transferred">Already imported: only new songs are added</string>
     <!-- Translators: Pluralized count or status for selected playlist count in the Spotify playlist import. %1$d is the playlist count. -->
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selected</item>

@@ -24,6 +24,11 @@ interface ImportTrackMatchDao {
         provider: String,
     ): List<PlaylistEntity>
 
+    @Query(
+        "SELECT name FROM playlist WHERE isEditable = 1 AND id IN (SELECT playlistId FROM import_track_match WHERE provider = :provider)",
+    )
+    suspend fun importedPlaylistNames(provider: String): List<String>
+
     @Upsert
     suspend fun upsert(matches: List<ImportTrackMatch>)
 }

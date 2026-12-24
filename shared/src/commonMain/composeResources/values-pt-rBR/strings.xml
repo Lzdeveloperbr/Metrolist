@@ -682,6 +682,7 @@
     <string name="spotify_sign_in">Entrar no Spotify</string>
     <string name="spotify_sign_in_again">Entrar novamente</string>
     <string name="spotify_choose_playlists_supporting">Selecione o que você quer trazer para o Lanfy.</string>
+    <string name="import_playlist_already_transferred">Já transferida: só entram as músicas novas</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selecionada</item>
         <item quantity="many">%1$d playlists selecionadas</item>

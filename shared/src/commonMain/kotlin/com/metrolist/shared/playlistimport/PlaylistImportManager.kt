@@ -569,15 +569,17 @@ class PlaylistImportManager(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                // Answers for other songs show that only this search fails. Without any, YouTube Music is out of reach or
-                // refuses every search, which has nothing to do with the song.
+                // Answers for other songs show that only this search fails, and so does a plain query when no other song is
+                // searched. Without any answer, YouTube Music is out of reach or refuses every search, which has nothing to do
+                // with the song.
                 val answered = answeredSearches.value
-                if (answered == answeredAtFailure) {
-                    ownFailures = 0
-                    unansweredFailures++
-                } else {
+                val plainQueryTells = ownFailures > 0 || unansweredFailures + 1 >= FAILURES_BEFORE_WAITING
+                if (answered != answeredAtFailure || (plainQueryTells && answersPlainQuery())) {
                     ownFailures++
                     unansweredFailures = 0
+                } else {
+                    ownFailures = 0
+                    unansweredFailures++
                 }
                 answeredAtFailure = answered
                 if (ownFailures == RESOLVE_ATTEMPTS) {
@@ -585,12 +587,23 @@ class PlaylistImportManager(
                     return null
                 }
                 if (unansweredFailures == RESOLVE_ATTEMPTS_WITHOUT_ANSWER) throw ImportException(ImportErrorKey.ResolutionFailed, error)
+                if (unansweredFailures == FAILURES_BEFORE_WAITING) Logger.w("PlaylistImport", "YouTube Music does not answer", error)
                 if (unansweredFailures >= FAILURES_BEFORE_WAITING) onWaiting()
                 val retryDelay = RESOLVE_RETRY_DELAY_MILLIS shl (ownFailures + unansweredFailures - 1)
                 delay(retryDelay.coerceAtMost(RESOLVE_MAX_RETRY_DELAY_MILLIS).milliseconds)
             }
         }
     }
+
+    private suspend fun answersPlainQuery(): Boolean =
+        try {
+            repository.searchFiltered(PLAIN_QUERY, SearchFilter.SONG, allowOfflineFallback = false)
+            true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            false
+        }
 
     private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
         val counts = mutableMapOf<String, Int>()
@@ -767,6 +780,7 @@ class PlaylistImportManager(
         // Covers about half an hour with the delays below.
         private const val RESOLVE_ATTEMPTS_WITHOUT_ANSWER = 37
         private const val FAILURES_BEFORE_WAITING = 4
+        private const val PLAIN_QUERY = "a"
         private const val RESOLVE_RETRY_DELAY_MILLIS = 500L
         private const val RESOLVE_MAX_RETRY_DELAY_MILLIS = 60_000L
         private const val REMOTE_ADD_RETRIES = 2

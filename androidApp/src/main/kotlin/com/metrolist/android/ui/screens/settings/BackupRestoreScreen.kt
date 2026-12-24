@@ -1489,6 +1489,7 @@ fun BackupRestoreScreen(
     spotifyPlaylistMetas?.let { metas ->
         if (showSpotifyPlaylistPicker) {
             SpotifyPlaylistPickerSheet(
+                provider = ImportSourceType.SPOTIFY,
                 playlists = metas,
                 selectedUris = selectedSpotifyPlaylistUris,
                 onSelectionChange = { selectedSpotifyPlaylistUris = it },
@@ -1584,6 +1585,7 @@ fun BackupRestoreScreen(
         if (showAppleMusicPlaylistPicker) {
             SpotifyPlaylistPickerSheet(
                 title = stringResource(Res.string.import_provider_apple_music),
+                provider = ImportSourceType.APPLE_MUSIC,
                 playlists = metas,
                 selectedUris = selectedAppleMusicPlaylistUris,
                 onSelectionChange = { selectedAppleMusicPlaylistUris = it },
