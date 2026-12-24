@@ -70,7 +70,7 @@ def saved(name):
         for q in queue[:30]:
             s = q["song"]
             artists = ", ".join(a["name"] for a in s.get("artists", []))
-            lines.append(f"    {q.get('state', 'QUEUED')} | {s['title']} | {artists} | {q.get('playlistIds')} | {q.get('requestedSeparately')} | {(q.get('lastError') or '')[:110]}")
+            lines.append(f"    {q.get('state', 'QUEUED')} | {s['title'][:40]} | tentativas {q.get('attemptCount', 0)} | espera {q.get('retryAt')} | interrompida {q.get('interrupted')} | wifi {q.get('wifiOnly')} | {(q.get('lastError') or '')[:60]}")
         kept = re.search(r'\["(?:LP|PL)[^\]]*\]', prefs)
         lines.append(f"  playlists baixadas: {kept[0] if kept else None}")
     except Exception as e:
@@ -135,67 +135,100 @@ def offline(yes):
     sh(f"cmd connectivity airplane-mode {'enable' if yes else 'disable'}"); log("offline", yes, sh("cmd connectivity airplane-mode").strip())
 
 
-# 1. A whole account, with the local stand-in, while the app is in the background
-sh(f"am force-stop {PKG}"); server = fake(); time.sleep(4); launch(12); leave()
-open_transfer("conta"); shot("transferir"); note("transferir"); tap("Entrar na minha conta do Spotify", wait=4)
-if wait_for("Selecionar tudo", limit=60):
-    tap("Selecionar tudo", wait=2); shot("escolher_tudo"); note("escolher_tudo")
-    tap("Revisar (5)", wait=3); wait_for("Baixar para ouvir offline", limit=60); shot("revisar"); note("revisar")
-    tap("Iniciar importação", wait=1); allow("permissao"); sh("input keyevent 3"); time.sleep(1); shot("inicio")
-    for i in range(8):
-        saved(f"fundo_{i}"); time.sleep(5)
-        if "channel=playlist_import " in sh("dumpsys notification --noredact"): break
-    launch(6); shot("volta"); saved("volta"); leave()
-else:
-    shot("sem_lista"); note("sem_lista")
-server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
 
-
-def network():
-    return " | ".join(l.strip()[:150] for l in sh("dumpsys connectivity").splitlines() if "Active default network" in l or ("NetworkAgentInfo" in l and "CONNECTED" in l))
-
-
-def look(name):
-    """The queue, the page and the notification at one moment."""
-    log(name, network()); saved(name)
+def queue_page(name):
+    """Opens the queue from the library and shows it with its notification."""
     if find("Downloads") is None or find("Biblioteca") is not None:
         leave(); nav("Biblioteca"); tap("Downloads", wait=4)
     shot(name); note(name)
-    sh("cmd statusbar expand-notifications"); time.sleep(3); shot(name + "_aviso"); note(name + "_aviso"); sh("cmd statusbar collapse"); time.sleep(2)
 
 
-# 2. The queue on mobile data, without a connection and back on Wi-Fi
-look("fila_wifi")
-sh("svc wifi disable"); time.sleep(14); look("fila_celular")
-time.sleep(10); saved("fila_celular_depois")
-offline(True); time.sleep(8); look("fila_sem_rede")
-time.sleep(10); saved("fila_sem_rede_depois")
-offline(False); sh("svc wifi enable"); time.sleep(25); look("fila_volta")
-time.sleep(10); saved("fila_volta_depois")
-sh("umount /system/etc/hosts"); adb("reverse", "--remove-all"); sh(f"am force-stop {PKG}")
-for pid in ["1"] + sh("pidof zygote").split() + sh("pidof zygote64").split() + sh("pidof netd").split():
-    sh(f"nsenter --mount=/proc/{pid}/ns/mnt -- umount /system/etc/hosts")
-time.sleep(3); launch(12); leave()
+def bar(name):
+    sh("cmd statusbar expand-notifications"); time.sleep(3); shot(name); note(name); sh("cmd statusbar collapse"); time.sleep(2)
 
-# 3. A public link while YouTube Music refuses this address, until it answers again
-open_transfer("link")
-link = "https://open.spotify.com/playlist/37i9dQZF1DWTkIwO2HDifB"
-log("typed", type_link(link))
-if "mInputShown=true" in sh("dumpsys input_method"): back(wait=2)
-tap("Iniciar importação", wait=3, tries=2)
-if wait_for("Baixar para ouvir offline", limit=60):
-    tap("Baixar para ouvir offline", wait=1); shot("destino"); tap("Iniciar importação", wait=1); time.sleep(20); shot("importando"); note("importando")
-    start = time.time()
-    while time.time() - start < 1320:
-        time.sleep(20)
-        bar = sh("dumpsys notification --noredact")
-        texts_now = re.findall(r"android\.text=String \((.*?)\)\n", bar)
-        log("import", int(time.time() - start), [t for t in texts_now if "Procurando" in t or "Aguardando o" in t or "importadas" in t or "Salvando" in t])
-        if "channel=playlist_import " in bar: break
-        if int(time.time() - start) in range(60, 85): shot("esperando"); note("esperando")
-    saved("link_fim"); shot("link_depois"); note("link_depois"); leave(); nav("Biblioteca"); shot("biblioteca"); note("biblioteca")
-else:
-    shot("sem_destino"); note("sem_destino")
+
+def settings(page):
+    leave(); nav("Início"); tap("Perfil", wait=3); tap("Configurações", wait=3)
+    for _ in range(6):
+        n = find(page)
+        if n is not None and center(n)[1] < H * 0.86:
+            tap_xy(*center(n), wait=4); return True
+        swipe_up(wait=0.8)
+    log("no page", page); return False
+
+
+# 1. What a share from Spotify opens, while YouTube Music still answers this address
+shot("inicio"); note("inicio")
+main = sh(f"cmd package resolve-activity --brief {PKG}").split()[-1]
+sh(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://open.spotify.com/track/7qiZfU4dY1lWllzX7mPBI3' -n {main}")
+time.sleep(4); shot("link_1"); time.sleep(8); shot("link_2"); note("link_2")
+if tap("Shape of You", exact=False, wait=4): shot("player"); note("player"); swipe_up(wait=3); shot("player_2"); back(); back()
+leave(); nav("Pesquisar")
+if type_link("https://open.spotify.com/album/2ANVost0y2y52ema1E9xAZ"):
+    sh("input keyevent 66"); time.sleep(12); shot("link_album"); note("link_album")
+leave(); nav("Pesquisar"); shot("pesquisar"); note("pesquisar"); f = field()
+if f is not None: tap_xy(*center(f))
+sh("input text 'anitta'"); time.sleep(3); shot("sugestoes"); note("sugestoes"); sh("input keyevent 66"); time.sleep(6); shot("resultados"); note("resultados")
+if tap("Anitta", wait=6): shot("artista"); note("artista"); swipe_up(); shot("artista_2"); back()
+back(); leave()
+
+# 2. A Spotify account twice, with the local stand-in: the second time must not copy the playlists
+sh(f"am force-stop {PKG}"); server = fake(); time.sleep(4); launch(12); leave()
+for turn in ("primeira", "segunda"):
+    open_transfer(turn); tap("Entrar na minha conta do Spotify", "Escolher da minha biblioteca do Spotify", wait=4)
+    if not wait_for("Selecionar tudo", limit=60): shot(turn + "_sem_lista"); note(turn + "_sem_lista"); break
+    if turn == "primeira": tap("Selecionar tudo", wait=2); tap("Revisar (5)", wait=3)
+    else:
+        for name in ("Festa", "Treino", "Thriller"): tap(name, wait=1)
+        shot("segunda_escolha"); tap("Revisar (3)", wait=3)
+    wait_for("Baixar para ouvir offline", limit=60); shot(turn + "_revisar"); note(turn + "_revisar")
+    tap("Iniciar importação", wait=1)
+    if turn == "primeira": allow("permissao")
+    for i in range(40):
+        time.sleep(5)
+        if "channel=playlist_import " in sh("dumpsys notification --noredact"): break
+        if i == 4 and turn == "primeira": queue_page("fila_no_inicio")
+    saved(turn); leave(); nav("Biblioteca"); time.sleep(2); shot(turn + "_biblioteca"); note(turn + "_biblioteca")
+server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
+
+# 3. YouTube refuses audio to this address, so the queue has to wait and try again
+queue_page("fila_1"); bar("fila_1_aviso"); saved("fila_1")
+for i in range(12):
+    if find("O YouTube", exact=False) is not None: break
+    time.sleep(10)
+queue_page("fila_espera"); bar("fila_espera_aviso"); saved("fila_espera")
+tap("Tentar novamente", wait=8); shot("fila_tentar"); saved("fila_tentar")
+
+# 4. Android stops the queue in the background, and it goes on when the app opens
+sh(f"am force-stop {PKG}"); time.sleep(2)
+log("broadcast", sh(f"am broadcast -f 0x20 -n {PKG}/com.metrolist.android.playback.DownloadNotificationReceiver -a teste").strip()[-80:])
+time.sleep(12); saved("fundo"); bar("fundo_aviso"); launch(10); saved("fundo_aberto"); queue_page("fila_aberto")
+
+# 5. Downloads over Wi-Fi only
+if settings("Armazenamento"):
+    for _ in range(3):
+        n = find("Baixar só no Wi-Fi")
+        if n is not None and center(n)[1] < H * 0.85: break
+        swipe_up(wait=1)
+    shot("armazenamento"); note("armazenamento"); tap("Baixar só no Wi-Fi", wait=2); shot("armazenamento_ligado"); saved("so_wifi")
+sh("svc wifi disable"); time.sleep(14); queue_page("fila_celular"); saved("fila_celular")
+
+# 6. Without a connection
+offline(True); leave(); nav("Início"); time.sleep(6); shot("sem_internet"); note("sem_internet")
+tap("Você está sem internet", wait=4); shot("baixadas"); note("baixadas")
+offline(False); sh("svc wifi enable"); time.sleep(15)
+
+# 7. Icons, the page for links and the crash screen
+if settings("Aparência"):
+    for _ in range(4):
+        if find("Ícone do aplicativo", "Ícone do app", exact=False) is not None: break
+        swipe_up(wait=1)
+    tap("Ícone do aplicativo", "Ícone do app", exact=False, wait=3); shot("icones")
+    sh("input swipe 540 1500 540 1000 300"); time.sleep(1); shot("icones_2"); back()
+sh("umount /system/etc/hosts"); adb("reverse", "--remove-all")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
+sh(f"am crash {PKG}"); time.sleep(6); shot("falha"); note("falha"); swipe_up(); shot("falha_2")
+tap("Reiniciar", wait=8); shot("reiniciado")
+open(f"{OUT}/crash.txt", "a").write("\n==== depois do am crash\n" + sh("logcat -d -b crash", timeout=60)[-6000:])
 log("done"); LIVE.terminate()
-raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-1500000:])
+raw = open(f"{OUT}/live.txt", "rb").read(); open(f"{OUT}/live.txt", "wb").write(raw[-1800000:])

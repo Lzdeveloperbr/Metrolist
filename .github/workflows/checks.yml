@@ -34,9 +34,10 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Ask Spotify for an album
-        continue-on-error: true
-        run: python3 "$RUNNER_TEMP/checks/spotify_album.py" shared/src/jvmSharedMain/kotlin/meow/nyx/spotlib/Pathfinder.kt
+      - name: Apply the changes that are not pushed yet
+        run: |
+          if [[ -s "$RUNNER_TEMP/checks/local.patch" ]]; then git apply --index "$RUNNER_TEMP/checks/local.patch"; fi
+          git status --short
 
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
@@ -49,81 +50,30 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Tests of the Spotify import
+      - name: ktlint
+        env:
+          CI: 'false'
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck :desktopApp:ktlintCheck --no-daemon --continue
+
+      - name: Desktop and tests
+        if: always()
         env:
           CI: 'false' # As on a developer's machine: published FFmpeg instead of the one built for releases.
           JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
           GRADLE_OPTS: >-
             -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
         run: >-
-          ./gradlew :shared:desktopTest --tests '*SpotifyImportTest' --tests '*SpotifyUrlPlaylistImporterTest' --tests '*PlaylistCopyImportTest'
+          ./gradlew :desktopApp:compileKotlinJvm :shared:desktopTest :androidApp:testStandardDebugUnitTest
           --no-daemon --continue
 
       - name: Results
         if: always()
         run: |
-          for f in shared/build/test-results/desktopTest/*Spotify*.xml shared/build/test-results/desktopTest/*PlaylistCopy*.xml; do
-            [[ -f "$f" ]] && grep -oE '<testsuite [^>]*>' "$f"
+          find . -path '*/build/test-results/*' -name '*.xml' -print0 | xargs -0 -r grep -hoE '<testsuite [^>]*>' > /tmp/suites || true
+          wc -l < /tmp/suites
+          grep -vE 'failures="0" errors="0"' /tmp/suites || echo "every suite passed"
+          find . -path '*/build/test-results/*' -name '*.xml' -print0 | xargs -0 -r grep -lE '<failure' | while read -r f; do
+            echo "== $f"; grep -A6 '<failure' "$f" | cut -c1-400 | head -60
           done || true
-
-      - name: ktlint
-        if: always()
-        env:
-          CI: 'false'
-          GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck :desktopApp:ktlintCheck :desktopApp:compileKotlinJvm --no-daemon --continue
-
-  import:
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Read the commit to check
-        id: target
-        run: |
-          echo "sha=$(tr -d '[:space:]' < checks/ref)" >> "$GITHUB_OUTPUT"
-          cp -r checks "$RUNNER_TEMP/checks"
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ steps.target.outputs.sha }}
-          submodules: recursive
-          persist-credentials: false
-
-      - name: Prepare CI Gradle
-        uses: ./.github/actions/prepare-ci-gradle
-        with:
-          cache-scope: preview-checks
-          persist-configuration-cache: 'false'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-        with:
-          packages: platform-tools
-
-      - name: Import against YouTube Music
-        if: always()
-        continue-on-error: true
-        env:
-          CI: 'false'
-          PROBE_TRACKS: ${{ runner.temp }}/checks/probe/tracks.tsv
-          PROBE_OUT: ${{ runner.temp }}/probe.txt
-          JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
-          GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-        run: |
-          probe=shared/src/desktopTest/kotlin/com/metrolist/shared/api/ImportLiveProbe.kt
-          cp "$RUNNER_TEMP/checks/probe/ImportLiveProbe.kt" "$probe"
-          : > "$PROBE_OUT"
-          echo "=== PROBE"
-          tail -n +1 -f "$PROBE_OUT" &
-          timeout 1700 ./gradlew :shared:desktopTest --tests '*ImportLiveProbe' --no-daemon --continue > "$RUNNER_TEMP/probe-gradle.txt" 2>&1 || true
-          sleep 2
-          kill %1
-          rm "$probe"
-          echo "=== GRADLE"
-          tail -n 40 "$RUNNER_TEMP/probe-gradle.txt"

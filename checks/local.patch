@@ -1,0 +1,144 @@
+diff --git a/androidApp/src/main/kotlin/com/metrolist/android/playback/DownloadService.kt b/androidApp/src/main/kotlin/com/metrolist/android/playback/DownloadService.kt
+index 0053593..52d39ab 100644
+--- a/androidApp/src/main/kotlin/com/metrolist/android/playback/DownloadService.kt
++++ b/androidApp/src/main/kotlin/com/metrolist/android/playback/DownloadService.kt
+@@ -100,7 +100,7 @@ class DownloadService : Service() {
+                     manager.resetInterruptedDownloads()
+                     var completedStartId = 0
+                     do {
+-                        while (isActive && (manager.processNext() || manager.awaitRetry() || awaitNetwork())) {
++                        while (isActive && (manager.processNext() || awaitRetry() || awaitNetwork())) {
+                         }
+                     } while (
+                         synchronized(drainLock) {
+@@ -126,11 +126,24 @@ class DownloadService : Service() {
+         }
+     }
+ 
+-    // The phone may sleep until the connection returns.
+-    private suspend fun awaitNetwork(): Boolean {
++    private suspend fun awaitRetry(): Boolean {
++        val nextTryAt = manager.nextRetryAt() ?: return false
++        if (nextTryAt - System.currentTimeMillis() <= SHORT_WAIT_MILLIS) {
++            manager.awaitRetry(nextTryAt)
++        } else {
++            // The next try may start late, which costs less battery than a phone that stays awake for half an hour.
++            whileAsleep { manager.awaitRetry(nextTryAt) }
++        }
++        return true
++    }
++
++    private suspend fun awaitNetwork(): Boolean = whileAsleep { manager.awaitNetwork() }
++
++    /** Lets the phone sleep during [wait]. */
++    private suspend fun <T> whileAsleep(wait: suspend () -> T): T {
+         wakeLock.release()
+         try {
+-            return manager.awaitNetwork()
++            return wait()
+         } finally {
+             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
+         }
+@@ -139,6 +152,7 @@ class DownloadService : Service() {
+     companion object {
+         private const val TAG = "DownloadService"
+         private const val WAKE_LOCK_TIMEOUT_MILLIS = 6L * 60L * 60L * 1000L
++        private const val SHORT_WAIT_MILLIS = 3L * 60L * 1000L
+ 
+         fun start(context: Context): Boolean =
+             try {
+diff --git a/androidApp/src/main/kotlin/com/metrolist/android/playback/SongDownloadManager.kt b/androidApp/src/main/kotlin/com/metrolist/android/playback/SongDownloadManager.kt
+index 812eabc..6a04deb 100644
+--- a/androidApp/src/main/kotlin/com/metrolist/android/playback/SongDownloadManager.kt
++++ b/androidApp/src/main/kotlin/com/metrolist/android/playback/SongDownloadManager.kt
+@@ -69,7 +69,6 @@ import java.net.SocketTimeoutException
+ import java.net.UnknownHostException
+ import java.util.Date
+ import java.util.concurrent.ConcurrentHashMap
+-import kotlin.time.Duration.Companion.milliseconds
+ import kotlin.time.Duration.Companion.minutes
+ 
+ class SongDownloadManager(
+@@ -315,19 +314,26 @@ class SongDownloadManager(
+     private fun List<DownloadRequest>.startableOn(network: PlaybackNetworkState): List<DownloadRequest> =
+         filter { it.state == DownloadQueueState.QUEUED && !it.waitsFor(network) }
+ 
+-    /** Suspends until the next try of a failed download is due. Returns false when no song waits for one. */
+-    internal suspend fun awaitRetry(): Boolean {
++    /** When the next failed download may be tried again, or null when no song waits for that. */
++    internal fun nextRetryAt(): Long? {
+         val network = PlaybackNetworkStateStore.current
+-        val nextTryAt = queuedRequests().startableOn(network).minOfOrNull { it.nextTryAt(refusalState.value) } ?: return false
++        return queuedRequests().startableOn(network).minOfOrNull { it.nextTryAt(refusalState.value) }
++    }
++
++    /** Suspends until [nextTryAt], or until a new song, a tap on resume or another connection allows an earlier try. */
++    internal suspend fun awaitRetry(nextTryAt: Long) {
+         showAggregateNotification(force = true)
+-        withTimeoutOrNull((nextTryAt - System.currentTimeMillis()).milliseconds) {
+-            // A new song, a tap on resume or another connection ends the wait early.
+-            combine(PlaybackNetworkStateStore.state, requests, refusalState) { current, queue, refusal ->
+-                val waiting = queue.startableOn(current)
+-                current !== network || waiting.isEmpty() || waiting.any { it.nextTryAt(refusal) < nextTryAt }
+-            }.first { ended -> ended }
++        val canTryEarlier =
++            combine(PlaybackNetworkStateStore.state, requests, refusalState) { network, queue, refusal ->
++                val waiting = queue.startableOn(network)
++                waiting.isEmpty() || waiting.any { it.nextTryAt(refusal.takeIf { network === refusingNetwork }) < nextTryAt }
++            }
++        while (true) {
++            val remaining = nextTryAt - System.currentTimeMillis()
++            if (remaining <= 0L) return
++            // Timers stand still while the phone sleeps, so the clock is read again at short intervals.
++            withTimeoutOrNull(minOf(remaining, RETRY_CLOCK_INTERVAL_MS)) { canTryEarlier.first { it } }?.let { return }
+         }
+-        return true
+     }
+ 
+     /** Suspends while every queued song waits for a connection or for Wi-Fi. Returns false when no song is queued. */
+@@ -857,6 +863,7 @@ class SongDownloadManager(
+         private const val NOTIFICATION_THROTTLE_MS = 750L
+         private const val PROGRESS_UPDATE_THROTTLE_MS = 1_000L
+         private const val NETWORK_CHANGE_TIMEOUT_MS = 5_000L
++        private const val RETRY_CLOCK_INTERVAL_MS = 30_000L
+         private const val FAILURES_BEFORE_WAITING = 3
+         private val REFUSAL_WAITS = listOf(1.minutes, 2.minutes, 5.minutes, 10.minutes, 20.minutes, 30.minutes)
+         private var lastNotificationAt = 0L
+diff --git a/docs/audio-cache.md b/docs/audio-cache.md
+index 491d4a8..06ebf91 100644
+--- a/docs/audio-cache.md
++++ b/docs/audio-cache.md
+@@ -28,7 +28,7 @@ Playlist download subscriptions and download queues stay on each device. Restori
+ 
+ The "Keep playlists downloaded" switch is off by default and stays on each device. Tapping Download queues the current songs. On Android and iOS, a manual download can use saved tracks when the remote playlist fails to load. Turning the switch on downloads missing songs from previously downloaded playlists and keeps up with later additions. If a playlist refresh fails, remote additions wait for the next successful refresh. Turning the switch off leaves downloaded files and queued requests in place. Auto download on like and Auto download saved albums and playlists work independently.
+ 
+-On Android, queued downloads wait for a connection instead of failing. With "Download over Wi-Fi only" in Storage settings, they also wait while the phone is on mobile data, unless the user resumes or retries one of them. Songs of an import that was confirmed on Wi-Fi do so without the setting. `DownloadService` keeps the phone awake while it downloads or waits for the next try, but not while it waits for a connection.
++On Android, queued downloads wait for a connection instead of failing. With "Download over Wi-Fi only" in Storage settings, they also wait while the phone is on mobile data, unless the user resumes or retries one of them. Songs of an import that was confirmed on Wi-Fi do so without the setting. `DownloadService` keeps the phone awake while it downloads and for up to 3 minutes before the next try. During a longer wait, or without a connection, the phone may sleep, so that try can start late.
+ 
+ Android can stop `DownloadService` or refuse to start it in the background. The queue is then paused, and it goes on by itself when the app opens. Downloads that the user paused stay paused.
+ 
+diff --git a/shared/src/commonMain/composeResources/values-pt-rBR/strings.xml b/shared/src/commonMain/composeResources/values-pt-rBR/strings.xml
+index 2150273..52d2b9b 100644
+--- a/shared/src/commonMain/composeResources/values-pt-rBR/strings.xml
++++ b/shared/src/commonMain/composeResources/values-pt-rBR/strings.xml
+@@ -1302,6 +1302,7 @@
+     <string name="song_details">Detalhes da música</string>
+     <string name="music_video_not_found">Nenhum videoclipe está disponível para essa faixa.</string>
+     <string name="music_video_unavailable">Não foi possível reproduzir o videoclipe.</string>
++    <string name="music_track_unavailable">Não foi possível reproduzir a faixa original.</string>
+     <string name="song_liked">Você curtiu essa música</string>
+     <string name="song_mix_title">%1$s Mix</string>
+     <string name="recognition">Reconhecimento</string>
+diff --git a/shared/src/commonMain/composeResources/values/strings.xml b/shared/src/commonMain/composeResources/values/strings.xml
+index aaa1274..5144fae 100644
+--- a/shared/src/commonMain/composeResources/values/strings.xml
++++ b/shared/src/commonMain/composeResources/values/strings.xml
+@@ -2821,7 +2821,7 @@
+     <!-- Translators: Error message about unavailable in the music video playback. -->
+     <string name="music_video_unavailable">The music video could not be played.</string>
+     <!-- Translators: Error message about music track unavailable in the Android playback service. -->
+-    <string name="music_track_unavailable" translatable="false">The original track could not be played.</string>
++    <string name="music_track_unavailable">The original track could not be played.</string>
+     <!-- Translators: Label for song liked in the Home screen. -->
+     <string name="song_liked">You liked this song</string>
+     <!-- Translators: Label for song missing YouTube playlist identifier; retained for translation compatibility but not currently referenced by app code. -->
