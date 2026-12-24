@@ -437,7 +437,7 @@
     <string name="settings_storage_data">Armazenamento e dados</string>
     <string name="settings_backup_restore_description">Salve sua biblioteca ou importe-a de outros aplicativos</string>
     <string name="settings_application_about">Aplicativo e informações</string>
-    <string name="settings_open_supported_links_title">Abrir links do YouTube</string>
+    <string name="settings_open_supported_links_title">Abrir links de música</string>
     <string name="settings_updates_title">Atualizações</string>
     <string name="settings_updates_available_description">Uma nova atualização do Lanfy está disponível</string>
     <string name="settings_about_title">Sobre o Lanfy</string>
@@ -2561,7 +2561,7 @@
     <string name="settings_appearance_overview">Tema, fontes e aparência do player</string>
     <string name="settings_android_auto_overview">Playlists no carro e destino para adição rápida</string>
     <string name="settings_about_overview">Colaboradores, links da comunidade e licenças</string>
-    <string name="settings_supported_links_overview">Escolha quais links do YouTube abrem no Lanfy</string>
+    <string name="settings_supported_links_overview">Escolha quais links do YouTube e do Spotify abrem no Lanfy</string>
     <string name="settings_equalizer_overview">Predefinições de som, bandas de frequência e perfis</string>
     <string name="settings_fonts_overview">Seleção e importação de fontes</string>
     <string name="settings_artwork_overview">Capas animadas, fontes de imagens e qualidade de vídeo</string>
