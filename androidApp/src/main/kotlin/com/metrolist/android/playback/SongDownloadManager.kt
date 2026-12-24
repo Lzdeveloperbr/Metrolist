@@ -52,6 +52,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,6 +70,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.minutes
 
 class SongDownloadManager(
@@ -88,6 +90,7 @@ class SongDownloadManager(
     private var failuresInRow = 0
     private var refusingNetwork: PlaybackNetworkState? = null
     private val refusalState = MutableStateFlow<DownloadRefusal?>(null)
+    private val notificationWaits = AtomicBoolean(false)
 
     /** Set while the whole queue waits because YouTube refuses downloads. */
     internal val refusal = refusalState.asStateFlow()
@@ -124,7 +127,7 @@ class SongDownloadManager(
                 writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.PAUSED))
                 activeDownloads.values.filter { songId == null || it.songId == songId }.forEach { it.control.cancel() }
             }
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
         }
 
     internal fun onServiceUnavailable() {
@@ -159,7 +162,7 @@ class SongDownloadManager(
                 endRefusalLocked()
                 writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.QUEUED).allowMobileDataFor(songId))
             }
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
             persistence.flush()
             DownloadService.start(context)
         }
@@ -172,7 +175,7 @@ class SongDownloadManager(
                 writeQueue(cancelDownloadQueue(readQueue(), song))
                 activeDownloads[song.id]?.control?.cancel()
             }
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
         }
 
     suspend fun removeDownload(song: SongItem): Boolean {
@@ -255,7 +258,7 @@ class SongDownloadManager(
                 writeQueue(remaining)
             }
             persistence.flush()
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
         }
 
     private fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
@@ -323,7 +326,7 @@ class SongDownloadManager(
 
     /** Suspends until [nextTryAt], or until a new song, a tap on resume or another connection allows an earlier try. */
     internal suspend fun awaitRetry(nextTryAt: Long) {
-        showAggregateNotification(force = true)
+        showAggregateNotification(important = true)
         val canTryEarlier =
             combine(PlaybackNetworkStateStore.state, requests, refusalState) { network, queue, refusal ->
                 val waiting = queue.startableOn(network)
@@ -342,7 +345,7 @@ class SongDownloadManager(
         combine(PlaybackNetworkStateStore.state, requests) { network, queue ->
             val queued = queue.filter { it.state == DownloadQueueState.QUEUED }
             queued.isEmpty() || queued.any { !it.waitsFor(network) }
-        }.onEach { ready -> if (!ready) showAggregateNotification(force = true) }
+        }.onEach { ready -> if (!ready) showAggregateNotification(important = true) }
             .first { ready -> ready }
         return queuedRequests().any { it.state == DownloadQueueState.QUEUED }
     }
@@ -404,7 +407,7 @@ class SongDownloadManager(
                     updateRequest(song.id) { it.copy(state = DownloadQueueState.COMPLETED, updatedAt = System.currentTimeMillis()) }
                     return@withContext true
                 }
-                showAggregateNotification(force = true)
+                showAggregateNotification(important = true)
                 PlaybackEventLog.info(PlaybackEventKind.OTHER, "Starting queued audio download.", videoId = song.id)
                 transferStarted = true
                 val onProgress: (Long, Long?) -> Unit = { downloadedBytes, totalBytes ->
@@ -459,7 +462,7 @@ class SongDownloadManager(
                                 )
                             }
                         }
-                        showAggregateNotification(force = true)
+                        showAggregateNotification(important = true)
                         completed
                     }
                 if (completed) onDownloaded(song)
@@ -476,7 +479,7 @@ class SongDownloadManager(
                             writeQueue(changeDownloadQueueState(readQueue(), null, DownloadQueueState.PAUSED, interrupted = true))
                         }
                     }
-                    showAggregateNotification(force = true)
+                    showAggregateNotification(important = true)
                     Timber.tag(TAG).w(e, "download failed songId=%s", song.id)
                     if (!lostNetwork && !task.control.isCancelled) {
                         PlaybackEventLog.error(PlaybackEventKind.OTHER, "Queued audio download failed.", videoId = song.id, error = e)
@@ -777,9 +780,20 @@ class SongDownloadManager(
             ).build()
     }
 
-    private fun showAggregateNotification(force: Boolean = false) {
+    /** Android drops updates that come too fast. With [important], the update waits for its turn instead. */
+    private fun showAggregateNotification(important: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (!force && now - lastNotificationAt < NOTIFICATION_THROTTLE_MS) return
+        val sinceLast = now - lastNotificationAt
+        if (sinceLast in 0 until NOTIFICATION_THROTTLE_MS) {
+            if (important && notificationWaits.compareAndSet(false, true)) {
+                workerScope.launch {
+                    delay(NOTIFICATION_THROTTLE_MS - sinceLast)
+                    notificationWaits.set(false)
+                    showAggregateNotification(important = true)
+                }
+            }
+            return
+        }
         lastNotificationAt = now
         if (queuedRequests().any { it.state.isRunnable }) notify(NOTIFICATION_ID, aggregateNotification())
     }
