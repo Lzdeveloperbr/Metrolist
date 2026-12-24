@@ -130,6 +130,7 @@ import com.metrolist.shared.generated.resources.import_connect_deezer_account
 import com.metrolist.shared.generated.resources.import_connect_spotify_account
 import com.metrolist.shared.generated.resources.import_connect_tidal_account
 import com.metrolist.shared.generated.resources.import_destination_favorites
+import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_new
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
@@ -1405,17 +1406,22 @@ fun BackupRestoreScreen(
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        val dest = pendingDuplicateDestination ?: return@TextButton
-                        val data = pendingImportData ?: return@TextButton
-                        duplicateWarning = null
-                        pendingDuplicateDestination = null
-                        startUnifiedImport(data, dest, ignoreDuplicate = true)
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
+                if (dup.isEditable) {
+                    TextButton(
+                        onClick = {
+                            val data = pendingImportData ?: return@TextButton
+                            duplicateWarning = null
+                            pendingDuplicateDestination = null
+                            scope.launch {
+                                database.dao().findPlaylistEntity(dup.existingPlaylistId)?.let { playlist ->
+                                    startUnifiedImport(data, PlaylistImportManager.Destination.EXISTING(playlist))
+                                }
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.import_duplicate_playlist_add_new))
+                    }
                 }
             },
             dismissButton = {
@@ -1429,6 +1435,18 @@ fun BackupRestoreScreen(
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.import_duplicate_playlist_skip))
+                }
+                TextButton(
+                    onClick = {
+                        val dest = pendingDuplicateDestination ?: return@TextButton
+                        val data = pendingImportData ?: return@TextButton
+                        duplicateWarning = null
+                        pendingDuplicateDestination = null
+                        startUnifiedImport(data, dest, ignoreDuplicate = true)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
                 }
             },
         )

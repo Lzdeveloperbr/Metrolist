@@ -2233,6 +2233,7 @@
     <string name="import_duplicate_playlist_title">Esta playlist já existe</string>
     <string name="import_duplicate_playlist_message">Uma playlist chamada "%1$s" já existe com %2$d músicas. Importar mesmo assim?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar mesmo assim</string>
+    <string name="import_duplicate_playlist_add_new">Adicionar só as novas</string>
     <string name="import_duplicate_playlist_skip">Pular</string>
     <string name="import_action_start">Iniciar importação</string>
     <string name="import_action_choose_file">Escolher arquivo</string>

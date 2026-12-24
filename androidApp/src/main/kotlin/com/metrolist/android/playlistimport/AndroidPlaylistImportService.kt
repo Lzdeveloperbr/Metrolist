@@ -199,16 +199,22 @@ object AndroidPlaylistImportTransfer {
                 } else {
                     PlaylistImportManager.Destination.NewLocal
                 }
+            val usedPlaylistIds = mutableSetOf<String>()
             val result =
                 executePlaylistBatch(playlists, title, update) { data, onStateUpdate ->
+                    val target =
+                        manager.earlierImport(data, usedPlaylistIds)?.let(PlaylistImportManager.Destination::EXISTING) ?: destination
                     UnifiedPlaylistImporter.executeImport(
                         manager = manager,
                         title = data.title,
                         tracks = data.tracks,
-                        destination = destination,
+                        destination = target,
                         provider = data.provider,
                         coverUrl = data.coverUrl,
-                        onImported = { playlist, songs -> downloads?.queue(playlist, songs, destination) },
+                        onImported = { playlist, songs ->
+                            usedPlaylistIds += playlist.id
+                            downloads?.queue(playlist, songs, target)
+                        },
                         onStateUpdate = onStateUpdate,
                     )
                 }

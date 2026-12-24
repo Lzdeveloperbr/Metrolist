@@ -94,6 +94,7 @@ sealed interface ImportProgressState {
         val existingPlaylistName: String,
         val existingPlaylistId: String,
         val trackCount: Int,
+        val isEditable: Boolean,
     ) : ImportProgressState
 }
 
@@ -237,6 +238,7 @@ object UnifiedPlaylistImporter {
             existingPlaylistName = existing.name,
             existingPlaylistId = existing.id,
             trackCount = songCount,
+            isEditable = existing.isEditable,
         )
     }
 

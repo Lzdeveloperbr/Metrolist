@@ -173,6 +173,26 @@ class PlaylistImportManager(
         return result
     }
 
+    /**
+     * The playlist that an earlier import of [data] created, so that importing it again only adds what is new. Playlists with
+     * the same name are told apart by their songs, and [usedPlaylistIds] already belong to others.
+     */
+    suspend fun earlierImport(
+        data: ImportedPlaylistData,
+        usedPlaylistIds: Set<String>,
+    ): PlaylistEntity? {
+        val provider = data.provider?.name ?: return null
+        val dao = database.importTrackMatchDao()
+        val trackKeys = data.tracks.mapTo(mutableSetOf()) { it.matchKey() }
+        return dao
+            .importedPlaylists(data.title.trim(), provider)
+            .filterNot { it.id in usedPlaylistIds }
+            .map { playlist -> playlist to dao.importTrackMatches(playlist.id, provider).count { it.trackKey in trackKeys } }
+            .filter { (_, sharedTracks) -> sharedTracks > 0 }
+            .maxByOrNull { (_, sharedTracks) -> sharedTracks }
+            ?.first
+    }
+
     private fun CsvTrack.matchKey(): String {
         val identity = listOfNotNull(title.trim().lowercase(), artist.trim().lowercase(), directReference.orEmpty(), videoId)
         val albumIdentity = album.trim().lowercase().takeIf(String::isNotEmpty)
