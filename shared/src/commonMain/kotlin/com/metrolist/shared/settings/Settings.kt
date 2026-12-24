@@ -54,6 +54,7 @@ import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
 import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
+import com.metrolist.shared.constants.BackgroundPlaybackHintDismissedKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
 import com.metrolist.shared.constants.BlockedArtistsUndoHintShownKey
 import com.metrolist.shared.constants.BlockedSongsUndoHintShownKey
@@ -1165,6 +1166,7 @@ class Settings(
         runCatching { Json.decodeFromString<Map<String, LibrarySorting>>(librarySortingByFilterJson) }
             .getOrDefault(emptyMap())
 
+    var backgroundPlaybackHintDismissed by preference(BackgroundPlaybackHintDismissedKey, false)
     var hiddenLibraryUndoHintShown by preference(HiddenLibraryUndoHintShownKey, false)
     var hiddenHomeUndoHintShown by preference(HiddenHomeUndoHintShownKey, false)
     var blockedArtistsUndoHintShown by preference(BlockedArtistsUndoHintShownKey, false)

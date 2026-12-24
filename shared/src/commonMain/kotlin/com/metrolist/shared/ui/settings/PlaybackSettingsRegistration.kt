@@ -402,6 +402,9 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             }
         }
         group("device", stringResource(Res.string.appearance_misc)) {
+            host.backgroundPlaybackAction?.let { item ->
+                action(item.id, item.title, item.description, onClick = item.onClick)
+            }
             if (host.platform == SettingsPlatform.ANDROID) {
                 switch(
                     "stopOnTaskClear",

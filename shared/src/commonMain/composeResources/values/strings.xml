@@ -5587,6 +5587,18 @@
     <string name="recognition_history_save_failed">This song could not be saved to recognition history.</string>
     <string name="device_connect_server_failed">Device Connect could not start. Check your network and try again.</string>
     <string name="device_connect_discovery_failed">Device discovery failed. Check local-network access and rescan.</string>
+    <!-- Translators: Heading of a card on the home screen after the phone closed the app during playback. -->
+    <string name="background_playback_interrupted">Your phone closed Lanfy while music was playing</string>
+    <!-- Translators: Text of the same card. Its buttons are "Allow" and "Not now". -->
+    <string name="background_playback_interrupted_description">Allow Lanfy to run in the background so that battery saving does not stop your music.</string>
+    <!-- Translators: Button that asks Android to allow the app to run in the background. -->
+    <string name="background_playback_allow">Allow</string>
+    <!-- Translators: Title of a setting that keeps battery saving from stopping playback. -->
+    <string name="background_playback_setting">Keep playing in the background</string>
+    <!-- Translators: Description of that setting while the app is not allowed to run in the background. -->
+    <string name="background_playback_restricted">Battery saving can stop music and downloads. Tap to allow Lanfy to keep running.</string>
+    <!-- Translators: Description of that setting while the app is allowed to run in the background. -->
+    <string name="background_playback_unrestricted">Allowed. Battery saving does not stop Lanfy.</string>
     <!-- Translators: Heading of a card on the home screen while the device has no internet connection. -->
     <string name="home_offline_title">You are offline</string>
     <!-- Translators: Supporting text of that card. Tapping it opens the downloaded songs. -->

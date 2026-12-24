@@ -2,6 +2,7 @@
 - Se o Android interromper os downloads, eles continuam quando você abre o app.
 - Nova opção em Configurações > Armazenamento: Baixar só no Wi-Fi, para não gastar seus dados móveis.
 - Quando uma música não pode tocar, o app pula para a próxima em vez de parar.
+- Se o celular fechar o Lanfy no meio da música para economizar bateria, o app avisa e resolve com um toque. A opção também fica em Configurações > Player e áudio.
 - Links do Spotify abrem no Lanfy: cole o link na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
 - Transferir uma playlist do Spotify de novo agora só adiciona as músicas novas, sem criar outra cópia.
 - Sem internet, a tela inicial tem um atalho para as músicas baixadas.

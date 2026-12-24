@@ -74,6 +74,10 @@ An interruption, route change, queue change, playback command or resource replac
 
 On a real iPhone or iPad, verify the preference off and on with a paused prepared queue. Connect, disconnect and reconnect Bluetooth audio, start the app with it already connected, and switch between Bluetooth, wired headphones and speakers. Repeat during an interruption and while issuing Pause, changing tracks or leaving a Listen Together room. A restored queue without a prepared item must remain paused. Verify remote ownership with Cast and Device Connect after integration.
 
+## Battery saving on Android
+
+Battery saving on some phones closes the app during playback, even with its foreground service. `MusicService` leaves a note with Android while music plays (`setProcessStateSummary`, Android 11 and later). When the next process finds that note in the last exit record, and the reason is not a crash, an update, a lack of memory or the user, the home screen offers the exemption from battery optimization. "Not now" hides that card for good. Player settings keep the same option.
+
 ## Seek diagnostics
 
 Export the playback log immediately after a jump. Android's 500-event buffer records `Android seek requested.` separately from `Android native position discontinuity.`. Compare source, player ID, queue request and playback instance with preparation and recovery events.

@@ -1736,6 +1736,7 @@ class MusicService :
         }
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->
+                BackgroundPlayback.notePlaying(this@MusicService, isPlaying)
                 if (isPlaying) {
                     playingAtStop = null
                     Settings.shared.pendingContinuePlayback = false

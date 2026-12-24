@@ -62,10 +62,12 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
+import com.metrolist.android.playback.BackgroundPlayback
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.handleItemClick
@@ -74,6 +76,10 @@ import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_not_now
+import com.metrolist.shared.generated.resources.background_playback_allow
+import com.metrolist.shared.generated.resources.background_playback_interrupted
+import com.metrolist.shared.generated.resources.background_playback_interrupted_description
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.home_offline_downloads
 import com.metrolist.shared.generated.resources.home_offline_empty
@@ -93,6 +99,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -110,12 +117,14 @@ import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -225,6 +234,17 @@ fun HomeScreen(
 
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
+    var showBackgroundPlaybackCard by remember { mutableStateOf(false) }
+    if (!isTv && !Settings.shared.backgroundPlaybackHintDismissed) {
+        // Coming back from the system dialog is a resume, too.
+        LifecycleResumeEffect(context) {
+            val check =
+                scope.launch {
+                    showBackgroundPlaybackCard = withContext(Dispatchers.IO) { BackgroundPlayback.wasInterrupted(context) }
+                }
+            onPauseOrDispose { check.cancel() }
+        }
+    }
     val showFloatingActions = remember { mutableStateOf(true) }
     val fabNestedScrollConnection =
         remember {
@@ -384,6 +404,18 @@ fun HomeScreen(
                         OfflineDownloadsCard(onClick = onNavigateToDownloaded, modifier = Modifier.animateItem())
                     }
                 }
+                if (showBackgroundPlaybackCard) {
+                    item(key = "home_background_playback") {
+                        BackgroundPlaybackCard(
+                            onAllow = { BackgroundPlayback.openSettings(context) },
+                            onDismiss = {
+                                Settings.shared.backgroundPlaybackHintDismissed = true
+                                showBackgroundPlaybackCard = false
+                            },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
                 when {
                     uiState.showLoadingPlaceholder -> {
                         item(key = "home_loading") {
@@ -527,6 +559,38 @@ private fun OfflineDownloadsCard(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/** Shown after the phone closed the app while music played. */
+@Composable
+private fun BackgroundPlaybackCard(
+    onAllow: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp)) {
+            Text(stringResource(Res.string.background_playback_interrupted), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(Res.string.background_playback_interrupted_description),
+                modifier = Modifier.padding(end = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(modifier = Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.action_not_now))
+                }
+                TextButton(onClick = onAllow, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.background_playback_allow))
+                }
+            }
         }
     }
 }

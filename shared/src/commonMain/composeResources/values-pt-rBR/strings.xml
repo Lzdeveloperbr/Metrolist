@@ -2470,6 +2470,12 @@
     <string name="recognition_history_save_failed">Não foi possível salvar esta música no histórico de reconhecimento.</string>
     <string name="device_connect_server_failed">Não foi possível iniciar a conexão com dispositivos. Verifique sua rede e tente novamente.</string>
     <string name="device_connect_discovery_failed">Falha na busca de dispositivos. Verifique o acesso à rede local e busque novamente.</string>
+    <string name="background_playback_interrupted">O celular fechou o Lanfy no meio da música</string>
+    <string name="background_playback_interrupted_description">Permita que o Lanfy rode em segundo plano para a economia de bateria não parar a sua música.</string>
+    <string name="background_playback_allow">Permitir</string>
+    <string name="background_playback_setting">Tocar sem parar em segundo plano</string>
+    <string name="background_playback_restricted">A economia de bateria pode parar a música e os downloads. Toque para permitir que o Lanfy continue rodando.</string>
+    <string name="background_playback_unrestricted">Permitido. A economia de bateria não para o Lanfy.</string>
     <string name="home_offline_title">Você está sem internet</string>
     <string name="home_offline_downloads">Ouça as músicas que você baixou</string>
     <string name="home_offline_empty">Você está offline e não há conteúdo salvo da página inicial. Conecte-se à internet e atualize para carregar recomendações.</string>
