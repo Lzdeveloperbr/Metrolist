@@ -69,7 +69,6 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 class SongDownloadManager(
@@ -315,19 +314,26 @@ class SongDownloadManager(
     private fun List<DownloadRequest>.startableOn(network: PlaybackNetworkState): List<DownloadRequest> =
         filter { it.state == DownloadQueueState.QUEUED && !it.waitsFor(network) }
 
-    /** Suspends until the next try of a failed download is due. Returns false when no song waits for one. */
-    internal suspend fun awaitRetry(): Boolean {
+    /** When the next failed download may be tried again, or null when no song waits for that. */
+    internal fun nextRetryAt(): Long? {
         val network = PlaybackNetworkStateStore.current
-        val nextTryAt = queuedRequests().startableOn(network).minOfOrNull { it.nextTryAt(refusalState.value) } ?: return false
+        return queuedRequests().startableOn(network).minOfOrNull { it.nextTryAt(refusalState.value) }
+    }
+
+    /** Suspends until [nextTryAt], or until a new song, a tap on resume or another connection allows an earlier try. */
+    internal suspend fun awaitRetry(nextTryAt: Long) {
         showAggregateNotification(force = true)
-        withTimeoutOrNull((nextTryAt - System.currentTimeMillis()).milliseconds) {
-            // A new song, a tap on resume or another connection ends the wait early.
-            combine(PlaybackNetworkStateStore.state, requests, refusalState) { current, queue, refusal ->
-                val waiting = queue.startableOn(current)
-                current !== network || waiting.isEmpty() || waiting.any { it.nextTryAt(refusal) < nextTryAt }
-            }.first { ended -> ended }
+        val canTryEarlier =
+            combine(PlaybackNetworkStateStore.state, requests, refusalState) { network, queue, refusal ->
+                val waiting = queue.startableOn(network)
+                waiting.isEmpty() || waiting.any { it.nextTryAt(refusal.takeIf { network === refusingNetwork }) < nextTryAt }
+            }
+        while (true) {
+            val remaining = nextTryAt - System.currentTimeMillis()
+            if (remaining <= 0L) return
+            // Timers stand still while the phone sleeps, so the clock is read again at short intervals.
+            withTimeoutOrNull(minOf(remaining, RETRY_CLOCK_INTERVAL_MS)) { canTryEarlier.first { it } }?.let { return }
         }
-        return true
     }
 
     /** Suspends while every queued song waits for a connection or for Wi-Fi. Returns false when no song is queued. */
@@ -857,6 +863,7 @@ class SongDownloadManager(
         private const val NOTIFICATION_THROTTLE_MS = 750L
         private const val PROGRESS_UPDATE_THROTTLE_MS = 1_000L
         private const val NETWORK_CHANGE_TIMEOUT_MS = 5_000L
+        private const val RETRY_CLOCK_INTERVAL_MS = 30_000L
         private const val FAILURES_BEFORE_WAITING = 3
         private val REFUSAL_WAITS = listOf(1.minutes, 2.minutes, 5.minutes, 10.minutes, 20.minutes, 30.minutes)
         private var lastNotificationAt = 0L

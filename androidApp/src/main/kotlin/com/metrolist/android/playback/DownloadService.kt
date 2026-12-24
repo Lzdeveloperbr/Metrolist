@@ -100,7 +100,7 @@ class DownloadService : Service() {
                     manager.resetInterruptedDownloads()
                     var completedStartId = 0
                     do {
-                        while (isActive && (manager.processNext() || manager.awaitRetry() || awaitNetwork())) {
+                        while (isActive && (manager.processNext() || awaitRetry() || awaitNetwork())) {
                         }
                     } while (
                         synchronized(drainLock) {
@@ -126,11 +126,24 @@ class DownloadService : Service() {
         }
     }
 
-    // The phone may sleep until the connection returns.
-    private suspend fun awaitNetwork(): Boolean {
+    private suspend fun awaitRetry(): Boolean {
+        val nextTryAt = manager.nextRetryAt() ?: return false
+        if (nextTryAt - System.currentTimeMillis() <= SHORT_WAIT_MILLIS) {
+            manager.awaitRetry(nextTryAt)
+        } else {
+            // The next try may start late, which costs less battery than a phone that stays awake for half an hour.
+            whileAsleep { manager.awaitRetry(nextTryAt) }
+        }
+        return true
+    }
+
+    private suspend fun awaitNetwork(): Boolean = whileAsleep { manager.awaitNetwork() }
+
+    /** Lets the phone sleep during [wait]. */
+    private suspend fun <T> whileAsleep(wait: suspend () -> T): T {
         wakeLock.release()
         try {
-            return manager.awaitNetwork()
+            return wait()
         } finally {
             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
         }
@@ -139,6 +152,7 @@ class DownloadService : Service() {
     companion object {
         private const val TAG = "DownloadService"
         private const val WAKE_LOCK_TIMEOUT_MILLIS = 6L * 60L * 60L * 1000L
+        private const val SHORT_WAIT_MILLIS = 3L * 60L * 1000L
 
         fun start(context: Context): Boolean =
             try {
