@@ -343,12 +343,14 @@ fun SongListItem(
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
     val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
+    val offlineSongIds by LocalOfflineSongIds.current
+    val isReachable = song.isLocal || offlineSongIds?.contains(song.id) != false
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .alpha(if (enabled) 1f else 0.38f)
+                .alpha(if (enabled && isReachable) 1f else 0.38f)
                 .clip(if (isCurrent) CircleShape else gridCellShape())
                 .background(colors.container)
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
