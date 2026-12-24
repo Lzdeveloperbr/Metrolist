@@ -1,3 +1,4 @@
+- Suas playlists agora ficam no topo da tela inicial, como no Spotify. A última que você abriu vem primeiro, e dá para esconder em Configurações > Conteúdo > Início e biblioteca.
 - Downloads que se resolvem sozinhos: a música que falha entra de novo na fila. Se o YouTube parar de liberar downloads por um tempo, a fila espera, mostra a hora da próxima tentativa e continua.
 - Se o Android interromper os downloads, eles continuam quando você abre o app.
 - Nova opção em Configurações > Armazenamento: Baixar só no Wi-Fi, para não gastar seus dados móveis.

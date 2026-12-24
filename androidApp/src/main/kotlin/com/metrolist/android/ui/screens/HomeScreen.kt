@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -265,6 +266,7 @@ fun HomeScreen(
         }
 
     val selectedChip = uiState.selectedChip
+    val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
@@ -386,6 +388,11 @@ fun HomeScreen(
                     .then(layoutTrackModifier)
                     .focusRestorer(),
             header = { horizontalShelves ->
+                // The list follows a first item that has a key, and would hide what appears above it. These have none.
+                fun LazyListScope.shortcutsItem() {
+                    if (shortcuts.isEmpty() || selectedChip != null || !showsHomeShortcuts) return
+                    item { HomeShortcuts(shortcuts, onOpen = onHomeItemClick, onShowMenu = onItemLongClick) }
+                }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
@@ -418,18 +425,21 @@ fun HomeScreen(
                 }
                 when {
                     uiState.showLoadingPlaceholder -> {
-                        item(key = "home_loading") {
+                        shortcutsItem()
+                        item {
                             HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
                         }
                     }
 
                     isOffline && uiState.hasNoHomeContent() -> {
-                        item(key = "home_offline") {
+                        shortcutsItem()
+                        item {
                             Text(stringResource(Res.string.home_offline_empty), modifier = Modifier.padding(24.dp))
                         }
                     }
 
                     !isOffline && uiState.showLoadError -> {
+                        shortcutsItem()
                         item {
                             Column(
                                 modifier = Modifier.padding(16.dp),
@@ -455,6 +465,7 @@ fun HomeScreen(
                                 modifier = Modifier.padding(top = 1.dp),
                             )
                         }
+                        shortcutsItem()
                         item(key = "wrapped_card") {
                             WrappedHomeCard(
                                 onClick = onNavigateToWrapped,

@@ -213,6 +213,7 @@ import com.metrolist.android.ui.screens.RecognitionHistoryScreen
 import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
+import com.metrolist.android.ui.screens.noteOpenedPlaylist
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
 import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
@@ -2852,6 +2853,7 @@ fun getEntryProvider(
         }
 
         entry<Screen.Playlist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
+            LaunchedEffect(playlist.id) { noteOpenedPlaylist(playlist.id) }
             val builtin = BuiltinPlaylist.fromId(playlist.id)
             val collectionType = builtin?.collectionType
             when {
@@ -2890,6 +2892,7 @@ fun getEntryProvider(
         }
 
         entry<Screen.AutoPlaylist>(metadata = navTabMetadata) { autoPlaylist ->
+            LaunchedEffect(autoPlaylist.type) { noteOpenedPlaylist(autoPlaylist.type) }
             AutoPlaylistScreen(
                 type = autoPlaylist.type,
                 onBackClick = { navigator.goBack() },

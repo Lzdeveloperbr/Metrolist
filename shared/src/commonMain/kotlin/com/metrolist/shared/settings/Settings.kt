@@ -203,6 +203,7 @@ import com.metrolist.shared.constants.PreferWordSyncedLyricsKey
 import com.metrolist.shared.constants.PromptContinuePlaybackKey
 import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
+import com.metrolist.shared.constants.RecentPlaylistIdsKey
 import com.metrolist.shared.constants.RemoteApiAllowNetworkKey
 import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.constants.RemoteApiEnabledKey
@@ -1167,6 +1168,9 @@ class Settings(
             .getOrDefault(emptyMap())
 
     var backgroundPlaybackHintDismissed by preference(BackgroundPlaybackHintDismissedKey, false)
+
+    /** Comma-separated, the last opened playlist first. */
+    var recentPlaylistIds by preference(RecentPlaylistIdsKey, "")
     var hiddenLibraryUndoHintShown by preference(HiddenLibraryUndoHintShownKey, false)
     var hiddenHomeUndoHintShown by preference(HiddenHomeUndoHintShownKey, false)
     var blockedArtistsUndoHintShown by preference(BlockedArtistsUndoHintShownKey, false)

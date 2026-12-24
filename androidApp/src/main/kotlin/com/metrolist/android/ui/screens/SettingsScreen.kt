@@ -416,7 +416,7 @@ fun SettingsScreen(
                     rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,
-                    homeSections = settingsHomeSections(homeState),
+                    homeSections = listOf(homeShortcutsSection()) + settingsHomeSections(homeState),
                     onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,
                     bottomContentPadding = miniPlayerInset,
                     storageSummary =

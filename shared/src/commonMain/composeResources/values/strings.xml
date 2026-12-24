@@ -5603,6 +5603,10 @@
     <string name="background_playback_restricted">Battery saving can stop music and downloads. Tap to allow Lanfy to keep running.</string>
     <!-- Translators: Description of that setting while the app is allowed to run in the background. -->
     <string name="background_playback_unrestricted">Allowed. Battery saving does not stop Lanfy.</string>
+    <!-- Translators: Name of the shortcuts to the user's own playlists at the top of the home screen. -->
+    <string name="home_playlist_shortcuts">Your playlists</string>
+    <!-- Translators: Description of these shortcuts in the list of home screen sections that can be hidden. -->
+    <string name="home_playlist_shortcuts_description">Shortcuts at the top of the home screen</string>
     <!-- Translators: Heading of a card on the home screen while the device has no internet connection. -->
     <string name="home_offline_title">You are offline</string>
     <!-- Translators: Supporting text of that card. Tapping it opens the downloaded songs. -->

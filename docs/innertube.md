@@ -59,6 +59,8 @@ InnerTubeX empties the body of a rejected request but keeps its `Content-Length`
 
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
+On Android, Home starts with up to six shortcuts to the user's playlists, also while the feed loads or without a connection. They come from the database through `homeShortcuts`: the last opened playlist first, then the newest, without playlists of a signed-out account. Home sections in Content settings hide them like any other section. The desktop Home keeps excluding library content.
+
 Spotify account imports first search with the source album in the query, then retry without it if no title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
 
 Titles match across guest credits and remaster labels. YouTube Music adds guests to the title with wording that follows the content language, such as `(part. Sia)` in Portuguese and `(con Sia)` in Spanish, so a bracket that names one of the source's other artists counts as a credit. A title without its label only competes after exact titles from the same album.

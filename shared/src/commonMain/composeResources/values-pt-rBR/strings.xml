@@ -2478,6 +2478,8 @@
     <string name="background_playback_setting">Tocar sem parar em segundo plano</string>
     <string name="background_playback_restricted">A economia de bateria pode parar a música e os downloads. Toque para permitir que o Lanfy continue rodando.</string>
     <string name="background_playback_unrestricted">Permitido. A economia de bateria não para o Lanfy.</string>
+    <string name="home_playlist_shortcuts">Suas playlists</string>
+    <string name="home_playlist_shortcuts_description">Atalhos no topo da tela inicial</string>
     <string name="home_offline_title">Você está sem internet</string>
     <string name="home_offline_downloads">Ouça as músicas que você baixou</string>
     <string name="home_offline_empty">Você está offline e não há conteúdo salvo da página inicial. Conecte-se à internet e atualize para carregar recomendações.</string>
