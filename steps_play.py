@@ -62,7 +62,15 @@ if settings("Conteúdo"):
         swipe_up(wait=0.8)
     shot("conteudo_inicio_2")
 
-# 7. The crash screen
+# 7. What a long press on the icon offers
+log("atalhos", re.findall(r"id=(\w+), flags|(?:shortLabel|title)=([^,]+)", sh(f"dumpsys shortcut {PKG}"))[:12])
+sh(f"am start -a {PKG}.action.OPEN_WIDGET_TARGET --es widget_target_type AUTO_PLAYLIST --es widget_target_id liked -p {PKG}"); time.sleep(5); shot("atalho_curtidas"); note("atalho_curtidas")
+sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1900 540 600 300"); time.sleep(3)
+icon = find("Lanfy")
+if icon is not None: x, y = center(icon); sh(f"input swipe {x} {y} {x} {y} 900"); time.sleep(2); shot("segurar_icone"); note("segurar_icone")
+sh("input keyevent 3"); time.sleep(1); launch(6)
+
+# 8. The crash screen
 sh("umount /system/etc/hosts"); adb("reverse", "--remove-all")
 open(f"{OUT}/crash.txt", "w").write(sh("logcat -d -b crash", timeout=60)[-60000:])
 log("am crash", sh(f"am crash {pid()}").strip()); time.sleep(6); shot("falha"); note("falha"); swipe_up(); shot("falha_2")

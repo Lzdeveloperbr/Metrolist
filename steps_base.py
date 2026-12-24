@@ -21,6 +21,7 @@ def launch(wait=8):
 
 def onboard():
     for label in ("Iniciar configuração", "Sim", "Continuar", "Continuar", "Finalizar"):
+        if label == "Finalizar": shot("configuracao_fim"); note("configuracao_fim")
         if not tap(label, wait=3, tries=3):
             note("parado"); shot("parado")
     time.sleep(12)
