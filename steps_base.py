@@ -12,7 +12,18 @@ sh("settings put system screen_off_timeout 1800000; svc power stayon true; input
 sh("setprop persist.sys.timezone America/Sao_Paulo")
 sh("logcat -c")
 LIVE = subprocess.Popen(["adb", "logcat", "-v", "time"], stdout=open(f"{OUT}/live.txt", "wb"), stderr=subprocess.STDOUT)
-W, H = map(int, re.findall(r"\d+", sh("wm size"))[:2])
+if SMALL: sh("wm size 720x1600; wm density 320"); time.sleep(3)
+W, H = map(int, re.findall(r"\d+", sh("wm size"))[-2:])
+log("tela", W, H)
+
+
+def swipe(x1, y1, x2, y2, ms=400):
+    """Takes parts of the screen, so that it works on any size."""
+    sh(f"input swipe {int(W * x1)} {int(H * y1)} {int(W * x2)} {int(H * y2)} {ms}")
+
+
+def swipe_up(wait=1.5):
+    swipe(0.5, 0.71, 0.5, 0.29); time.sleep(wait)
 
 
 def launch(wait=8):

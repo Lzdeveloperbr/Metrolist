@@ -1,3 +1,4 @@
+SMALL = False
 exec(open("steps_base.py").read())
 
 

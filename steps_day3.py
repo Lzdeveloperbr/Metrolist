@@ -1,3 +1,4 @@
+SMALL = True  # a phone of 360 dp, as cheap ones have
 exec(open("steps_base.py").read())
 
 
@@ -33,17 +34,33 @@ def lyrics_rows(name):
 
 
 def notifications(name):
-    sh("input swipe 540 5 540 1500 300"); time.sleep(3); shot(name); note(name); back(wait=2)
+    swipe(0.5, 0.002, 0.5, 0.62, 300); time.sleep(3); shot(name); note(name); back(wait=2)
 
 
 # 1. A library, and downloads that YouTube does not give to this address
 server = fake(); time.sleep(3); sh(f"am force-stop {PKG}"); launch(12); leave()
 transfer("primeira"); plant("Festa"); launch(14); leave(); nav("Início"); time.sleep(3); shot("inicio")
-tap("Festa", wait=6); shot("festa_botao"); note("festa_botao"); swipe_up(); shot("festa_rolada")
-time.sleep(35); lyrics_rows("depois de abrir")
+tap("Festa", wait=6); shot("festa_botao"); note("festa_botao")
+if tap("Remover dos baixados", wait=3): shot("remover_baixados"); note("remover_baixados"); tap("Cancelar", wait=2)
+swipe_up(); shot("festa_rolada")
+leave(); nav("Início"); tap("Treino", wait=6); shot("treino_baixando"); note("treino_baixando")
+if tap("Baixando", wait=5): shot("fila_pelo_botao"); back()
+leave(); nav("Início"); tap("Curtidas", wait=5); shot("curtidas"); leave()
+time.sleep(10); lyrics_rows("depois de abrir")
+
+
+def search(text, name):
+    leave(); nav("Pesquisar", wait=4); f = field()
+    if f is None: tap("Pesquisar", "Pesquisar músicas", exact=False, wait=3); f = field()
+    if f is None: log("sem campo"); shot(name + "_sem_campo"); return
+    tap_xy(*center(f), wait=1); sh("input keyevent 123; input keyevent --longpress " + " ".join(["67"] * 40))
+    sh("input text '" + text.replace(" ", "%s") + "'"); time.sleep(5); shot(name); note(name); back(); back()
+
+
+search("trei", "pesquisa_playlist"); search("evidencias chitao", "pesquisa_musica")
 
 # 2. The player, the notification and the lock screen
-leave(); nav("Início"); tap("Festa", wait=6); tap("Reproduzir tudo", "Reproduzir", wait=6); playing("primeira musica")
+leave(); nav("Início"); tap("Festa", wait=6); tap("Tocar tudo", "Reproduzir tudo", "Reproduzir", wait=6); playing("primeira musica")
 open_player(); shot("player"); note("player")
 tap("letra", "Letra", exact=False, wait=8); shot("letra"); note("letra"); time.sleep(12); shot("letra_2"); back(); playing("segunda musica")
 sh("input keyevent 3"); time.sleep(3); notifications("aviso_tocando")
@@ -51,12 +68,13 @@ sh("locksettings set-disabled false"); sh("input keyevent 26"); time.sleep(3); s
 
 # 3. Lyrics without a connection, for a song that never played before
 offline(True); sh(f"am force-stop {PKG}"); time.sleep(2); launch(14); leave(); nav("Início"); time.sleep(3)
+tap("Treino", wait=6); shot("treino_sem_internet"); leave(); search("dilemma", "pesquisa_sem_internet"); leave(); nav("Início"); time.sleep(2)
 tap("Baixados", wait=6); tap("Dilemma (part. Kelly Rowland)", "Starman", wait=8); playing("sem internet"); open_player(); shot("player_sem_internet"); note("player_sem_internet")
 if find("Letra não encontrada", "provided", "fornecida", exact=False) is None: tap("letra", exact=False, wait=6)
 shot("letra_sem_internet"); note("letra_sem_internet"); lyrics_rows("sem internet"); back(); leave(); offline(False); time.sleep(8)
 
 # 4. The phone closes the app during playback
-if not playing("antes de fechar"): nav("Início"); tap("Festa", wait=6); tap("Reproduzir tudo", "Reproduzir", wait=6); playing("antes de fechar 2")
+if not playing("antes de fechar"): nav("Início"); tap("Festa", wait=6); tap("Tocar tudo", "Reproduzir tudo", "Reproduzir", wait=6); playing("antes de fechar 2")
 sh("input keyevent 3"); time.sleep(3); p = pid(); log("fechar", p, sh(f"kill -9 {p}")); time.sleep(5)
 launch(16); leave(); shot("celular_fechou"); note("celular_fechou")
 if tap("Permitir", wait=4):
@@ -79,9 +97,9 @@ if settings("Conteúdo"):
     tap("Início e biblioteca", wait=3); shot("conteudo_inicio"); note("conteudo_inicio")
 
 # 6. A long press on the icon
-sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1900 540 500 250"); time.sleep(4); shot("gaveta")
+sh("input keyevent 3"); time.sleep(2); swipe(0.5, 0.8, 0.5, 0.2, 250); time.sleep(4); shot("gaveta")
 icon = find("Lanfy")
-if icon is None: sh("input swipe 540 1700 540 500 250"); time.sleep(2); icon = find("Lanfy")
+if icon is None: swipe(0.5, 0.7, 0.5, 0.2, 250); time.sleep(2); icon = find("Lanfy")
 if icon is not None: x, y = center(icon); sh(f"input swipe {x} {y} {x} {y} 1200"); time.sleep(2); shot("segurar_icone"); note("segurar_icone")
 sh("input keyevent 3"); time.sleep(1); launch(6)
 
