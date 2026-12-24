@@ -134,6 +134,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private val AlwaysEnabledHomeItem: (YTItem) -> Boolean = { true }
 private val OFFLINE_CARD_DELAY = 2.seconds
+private const val MIN_PLAYS_FOR_RECAP = 20
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -267,6 +268,9 @@ fun HomeScreen(
 
     val selectedChip = uiState.selectedChip
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
+    // After a few songs there is no year to look back on. With an account, the recap fetches the history from YouTube.
+    val playCount by remember(database) { database.dao().eventCount() }.collectAsStateWithLifecycle(initialValue = 0)
+    val hasRecap = playCount >= MIN_PLAYS_FOR_RECAP || Settings.shared.innerTubeCookie.isNotBlank()
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
@@ -466,11 +470,13 @@ fun HomeScreen(
                             )
                         }
                         shortcutsItem()
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
+                        if (hasRecap) {
+                            item(key = "wrapped_card") {
+                                WrappedHomeCard(
+                                    onClick = onNavigateToWrapped,
+                                    onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                                )
+                            }
                         }
                     }
                 }
