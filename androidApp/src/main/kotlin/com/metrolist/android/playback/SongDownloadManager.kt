@@ -709,7 +709,13 @@ class SongDownloadManager(
                 }
 
                 paused -> {
-                    context.getString(R.string.download_notification_paused)
+                    context.getString(
+                        if (requests.any { it.interrupted }) {
+                            R.string.download_notification_interrupted
+                        } else {
+                            R.string.download_notification_paused
+                        },
+                    )
                 }
 
                 running != null || queued.isEmpty() -> {

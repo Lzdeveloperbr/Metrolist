@@ -154,6 +154,8 @@
     <string name="download_notification_title">Downloading songs</string>
     <!-- Translators: Label for notification paused in the downloads. -->
     <string name="download_notification_paused">Downloads paused</string>
+    <!-- Translators: Title of the notification after Android stopped the downloads in the background. -->
+    <string name="download_notification_interrupted">Open Lanfy to continue the downloads</string>
     <!-- Translators: Status of queued downloads while the device is offline. They continue on their own. -->
     <string name="download_waiting_connection">Waiting for a connection</string>
     <!-- Translators: Status of queued downloads that must not use mobile data. They continue on their own on Wi-Fi. -->

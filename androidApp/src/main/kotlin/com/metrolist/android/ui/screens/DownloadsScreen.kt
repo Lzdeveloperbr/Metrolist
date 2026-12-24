@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,7 +141,15 @@ fun DownloadsScreen(
             DownloadsEmptyState()
         } else {
             val refusalToShow = refusal?.takeIf { it.until > now && visible.any { request -> request.state == DownloadQueueState.QUEUED } }
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            val listState = rememberLazyListState()
+            // Songs change places while the queue moves on. The list must not follow the one that was at the top.
+            DisposableEffect(visible.map { it.song.id }, refusalToShow == null) {
+                if (!listState.isScrollInProgress) {
+                    listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+                }
+                onDispose { }
+            }
+            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), state = listState) {
                 if (refusalToShow != null) {
                     item(key = "refusal") {
                         DownloadRefusalBanner(refusalToShow, manager::resumeAll, onSignIn, Modifier.animateItem())

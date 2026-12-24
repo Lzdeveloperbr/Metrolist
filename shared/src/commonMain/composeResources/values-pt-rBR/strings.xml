@@ -75,6 +75,7 @@
     <string name="action_download">Baixar</string>
     <string name="download_notification_title">Baixando músicas</string>
     <string name="download_notification_paused">Downloads pausados</string>
+    <string name="download_notification_interrupted">Abra o Lanfy para continuar os downloads</string>
     <string name="download_waiting_connection">Aguardando conexão</string>
     <string name="download_waiting_wifi">Aguardando o Wi-Fi</string>
     <string name="downloads_completed">Downloads concluídos</string>
@@ -92,9 +93,9 @@
         <item quantity="other">%1$d downloads falharam</item>
     </plurals>
     <plurals name="download_queue_pending">
-        <item quantity="one">%1$d música na fila de transferência</item>
-        <item quantity="many">%1$d de músicas na fila de transferência</item>
-        <item quantity="other">%1$d músicas na fila de transferência</item>
+        <item quantity="one">%1$d música na fila de downloads</item>
+        <item quantity="many">%1$d de músicas na fila de downloads</item>
+        <item quantity="other">%1$d músicas na fila de downloads</item>
     </plurals>
     <string name="download_paused">Pausado</string>
     <string name="download_pause_all">Pausar todos</string>
