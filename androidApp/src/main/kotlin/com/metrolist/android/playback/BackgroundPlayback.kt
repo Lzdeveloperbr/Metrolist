@@ -14,14 +14,17 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 import com.metrolist.android.utils.startActivitySafely
 import timber.log.Timber
 
 /** Battery saving on some phones closes the app while music plays. This notices it and asks for an exemption. */
 internal object BackgroundPlayback {
     private const val TAG = "BackgroundPlayback"
-    private const val EXITS_TO_READ = 4
     private val PLAYING = byteArrayOf(1)
+
+    @Volatile
+    private var interrupted: Boolean? = null
 
     /** Whether battery saving leaves the app alone. */
     fun isUnrestricted(context: Context): Boolean =
@@ -44,7 +47,13 @@ internal object BackgroundPlayback {
     /** Whether battery saving most likely closed the app during playback the last time. */
     fun wasInterrupted(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || isUnrestricted(context)) return false
-        val exits = context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, 0, EXITS_TO_READ)
+        // Android keeps only a few exits, and the ones of the web view soon push out the one that counts.
+        return interrupted ?: closedDuringPlayback(context).also { interrupted = it }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun closedDuringPlayback(context: Context): Boolean {
+        val exits = context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, 0, 0)
         val lastExit = exits.firstOrNull { it.processName == context.packageName } ?: return false
         if (!PLAYING.contentEquals(lastExit.processStateSummary)) return false
         // The other reasons are a crash, an update, a lack of memory or the user.
