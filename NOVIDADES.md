@@ -1,6 +1,9 @@
-- Novo: Transferir do Spotify. Na Biblioteca, toque em Nova playlist e em Transferir do Spotify para trazer curtidas, playlists e álbuns salvos e baixar as músicas para ouvir offline.
-- A importação de playlists acha bem mais músicas, principalmente as que têm participação de outros artistas ou a palavra Remastered no nome.
-- Se a internet ou o YouTube Music falharem no meio, a importação e os downloads esperam e continuam sozinhos, mesmo com a tela apagada.
-- As músicas de uma importação feita no Wi-Fi não gastam seus dados móveis: fora do Wi-Fi, elas esperam.
-- Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
-- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.
+- Downloads que se resolvem sozinhos: a música que falha entra de novo na fila. Se o YouTube parar de liberar downloads por um tempo, a fila espera, mostra a hora da próxima tentativa e continua.
+- Se o Android interromper os downloads, eles continuam quando você abre o app.
+- Nova opção em Configurações > Armazenamento: Baixar só no Wi-Fi, para não gastar seus dados móveis.
+- Quando uma música não pode tocar, o app pula para a próxima em vez de parar.
+- Links do Spotify abrem no Lanfy: cole o link na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
+- Transferir uma playlist do Spotify de novo agora só adiciona as músicas novas, sem criar outra cópia.
+- Sem internet, a tela inicial tem um atalho para as músicas baixadas.
+- O app ficou mais leve com a música tocando.
+- As telas de erro agora estão em português.
