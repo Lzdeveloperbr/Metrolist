@@ -162,6 +162,8 @@
     <string name="download_retry_at">Trying again at %1$s</string>
     <!-- Translators: Message above the download queue while YouTube rejects every download. %1$s is a time of day, such as 14:30. -->
     <string name="downloads_refused">YouTube is not allowing downloads right now. The queue continues on its own at %1$s.</string>
+    <!-- Translators: The same message for a user who is not signed in, because YouTube asks for that. %1$s is a time of day, such as 14:30. -->
+    <string name="downloads_refused_sign_in">YouTube wants you to sign in before it allows more downloads. The queue tries again at %1$s.</string>
     <!-- Translators: Switch in Storage settings. Downloads wait while the device uses mobile data. -->
     <string name="download_on_wifi_only">Download over Wi-Fi only</string>
     <!-- Translators: Supporting text of the switch that keeps downloads off mobile data. -->

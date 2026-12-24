@@ -3046,6 +3046,7 @@ fun getEntryProvider(
         entry<Screen.Downloads>(metadata = navTabMetadata) {
             DownloadsScreen(
                 onNavigateBack = { navigator.goBack() },
+                onSignIn = { navigator.navigate(Screen.Login) },
                 requestCancelAllConfirmation = pendingCancelAllDownloads(),
                 onCancelAllConfirmationShown = onCancelAllDownloadsPromptShown,
             )

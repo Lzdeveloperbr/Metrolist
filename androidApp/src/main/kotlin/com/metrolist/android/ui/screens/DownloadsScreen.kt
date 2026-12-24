@@ -42,12 +42,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.playback.DownloadFailureCode
 import com.metrolist.android.playback.DownloadQueueState
+import com.metrolist.android.playback.DownloadRefusal
 import com.metrolist.android.playback.DownloadRequest
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.downloadRetryTime
 import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.ui.screens.settings.SettingsSubScreen
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.dismiss
 import com.metrolist.shared.generated.resources.download_cancel_all
@@ -70,6 +72,7 @@ import com.metrolist.shared.generated.resources.downloads_empty
 import com.metrolist.shared.generated.resources.downloads_empty_hint
 import com.metrolist.shared.generated.resources.downloads_failed_banner
 import com.metrolist.shared.generated.resources.downloads_refused
+import com.metrolist.shared.generated.resources.downloads_refused_sign_in
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.queued
@@ -89,14 +92,15 @@ import org.koin.compose.koinInject
 @Composable
 fun DownloadsScreen(
     onNavigateBack: () -> Unit,
+    onSignIn: () -> Unit,
     requestCancelAllConfirmation: Boolean = false,
     onCancelAllConfirmationShown: () -> Unit = {},
 ) {
     val manager: SongDownloadManager = koinInject()
     val requests by manager.requests.collectAsStateWithLifecycle()
-    val refusedUntil by manager.refusedUntil.collectAsStateWithLifecycle()
+    val refusal by manager.refusal.collectAsStateWithLifecycle()
     val visible = remember(requests) { requests.pendingDownloads() }
-    val now = remember(requests, refusedUntil) { System.currentTimeMillis() }
+    val now = remember(requests, refusal) { System.currentTimeMillis() }
     var showCancelAllDialog by remember { mutableStateOf(false) }
     LaunchedEffect(requestCancelAllConfirmation) {
         if (requestCancelAllConfirmation) {
@@ -134,10 +138,12 @@ fun DownloadsScreen(
         if (visible.isEmpty()) {
             DownloadsEmptyState()
         } else {
-            val retryAt = refusedUntil?.takeIf { it > now && visible.any { request -> request.state == DownloadQueueState.QUEUED } }
+            val refusalToShow = refusal?.takeIf { it.until > now && visible.any { request -> request.state == DownloadQueueState.QUEUED } }
             LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                if (retryAt != null) {
-                    item(key = "refused") { RefusedDownloadsBanner(retryAt, onRetry = manager::resumeAll, Modifier.animateItem()) }
+                if (refusalToShow != null) {
+                    item(key = "refusal") {
+                        DownloadRefusalBanner(refusalToShow, manager::resumeAll, onSignIn, Modifier.animateItem())
+                    }
                 }
                 items(visible, key = { it.song.id }) { request ->
                     DownloadQueueRow(request, manager, request.retryAt?.takeIf { it > now }, Modifier.animateItem())
@@ -162,11 +168,13 @@ fun DownloadsScreen(
 
 /** Explains why nothing downloads while YouTube refuses all of the queue. */
 @Composable
-private fun RefusedDownloadsBanner(
-    retryAt: Long,
+private fun DownloadRefusalBanner(
+    refusal: DownloadRefusal,
     onRetry: () -> Unit,
+    onSignIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val offerSignIn = refusal.signInHelps && Settings.shared.innerTubeCookie.isBlank()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.medium,
@@ -174,12 +182,18 @@ private fun RefusedDownloadsBanner(
     ) {
         Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)) {
             Text(
-                stringResource(Res.string.downloads_refused, downloadRetryTime(LocalContext.current, retryAt)),
+                stringResource(
+                    if (offerSignIn) Res.string.downloads_refused_sign_in else Res.string.downloads_refused,
+                    downloadRetryTime(LocalContext.current, refusal.until),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(end = 12.dp),
             )
-            TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes(), modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(Res.string.retry))
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                if (offerSignIn) {
+                    TextButton(onClick = onSignIn, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.action_login)) }
+                }
             }
         }
     }
@@ -255,9 +269,9 @@ internal fun DownloadQueuePanel(
     modifier: Modifier = Modifier,
 ) {
     val requests by manager.requests.collectAsStateWithLifecycle()
-    val refusedUntil by manager.refusedUntil.collectAsStateWithLifecycle()
+    val refusal by manager.refusal.collectAsStateWithLifecycle()
     val pending = remember(requests) { requests.pendingDownloads() }
-    val now = remember(requests, refusedUntil) { System.currentTimeMillis() }
+    val now = remember(requests, refusal) { System.currentTimeMillis() }
     if (pending.isEmpty()) return
     val failedCount = pending.count { it.state == DownloadQueueState.FAILED }
     val waitingCount = pending.size - failedCount
@@ -286,7 +300,7 @@ internal fun DownloadQueuePanel(
                 TextButton(onClick = onSeeAll, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.see_all)) }
             }
             pending.take(PANEL_ROWS).forEach { request ->
-                DownloadQueueRow(request, manager, request.nextTryAt(refusedUntil).takeIf { it > now })
+                DownloadQueueRow(request, manager, request.nextTryAt(refusal).takeIf { it > now })
             }
             Row(Modifier.align(Alignment.End)) {
                 if (failedCount > 0) {

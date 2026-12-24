@@ -41,6 +41,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.WebPoTokenHealth
+import com.metrolist.shared.youtube.playback.asksForYouTubeSignIn
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -86,10 +87,10 @@ class SongDownloadManager(
     // YouTube can refuse every download for a while, and songs that take turns to fail must not use up the whole queue.
     private var failuresInRow = 0
     private var refusingNetwork: PlaybackNetworkState? = null
-    private val refusalState = MutableStateFlow<Long?>(null)
+    private val refusalState = MutableStateFlow<DownloadRefusal?>(null)
 
-    /** The time of the next try while YouTube refuses downloads. */
-    internal val refusedUntil = refusalState.asStateFlow()
+    /** Set while the whole queue waits because YouTube refuses downloads. */
+    internal val refusal = refusalState.asStateFlow()
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -321,9 +322,9 @@ class SongDownloadManager(
         showAggregateNotification(force = true)
         withTimeoutOrNull((nextTryAt - System.currentTimeMillis()).milliseconds) {
             // A new song, a tap on resume or another connection ends the wait early.
-            combine(PlaybackNetworkStateStore.state, requests, refusalState) { current, queue, refusedUntil ->
+            combine(PlaybackNetworkStateStore.state, requests, refusalState) { current, queue, refusal ->
                 val waiting = queue.startableOn(current)
-                current !== network || waiting.isEmpty() || waiting.any { it.nextTryAt(refusedUntil) < nextTryAt }
+                current !== network || waiting.isEmpty() || waiting.any { it.nextTryAt(refusal) < nextTryAt }
             }.first { ended -> ended }
         }
         return true
@@ -505,7 +506,11 @@ class SongDownloadManager(
         if (waits >= 0) {
             val wait = REFUSAL_WAITS[waits.coerceAtMost(REFUSAL_WAITS.lastIndex)]
             refusingNetwork = network
-            refusalState.value = System.currentTimeMillis() + wait.inWholeMilliseconds
+            refusalState.value =
+                DownloadRefusal(
+                    until = System.currentTimeMillis() + wait.inWholeMilliseconds,
+                    signInHelps = Settings.shared.innerTubeCookie.isBlank() && error.asksForYouTubeSignIn(),
+                )
         }
     }
 
@@ -1055,7 +1060,7 @@ internal data class DownloadRequest(
 
     fun needsWifi(network: PlaybackNetworkState): Boolean = wifiOnly && network.isCellular
 
-    fun nextTryAt(refusedUntil: Long?): Long = maxOf(retryAt ?: 0L, refusedUntil ?: 0L)
+    fun nextTryAt(refusal: DownloadRefusal?): Long = maxOf(retryAt ?: 0L, refusal?.until ?: 0L)
 
     fun queuedAgain(): DownloadRequest =
         copy(
@@ -1094,6 +1099,12 @@ internal data class DownloadRequest(
         return copy(playlistIds = owners)
     }
 }
+
+/** YouTube rejects every download, so the queue only tries again at [until]. */
+internal data class DownloadRefusal(
+    val until: Long,
+    val signInHelps: Boolean,
+)
 
 @Serializable
 internal enum class DownloadQueueState {

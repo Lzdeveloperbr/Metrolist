@@ -3098,6 +3098,7 @@
     <string name="music_link_failed">Não foi possível abrir este link do Spotify ou do Apple Music. Confira o link e a sua conexão e tente de novo.</string>
     <string name="download_retry_at">Nova tentativa às %1$s</string>
     <string name="downloads_refused">O YouTube não está liberando downloads agora. A fila continua sozinha às %1$s.</string>
+    <string name="downloads_refused_sign_in">O YouTube quer que você entre na sua conta para liberar mais downloads. A fila tenta de novo às %1$s.</string>
     <string name="download_on_wifi_only">Baixar só no Wi-Fi</string>
     <string name="download_on_wifi_only_desc">Nos dados móveis, as músicas esperam na fila até você voltar para o Wi-Fi</string>
     <string name="crash_upload_disclosure">Cria um link público. Leia o registro antes, porque ele pode ter dados do aparelho e da conta.</string>
