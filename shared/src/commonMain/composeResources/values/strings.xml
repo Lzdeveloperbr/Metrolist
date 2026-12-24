@@ -5585,6 +5585,10 @@
     <string name="recognition_history_save_failed">This song could not be saved to recognition history.</string>
     <string name="device_connect_server_failed">Device Connect could not start. Check your network and try again.</string>
     <string name="device_connect_discovery_failed">Device discovery failed. Check local-network access and rescan.</string>
+    <!-- Translators: Heading of a card on the home screen while the device has no internet connection. -->
+    <string name="home_offline_title">You are offline</string>
+    <!-- Translators: Supporting text of that card. Tapping it opens the downloaded songs. -->
+    <string name="home_offline_downloads">Listen to your downloaded songs</string>
     <string name="home_offline_empty">You are offline and no Home content is saved. Connect to the internet and refresh to load recommendations.</string>
     <string name="home_load_failed">Could not load Home. Check your connection and try again.</string>
     <string name="library_load_failed">Could not load your library. Check your connection and try again.</string>
