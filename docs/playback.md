@@ -2,9 +2,9 @@
 
 ## Error policy
 
-`Settings.autoSkipNextOnError` defaults to false. All players try bounded recovery first. A terminal failure pauses on the failed occurrence and keeps retry controls available, including for local or downloaded audio.
+`Settings.autoSkipNextOnError` defaults to true in Lanfy, so one unavailable song does not stop a playlist. All players try bounded recovery first. With the setting off, a terminal failure pauses on the failed occurrence and keeps retry controls available, including for local or downloaded audio.
 
-When enabled, automatic advance requires active playback intent, network availability and an eligible failure. Repeat-one, pause, offline state and network/timeout errors stop instead. `PlaybackFailureAutoSkip.kt` limits consecutive skips to three; 30 seconds of healthy media progress rearms the budget.
+When enabled, automatic advance requires active playback intent, network availability and an eligible failure. Repeat-one, pause, offline state and network/timeout errors stop instead, and on Android a song that needs a sign-in the user does not have. `PlaybackFailureAutoSkip.kt` limits consecutive skips to three; 30 seconds of healthy media progress rearms the budget.
 
 `PlaybackRecoveryBudget` allows four requests, six attempts, four URL refreshes and 60 seconds before a failure counts as terminal. Failures caused by the network do not use that budget: `PlaybackNetworkRecovery` retries with a backoff of up to 10 seconds until playback resumes. It gives up after 10 minutes without progress for a song that was already playing, and 2 minutes after the first failed attempt for a song that has not started. Pausing or choosing another song ends the wait for a song that has not started. When Android is offline at the start of a song, it moves to the next song saved on the device, and waits for a connection only if the queue has none.
 

@@ -2884,14 +2884,17 @@ class MusicService :
                     ),
                 error = playbackFailure,
             )
-            if (Settings.shared.innerTubeCookie.isBlank() && playbackFailure?.asksForYouTubeSignIn() == true) {
+            // YouTube asks for the same sign-in for every other song, so moving on would not help.
+            val needsSignIn = Settings.shared.innerTubeCookie.isBlank() && playbackFailure?.asksForYouTubeSignIn() == true
+            if (needsSignIn) {
                 PlaybackSnackbarEvents.emitSignInRequired(getString(Res.string.playback_error_sign_in_required))
             } else {
                 showPlaybackErrorToast(
                     errorReason ?: getString(Res.string.playback_unable_to_play_queued_track),
                 )
             }
-            if (shouldAdvanceAfterPlaybackFailure(
+            if (!needsSignIn &&
+                shouldAdvanceAfterPlaybackFailure(
                     player.wantsPlayback,
                     PlaybackFailureClassifier.fromThrowable(playbackFailure),
                     PlaybackNetworkStateStore.current.connected,

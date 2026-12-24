@@ -565,7 +565,7 @@ class Settings(
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
     var playAlongsideOtherApps by preference(PlayAlongsideOtherAppsKey, false)
-    var autoSkipNextOnError by preference(false)
+    var autoSkipNextOnError by preference(true)
     var seekExtraSeconds by preference(false)
     var seekDurationSeconds by preference(SeekDurationSecondsKey, 10)
     var podcastSeekOnSkip by preference(PodcastSeekOnSkipKey, false)
