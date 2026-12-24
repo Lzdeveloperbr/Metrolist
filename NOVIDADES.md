@@ -1,10 +1,12 @@
 - Suas playlists agora ficam no topo da tela inicial, como no Spotify. A última que você abriu vem primeiro.
+- Botão de baixar na página da playlist, do álbum e das Curtidas. Ele mostra quanto falta e, no fim, quando está tudo salvo no celular.
 - As Músicas Curtidas do Spotify entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem. Se você já transferiu, transfira de novo: as que já foram encontradas entram na hora.
 - Transferir uma playlist de novo só adiciona as músicas novas, sem criar outra cópia.
 - Downloads que se resolvem sozinhos: a música que falha volta para a fila e o app tenta de novo depois. Se o Android interromper, eles continuam quando você abre o app.
+- A pesquisa mostra primeiro as suas playlists e músicas, até sem internet.
+- Sem internet, a tela inicial leva direto às músicas baixadas, a letra delas fica salva e as que não tocam ficam apagadas nas listas.
 - Nova opção Baixar só no Wi-Fi, em Configurações > Armazenamento.
 - Links do Spotify abrem no Lanfy: cole na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
 - A música para menos: o app pula a que não toca e avisa quando o celular fechou o Lanfy para economizar bateria.
-- Sem internet, a tela inicial leva direto às músicas baixadas, e a letra delas também fica salva.
 - Segure o ícone do Lanfy para abrir Pesquisar, Curtidas ou Baixados.
 - App mais leve, e telas de erro em português.
