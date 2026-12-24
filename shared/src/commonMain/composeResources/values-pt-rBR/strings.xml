@@ -3119,9 +3119,9 @@
     <string name="crash_paste_id">ID do envio: %1$s</string>
     <string name="crash_paste_url">Link do envio: %1$s</string>
     <string name="crash_report_app_version">Versão do app: %1$s (%2$d)</string>
-    <string name="crash_title">O Lanfy parou de funcionar</string>
+    <string name="crash_title">O Lanfy parou</string>
     <string name="crash_description">Reinicie para continuar ouvindo. Para ajudar a corrigir a falha, compartilhe o registro ou o link dele, não uma captura de tela.</string>
-    <string name="crash_share_logs">Compartilhar registro</string>
+    <string name="crash_share_logs">Compartilhar</string>
     <string name="crash_share_title">Compartilhar relatório da falha</string>
     <string name="crash_report_subject">Relatório de falha do Lanfy</string>
     <string name="crash_no_log">Nenhum registro da falha</string>
