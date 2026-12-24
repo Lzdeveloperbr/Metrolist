@@ -207,6 +207,7 @@ import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
+import com.metrolist.android.ui.screens.MissingImportSongsScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
@@ -2980,7 +2981,15 @@ fun getEntryProvider(
         }
 
         entry<Screen.PlaylistImport>(metadata = navTabMetadata) { screen ->
-            PlaylistImportScreen(openSpotify = screen.openSpotify, onNavigateBack = { navigator.goBack() })
+            PlaylistImportScreen(
+                openSpotify = screen.openSpotify,
+                onNavigateBack = { navigator.goBack() },
+                onOpenMissingSongs = { navigator.navigate(Screen.MissingImportSongs) },
+            )
+        }
+
+        entry<Screen.MissingImportSongs>(metadata = navTabMetadata) {
+            MissingImportSongsScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.AndroidAuto>(metadata = navTabMetadata) {

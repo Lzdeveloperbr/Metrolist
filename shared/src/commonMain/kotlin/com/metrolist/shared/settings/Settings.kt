@@ -172,6 +172,7 @@ import com.metrolist.shared.constants.LyricsYoutubeMusicEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
+import com.metrolist.shared.constants.MissingImportTracksJsonKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
@@ -1173,6 +1174,9 @@ class Settings(
 
     /** Comma-separated, the last opened playlist first. */
     var recentPlaylistIds by preference(RecentPlaylistIdsKey, "")
+
+    /** The songs that imports did not find, as MissingImportTracks writes them. */
+    var missingImportTracksJson by preference(MissingImportTracksJsonKey, "")
     var hiddenLibraryUndoHintShown by preference(HiddenLibraryUndoHintShownKey, false)
     var hiddenHomeUndoHintShown by preference(HiddenHomeUndoHintShownKey, false)
     var blockedArtistsUndoHintShown by preference(BlockedArtistsUndoHintShownKey, false)

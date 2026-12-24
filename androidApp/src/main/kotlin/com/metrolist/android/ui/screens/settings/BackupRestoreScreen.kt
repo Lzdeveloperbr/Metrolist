@@ -138,6 +138,8 @@ import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
+import com.metrolist.shared.generated.resources.import_missing_songs
+import com.metrolist.shared.generated.resources.import_missing_songs_count
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -210,6 +212,7 @@ import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
+import com.metrolist.shared.playlistimport.MissingImportTracks
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
@@ -283,6 +286,7 @@ fun BackupRestoreScreen(
     onNavigateBack: () -> Unit,
     importOnly: Boolean = false,
     openSpotify: Boolean = false,
+    onOpenMissingSongs: (() -> Unit)? = null,
 ) {
     val importedPlaylistText = stringResource(Res.string.imported_playlist)
     val playlistText = stringResource(Res.string.playlist)
@@ -2045,6 +2049,21 @@ fun BackupRestoreScreen(
                                     arrayOf("application/zip", "application/octet-stream", "*/*"),
                                 )
                             },
+                        ),
+                    ),
+            )
+        }
+
+        val missingSongCount =
+            remember(appSettings.missingImportTracksJson) { MissingImportTracks.decode(appSettings.missingImportTracksJson).size }
+        if (onOpenMissingSongs != null && missingSongCount > 0) {
+            SettingsSubScreenGroup(
+                items =
+                    listOf(
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.import_missing_songs),
+                            description = pluralStringResource(Res.plurals.import_missing_songs_count, missingSongCount, missingSongCount),
+                            onClick = onOpenMissingSongs,
                         ),
                     ),
             )

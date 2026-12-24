@@ -2229,6 +2229,14 @@
     <string name="import_notification_in_progress">Importando "%1$s"</string>
     <string name="import_notification_success">Foram importadas %1$d músicas para "%2$s"</string>
     <string name="import_notification_partial">Foram importadas %1$d músicas para "%2$s" (%3$d não foram encontradas)</string>
+    <string name="import_missing_songs">Músicas que não foram encontradas</string>
+    <plurals name="import_missing_songs_count">
+        <item quantity="one">%1$d música. Toque para procurar.</item>
+        <item quantity="many">%1$d de músicas. Toque para procurar.</item>
+        <item quantity="other">%1$d músicas. Toque para procurar.</item>
+    </plurals>
+    <string name="import_missing_songs_hint">Toque em uma música para procurar por ela. A que você escolher entra na mesma playlist.</string>
+    <string name="import_missing_songs_empty">Não falta nenhuma música nas suas importações.</string>
     <string name="import_notification_failed">Falha ao importar "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Este link não foi reconhecido ou não é compatível.</string>
     <string name="import_error_empty_playlist">A playlist não possui músicas importáveis.</string>

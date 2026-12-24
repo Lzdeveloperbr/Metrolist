@@ -169,6 +169,9 @@ sealed class Screen : NavKey {
     ) : Screen()
 
     @Serializable
+    data object MissingImportSongs : Screen()
+
+    @Serializable
     data object Updates : Screen()
 
     @Serializable

@@ -92,7 +92,7 @@ class PlaylistImportManager(
             database
                 .importTrackMatchDao()
                 .importTrackMatches(provider.name)
-                .filter { it.trackKey in trackKeys }
+                .filter { it.trackKey.removePrefix(CHOSEN_BY_HAND) in trackKeys }
                 .sortedBy { it.playlistId == playlist?.id }
         val songs = database.dao().getSongsByIds(matches.map(ImportTrackMatch::songId)).associateBy { it.id }
         return matches.mapNotNull { match -> songs[match.songId]?.let { match.trackKey to it.toSongItem() } }.toMap()
@@ -133,9 +133,10 @@ class PlaylistImportManager(
                         if (index >= importTracks.size) break
                         val track = importTracks[index]
                         val cachedSong =
-                            cached[track.matchKey()]?.takeIf {
-                                track.isResolvedLocalReference || track.videoId == it.id || bestTrackMatch(track, listOf(it)) != null
-                            }
+                            cached[CHOSEN_BY_HAND + track.matchKey()]
+                                ?: cached[track.matchKey()]?.takeIf {
+                                    track.isResolvedLocalReference || track.videoId == it.id || bestTrackMatch(track, listOf(it)) != null
+                                }
                         val likedSong =
                             likedSongs[titleStart(track.title)]
                                 ?.takeIf { cachedSong == null && track.directReference == null && track.videoId == null }
@@ -213,10 +214,16 @@ class PlaylistImportManager(
             ?.first
     }
 
-    private fun CsvTrack.matchKey(): String {
-        val identity = listOfNotNull(title.trim().lowercase(), artist.trim().lowercase(), directReference.orEmpty(), videoId)
-        val albumIdentity = album.trim().lowercase().takeIf(String::isNotEmpty)
-        return (identity + if (albumIdentity == null) emptyList() else listOf("album", albumIdentity)).joinToString("\u0000")
+    /** Lets later imports take the [song] that the user added to the playlist for a [track] that no search finds. */
+    suspend fun rememberChoice(
+        track: MissingImportTrack,
+        song: SongItem,
+    ) {
+        val provider = track.provider ?: return
+        val playlistId = track.playlistId ?: return
+        database.importTrackMatchDao().upsert(
+            listOf(ImportTrackMatch(playlistId, provider, CHOSEN_BY_HAND + track.matchKey, song.id)),
+        )
     }
 
     suspend fun prepareFromInput(
@@ -797,7 +804,14 @@ class PlaylistImportManager(
         val album: String = "",
         val durationSeconds: Long? = null,
         val customTitle: String? = null,
-    )
+    ) {
+        /** Tells an import which tracks earlier ones matched. */
+        internal fun matchKey(): String {
+            val identity = listOfNotNull(title.trim().lowercase(), artist.trim().lowercase(), directReference.orEmpty(), videoId)
+            val albumIdentity = album.trim().lowercase().takeIf(String::isNotEmpty)
+            return (identity + if (albumIdentity == null) emptyList() else listOf("album", albumIdentity)).joinToString("\u0000")
+        }
+    }
 
     companion object {
         const val MAX_CSV_CHARACTERS = 50 * 1024 * 1024
@@ -810,6 +824,7 @@ class PlaylistImportManager(
         private const val FAILURES_BEFORE_WAITING = 4
         private const val PLAIN_QUERY = "a"
         private const val TITLE_START_LENGTH = 3
+        private const val CHOSEN_BY_HAND = "chosen\u0000"
         private const val RESOLVE_RETRY_DELAY_MILLIS = 500L
         private const val RESOLVE_MAX_RETRY_DELAY_MILLIS = 60_000L
         private const val REMOTE_ADD_RETRIES = 2
