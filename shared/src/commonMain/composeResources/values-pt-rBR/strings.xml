@@ -3092,4 +3092,5 @@
     <string name="remote_api_local_network_denied">Outros aparelhos não conseguem acessar o Lanfy sem a permissão de rede local. Permita nas configurações do sistema para ativar esta opção.</string>
     <string name="remote_api_revoke">Revogar</string>
     <string name="remote_api_revoke_message">%1$s será desconectado e não poderá mais se conectar. Não é possível desfazer.</string>
+    <string name="music_link_failed">Não foi possível abrir este link do Spotify ou do Apple Music. Confira o link e a sua conexão e tente de novo.</string>
 </resources>
