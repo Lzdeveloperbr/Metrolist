@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Clock
 
 @Serializable
-enum class PlaylistSource { PLAYLIST, LIKED_SONGS }
+enum class PlaylistSource { PLAYLIST, LIKED_SONGS, ALBUM }
 
 @Serializable
 data class PlaylistMeta(

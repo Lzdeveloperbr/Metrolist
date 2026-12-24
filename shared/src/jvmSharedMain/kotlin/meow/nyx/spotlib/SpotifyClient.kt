@@ -216,13 +216,9 @@ class SpotifyClient internal constructor(
         uri: String,
         maxTracks: Int = Int.MAX_VALUE,
         onProgress: ((loaded: Int, total: Int) -> Unit)? = null,
-    ): List<TrackItem> {
-        require(maxTracks >= 0) { "maxTracks must not be negative" }
-        if (maxTracks == 0) return emptyList()
-        val output = ArrayList<TrackItem>()
-        var offset = 0
-        while (true) {
-            val page =
+    ): List<TrackItem> =
+        pagedTracks(maxTracks, onProgress) { offset ->
+            parsePlaylistContentsPage(
                 query(
                     "fetchPlaylistContents",
                     Queries.PLAYLIST_CONTENTS_HASH,
@@ -232,26 +228,16 @@ class SpotifyClient internal constructor(
                         put("limit", PAGE_SIZE)
                         put("includeEpisodeContentRatingsV2", true)
                     },
-                )
-            val (items, total) = parsePlaylistContentsPage(page)
-            output.addAll(items)
-            onProgress?.invoke(output.size.coerceAtMost(maxTracks), total)
-            offset += PAGE_SIZE
-            if (items.isEmpty() || total <= 0 || output.size >= total || output.size >= maxTracks) break
+                ),
+            )
         }
-        return reindex(output.take(maxTracks))
-    }
 
     suspend fun likedSongs(
         maxTracks: Int = Int.MAX_VALUE,
         onProgress: ((loaded: Int, total: Int) -> Unit)? = null,
-    ): List<TrackItem> {
-        require(maxTracks >= 0) { "maxTracks must not be negative" }
-        if (maxTracks == 0) return emptyList()
-        val output = ArrayList<TrackItem>()
-        var offset = 0
-        while (true) {
-            val page =
+    ): List<TrackItem> =
+        pagedTracks(maxTracks, onProgress) { offset ->
+            parseLikedSongsPage(
                 query(
                     "fetchLibraryTracks",
                     Queries.LIBRARY_TRACKS_HASH,
@@ -259,15 +245,29 @@ class SpotifyClient internal constructor(
                         put("offset", offset)
                         put("limit", PAGE_SIZE)
                     },
-                )
-            val (items, total) = parseLikedSongsPage(page)
-            output.addAll(items)
-            onProgress?.invoke(output.size.coerceAtMost(maxTracks), total)
-            offset += PAGE_SIZE
-            if (items.isEmpty() || total <= 0 || output.size >= total || output.size >= maxTracks) break
+                ),
+            )
         }
-        return reindex(output.take(maxTracks))
-    }
+
+    suspend fun albumTracks(
+        uri: String,
+        maxTracks: Int = Int.MAX_VALUE,
+        onProgress: ((loaded: Int, total: Int) -> Unit)? = null,
+    ): List<TrackItem> =
+        pagedTracks(maxTracks, onProgress) { offset ->
+            parseAlbumPage(
+                query(
+                    "getAlbum",
+                    Queries.ALBUM_HASH,
+                    buildJsonObject {
+                        put("uri", uri)
+                        put("locale", "")
+                        put("offset", offset)
+                        put("limit", PAGE_SIZE)
+                    },
+                ),
+            )
+        }
 
     suspend fun profile(): AccountProfile = parseProfile(query("profileAttributes", Queries.PROFILE_ATTRIBUTES_HASH, buildJsonObject {}))
 
@@ -279,6 +279,7 @@ class SpotifyClient internal constructor(
                     when (playlist.source) {
                         PlaylistSource.LIKED_SONGS -> likedSongs()
                         PlaylistSource.PLAYLIST -> playlistTracks(playlist.uri)
+                        PlaylistSource.ALBUM -> albumTracks(playlist.uri)
                     }
                 Log.info("Loaded ${tracks.size} tracks for an export playlist")
                 ExportedPlaylist(
@@ -322,6 +323,25 @@ class SpotifyClient internal constructor(
             put("folderUri", folderUri?.let(::JsonPrimitive) ?: JsonNull)
             put("includeFoldersWhenFlattening", true)
         }
+
+    private suspend fun pagedTracks(
+        maxTracks: Int,
+        onProgress: ((loaded: Int, total: Int) -> Unit)?,
+        loadPage: suspend (offset: Int) -> Pair<List<TrackItem>, Int>,
+    ): List<TrackItem> {
+        require(maxTracks >= 0) { "maxTracks must not be negative" }
+        if (maxTracks == 0) return emptyList()
+        val output = ArrayList<TrackItem>()
+        var offset = 0
+        while (true) {
+            val (items, total) = loadPage(offset)
+            output.addAll(items)
+            onProgress?.invoke(output.size.coerceAtMost(maxTracks), total)
+            offset += PAGE_SIZE
+            if (items.isEmpty() || total <= 0 || output.size >= total || output.size >= maxTracks) break
+        }
+        return reindex(output.take(maxTracks))
+    }
 
     private fun reindex(tracks: List<TrackItem>): List<TrackItem> = tracks.mapIndexed { index, track -> track.copy(position = index + 1) }
 }

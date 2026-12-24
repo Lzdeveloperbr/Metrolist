@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.metrolist.android.App
@@ -27,6 +28,11 @@ class DownloadService : Service() {
     private var drainRequested = false
     private var latestStartId = 0
     private var foregroundStarted = false
+
+    // Without it, downloads stall while a phone with its screen off sleeps.
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:Downloads")
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -87,13 +93,14 @@ class DownloadService : Service() {
                 return
             }
             drainRequested = false
-            drainJob =
+            wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
+            val job =
                 serviceScope.launch {
                     (application as App).startup.await()
                     manager.resetInterruptedDownloads()
                     var completedStartId = 0
                     do {
-                        while (isActive && manager.processNext()) {
+                        while (isActive && (manager.processNext() || awaitNetwork())) {
                         }
                     } while (
                         synchronized(drainLock) {
@@ -114,11 +121,24 @@ class DownloadService : Service() {
                         }
                     }
                 }
+            drainJob = job
+            job.invokeOnCompletion { wakeLock.release() }
+        }
+    }
+
+    // The phone may sleep until the connection returns.
+    private suspend fun awaitNetwork(): Boolean {
+        wakeLock.release()
+        try {
+            return manager.awaitNetwork()
+        } finally {
+            wakeLock.acquire(WAKE_LOCK_TIMEOUT_MILLIS)
         }
     }
 
     companion object {
         private const val TAG = "DownloadService"
+        private const val WAKE_LOCK_TIMEOUT_MILLIS = 6L * 60L * 60L * 1000L
 
         fun start(context: Context): Boolean =
             try {

@@ -1,9 +1,12 @@
 package com.metrolist.android.playlistimport
 
+import com.metrolist.shared.playlistimport.ImportErrorKey
+import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.importErrorKey
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -54,7 +57,7 @@ internal suspend fun executePlaylistBatch(
     val completed = mutableListOf<ImportProgressState.Completed>()
     val failures = mutableListOf<Pair<String, Throwable>>()
     var importedTracks = 0
-    for (playlist in playlists) {
+    for ((index, playlist) in playlists.withIndex()) {
         try {
             currentCoroutineContext().ensureActive()
             val result =
@@ -75,6 +78,11 @@ internal suspend fun executePlaylistBatch(
         } catch (error: Exception) {
             importedTracks += (error as? PlaylistImportManager.IncompleteImportException)?.importedSongCount ?: 0
             failures += playlist.title to error
+            if (error.importErrorKey() == ImportErrorKey.ResolutionFailed) {
+                // YouTube Music did not answer for long, so every playlist left would only wait for it again.
+                playlists.drop(index + 1).mapTo(failures) { it.title to ImportException(ImportErrorKey.ResolutionFailed) }
+                break
+            }
         }
     }
     return PlaylistImportBatchResult(completed, failures, importedTracks)

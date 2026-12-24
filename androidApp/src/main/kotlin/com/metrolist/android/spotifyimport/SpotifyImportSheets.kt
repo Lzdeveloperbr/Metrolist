@@ -46,11 +46,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.R
+import com.metrolist.android.playlistimport.ImportDownloadOption
 import com.metrolist.android.ui.component.TaskBottomSheet
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.clear
 import com.metrolist.shared.generated.resources.continue_action
+import com.metrolist.shared.generated.resources.import_action_start
 import com.metrolist.shared.generated.resources.import_provider_spotify
 import com.metrolist.shared.generated.resources.import_review_playlists
 import com.metrolist.shared.generated.resources.select_all
@@ -67,6 +70,7 @@ import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import meow.nyx.spotlib.PlaylistMeta
+import meow.nyx.spotlib.PlaylistSource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.stringResource as androidStringResource
@@ -156,6 +160,7 @@ internal fun SpotifyPlaylistPickerSheet(
                             )
                             val details =
                                 listOfNotNull(
+                                    stringResource(Res.string.album).takeIf { playlist.source == PlaylistSource.ALBUM },
                                     playlist.trackCount.takeIf { it > 0 }?.let {
                                         pluralStringResource(Res.plurals.spotify_playlist_track_count, it, it)
                                     },
@@ -201,6 +206,8 @@ internal fun SpotifyPlaylistPreviewSheet(
     playlists: List<SpotifyImportManager.LoadedPlaylist>,
     selectedPlaylistUri: String?,
     onPlaylistSelected: (String) -> Unit,
+    downloadSongs: Boolean,
+    onDownloadSongsChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onContinue: () -> Unit,
 ) {
@@ -329,6 +336,9 @@ internal fun SpotifyPlaylistPreviewSheet(
             }
         }
         HorizontalDivider()
+        // A single playlist still has to choose its destination, so only several playlists start importing from here.
+        val startsImport = playlists.size > 1
+        if (startsImport) ImportDownloadOption(checked = downloadSongs, onCheckedChange = onDownloadSongsChange)
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -339,7 +349,7 @@ internal fun SpotifyPlaylistPreviewSheet(
             }
             Spacer(Modifier.weight(1f))
             Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.continue_action))
+                Text(stringResource(if (startsImport) Res.string.import_action_start else Res.string.continue_action))
             }
         }
     }

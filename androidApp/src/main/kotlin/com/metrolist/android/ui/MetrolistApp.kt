@@ -1193,9 +1193,10 @@ fun MetrolistApp(
                     var lyricsVisible by remember { mutableStateOf(false) }
                     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
                     val hostView = LocalView.current
+                    val importVisible = currentRoute is Screen.PlaylistImport || currentRoute == Screen.BackupRestore
                     val keepScreenOn =
                         (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
-                            (currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore) && activeImport?.isRunning == true)
+                            (importVisible && activeImport?.isRunning == true)
                     DisposableEffect(hostView, keepScreenOn) {
                         hostView.keepScreenOn = keepScreenOn
                         onDispose { hostView.keepScreenOn = false }
@@ -1360,7 +1361,7 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.PlaylistImport -> {
-                                navigator.navigate(Screen.PlaylistImport)
+                                navigator.navigate(Screen.PlaylistImport())
                                 destination.resultMessage?.let { message ->
                                     coroutineScope.launch { snackbarHostState.showSnackbar(message) }
                                 }
@@ -2675,7 +2676,7 @@ fun getEntryProvider(
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
-                onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+                onNavigateToPlaylistImport = { openSpotify -> navigator.navigate(Screen.PlaylistImport(openSpotify)) },
                 onNavigateToAutoPlaylist = { type ->
                     // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                     navigator.navigate(Screen.Library)
@@ -2916,8 +2917,8 @@ fun getEntryProvider(
             BackupRestoreScreen(onNavigateBack = { navigator.goBack() })
         }
 
-        entry<Screen.PlaylistImport>(metadata = navTabMetadata) {
-            PlaylistImportScreen(onNavigateBack = { navigator.goBack() })
+        entry<Screen.PlaylistImport>(metadata = navTabMetadata) { screen ->
+            PlaylistImportScreen(openSpotify = screen.openSpotify, onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.AndroidAuto>(metadata = navTabMetadata) {

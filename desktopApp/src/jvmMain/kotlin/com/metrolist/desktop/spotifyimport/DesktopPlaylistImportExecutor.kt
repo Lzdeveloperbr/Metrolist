@@ -5,16 +5,16 @@ import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.favorites
-import com.metrolist.shared.generated.resources.import_error_resolution_failed
 import com.metrolist.shared.generated.resources.playlist_import_success
 import com.metrolist.shared.playlistimport.ImportErrorKey
-import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
+import com.metrolist.shared.playlistimport.importErrorKey
+import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.spotifyimport.SpotifyImportOperationGate
 import kotlinx.coroutines.CancellationException
@@ -49,7 +49,7 @@ internal class DesktopPlaylistImportExecutor(
             var importedSongs = 0
             var failedPlaylists = 0
             try {
-                sourcePlaylists.forEachIndexed { index, playlist ->
+                for ((index, playlist) in sourcePlaylists.withIndex()) {
                     val statusId =
                         PlaylistImportStatusManager.startImport(
                             playlistTitle = playlist.name,
@@ -77,6 +77,11 @@ internal class DesktopPlaylistImportExecutor(
                             ImportProgressState.Failed(importFailureMessage(error)),
                         )
                         failedPlaylists++
+                        if (error.importErrorKey() == ImportErrorKey.ResolutionFailed) {
+                            // YouTube Music did not answer for long, so every playlist left would only wait for it again.
+                            failedPlaylists += sourcePlaylists.size - index - 1
+                            break
+                        }
                     }
                 }
                 if (importedPlaylists > 0 || importedSongs > 0) LibraryContentState.fetchLibraryData(force = true)
@@ -167,17 +172,24 @@ internal class DesktopPlaylistImportExecutor(
             source.tracks.map {
                 PlaylistImportManager.CsvTrack(it.title, it.artist, null, album = it.album, durationSeconds = it.durationSeconds)
             }
+        var interruption: PlaylistImportManager.InterruptedResolutionException? = null
         val matches =
-            playlistManager.resolveImportTracks(tracks, destination, provider) { resolved, total, _ ->
-                PlaylistImportStatusManager.updateProgress(
-                    statusId,
-                    ImportProgressState.ResolvingTracks(
-                        resolved = resolved,
-                        total = total,
-                        currentTrackTitle = tracks.getOrNull(resolved)?.title.orEmpty(),
-                        currentTrackArtist = tracks.getOrNull(resolved)?.artist.orEmpty(),
-                    ),
-                )
+            try {
+                playlistManager.resolveImportTracks(tracks, destination, provider) { resolved, total, _, waiting ->
+                    PlaylistImportStatusManager.updateProgress(
+                        statusId,
+                        ImportProgressState.ResolvingTracks(
+                            resolved = resolved,
+                            total = total,
+                            currentTrackTitle = tracks.getOrNull(resolved)?.title.orEmpty(),
+                            currentTrackArtist = tracks.getOrNull(resolved)?.artist.orEmpty(),
+                            waiting = waiting,
+                        ),
+                    )
+                }
+            } catch (error: PlaylistImportManager.InterruptedResolutionException) {
+                interruption = error
+                error.matches
             }
         check(matches.isNotEmpty()) { noMatchedSongs }
 
@@ -193,6 +205,7 @@ internal class DesktopPlaylistImportExecutor(
                         ImportProgressState.SavingToLibrary(imported, total),
                     )
                 }.getOrThrow()
+        interruption?.let { throw it.incompleteImport(result, tracks.size) }
         PlaylistImportStatusManager.complete(
             statusId,
             ImportProgressState.Completed(
@@ -208,8 +221,8 @@ internal class DesktopPlaylistImportExecutor(
     }
 
     private suspend fun importFailureMessage(error: Exception): String =
-        if (error is ImportException && error.errorKey == ImportErrorKey.ResolutionFailed) {
-            getString(Res.string.import_error_resolution_failed)
+        if (error.importErrorKey() == ImportErrorKey.ResolutionFailed) {
+            importErrorMessage(error)
         } else {
             error.message ?: importFailed
         }

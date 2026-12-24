@@ -1,9 +1,6 @@
-- O Batuque agora se chama Lanfy, com logo e ícone novos. Suas playlists, curtidas e configurações continuam no lugar.
-- Visual novo: fundo escuro com verde em todo o app. As cores não mudam mais com a capa da música nem com o papel de parede.
-- Tela de abertura e widgets nas mesmas cores, e todos os ícones alternativos refeitos com a logo do Lanfy.
-- Capas novas para Curtidas, Baixados, Meu top 100 e as outras playlists automáticas.
-- Miniplayer cinza com botão verde e títulos mais fáceis de ler no Início e na Pesquisa.
-- O Início agora cumprimenta você: bom dia, boa tarde ou boa noite.
-- Quase 300 textos em português corrigidos.
-- Quando o YouTube pede login para tocar uma música, o app avisa e mostra um botão para entrar.
-- Corrigido o logo que aparecia como um quadrado na tela Sobre e na imagem de compartilhar letras.
+- Novo: Transferir do Spotify. Na Biblioteca, toque em Nova playlist e em Transferir do Spotify para trazer curtidas, playlists e álbuns salvos e baixar as músicas para ouvir offline.
+- A importação de playlists acha bem mais músicas, principalmente as que têm participação de outros artistas ou a palavra Remastered no nome.
+- Se a internet ou o YouTube Music falharem no meio, a importação e os downloads esperam e continuam sozinhos, mesmo com a tela apagada.
+- As músicas de uma importação feita no Wi-Fi não gastam seus dados móveis: fora do Wi-Fi, elas esperam.
+- Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
+- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.

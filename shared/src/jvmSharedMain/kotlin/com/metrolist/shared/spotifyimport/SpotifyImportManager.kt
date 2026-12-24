@@ -76,7 +76,9 @@ class SpotifyImportManager(
 
     suspend fun loadPlaylists(): List<PlaylistMeta> =
         withAuthenticatedClient("Loading playlists failed") { active ->
-            playlistsForImport(active.listPlaylists()).also { persistSessionIfCurrent(active) }
+            playlistsForImport(active.listPlaylists())
+                .sortedBy { it.source == PlaylistSource.ALBUM }
+                .also { persistSessionIfCurrent(active) }
         }
 
     suspend fun loadPlaylist(
@@ -92,6 +94,14 @@ class SpotifyImportManager(
 
                     PlaylistSource.PLAYLIST -> {
                         active.playlistTracks(
+                            playlist.uri,
+                            MAX_IMPORT_TRACKS + 1,
+                            onProgress = onTrackProgress,
+                        )
+                    }
+
+                    PlaylistSource.ALBUM -> {
+                        active.albumTracks(
                             playlist.uri,
                             MAX_IMPORT_TRACKS + 1,
                             onProgress = onTrackProgress,

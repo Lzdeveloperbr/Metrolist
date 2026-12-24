@@ -28,6 +28,8 @@ Playlist download subscriptions and download queues stay on each device. Restori
 
 The "Keep playlists downloaded" switch is off by default and stays on each device. Tapping Download queues the current songs. On Android and iOS, a manual download can use saved tracks when the remote playlist fails to load. Turning the switch on downloads missing songs from previously downloaded playlists and keeps up with later additions. If a playlist refresh fails, remote additions wait for the next successful refresh. Turning the switch off leaves downloaded files and queued requests in place. Auto download on like and Auto download saved albums and playlists work independently.
 
+On Android, queued downloads wait for a connection instead of failing. Songs of an import that was confirmed on Wi-Fi also wait while the phone is on mobile data, unless the user resumes or retries one of them. `DownloadService` keeps the phone awake while it downloads, but not while it waits.
+
 On Android, Cancel all in the notification or download queue stops pending downloads and their playlist subscriptions. The queue asks for confirmation first. Dismissing the dialog leaves the queue running. Stop downloading in a partially downloaded playlist keeps completed files and requests shared with other playlists or queued separately. Requests saved before the app recorded their source are treated as separate downloads.
 
 Android remembers which playlists requested a failed song across later download batches. Earlier failures stay out of the current progress and notification counts. If another playlist retries the song, stopping that playlist leaves the original request intact.

@@ -36,6 +36,8 @@ import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkState
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.WebPoTokenHealth
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -51,8 +53,12 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
@@ -69,6 +75,9 @@ class SongDownloadManager(
     private val activeDownloads = ConcurrentHashMap<String, DownloadTask>()
     private val queueLock = Any()
     private var cancellationRevision = 0L
+
+    // Cached songs download without a connection, so each song gets one try before it waits for one.
+    private val triedOffline = ConcurrentHashMap.newKeySet<String>()
     private val json = Json { ignoreUnknownKeys = true }
 
     private val requestState = MutableStateFlow<List<DownloadRequest>>(emptyList())
@@ -117,7 +126,7 @@ class SongDownloadManager(
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
-                writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.QUEUED))
+                writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.QUEUED).allowMobileDataFor(songId))
             }
             showAggregateNotification(force = true)
             persistence.flush()
@@ -156,9 +165,11 @@ class SongDownloadManager(
             !hasRunnableDownloads() || DownloadService.start(context)
         }
 
+    /** With [wifiOnly], the songs wait while the phone is on mobile data. */
     suspend fun downloadAll(
         songs: List<SongItem>,
         playlistId: String? = null,
+        wifiOnly: Boolean = false,
     ): Int =
         withContext(Dispatchers.IO) {
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
@@ -167,7 +178,7 @@ class SongDownloadManager(
                     .filter { it.id.isNotBlank() }
                     .distinctBy { it.id }
                     .filterNot { it.id in downloadedIds }
-            val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId))
+            val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId), wifiOnly = wifiOnly)
             persistence.flush()
             if (added > 0 && hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
             added
@@ -257,13 +268,41 @@ class SongDownloadManager(
 
     internal fun queuedRequests(): List<DownloadRequest> = synchronized(queueLock) { readQueue() }
 
+    private fun DownloadRequest.waitsFor(network: PlaybackNetworkState): Boolean =
+        if (network.connected) needsWifi(network) else song.id in triedOffline
+
+    /** Suspends while every queued song waits for a connection or for Wi-Fi. Returns false when no song is queued. */
+    internal suspend fun awaitNetwork(): Boolean {
+        combine(PlaybackNetworkStateStore.state, requests) { network, queue ->
+            val queued = queue.filter { it.state == DownloadQueueState.QUEUED }
+            queued.isEmpty() || queued.any { !it.waitsFor(network) }
+        }.onEach { ready -> if (!ready) showAggregateNotification(force = true) }
+            .first { ready -> ready }
+        return queuedRequests().any { it.state == DownloadQueueState.QUEUED }
+    }
+
+    /** Whether a download that started on [network] failed because that was gone or changed, so that it can work later. */
+    private suspend fun lostNetwork(
+        network: PlaybackNetworkState,
+        error: Throwable,
+    ): Boolean {
+        if (!network.connected || PlaybackNetworkStateStore.current !== network) return true
+        if (downloadFailureCode(error) != DownloadFailureCode.NETWORK) return false
+        // Android can report the change a moment after the transfer broke.
+        return withTimeoutOrNull(NETWORK_CHANGE_TIMEOUT_MS) { PlaybackNetworkStateStore.state.first { it !== network } } != null
+    }
+
     internal suspend fun processNext(resolve: suspend (SongItem, Boolean) -> PlaybackResource? = ::resolvePlaybackResource): Boolean =
         withContext(Dispatchers.IO) {
             queueRestored.await()
+            val network = PlaybackNetworkStateStore.current
             val (request, task, previousTask) =
                 synchronized(queueLock) {
+                    if (network.connected) triedOffline.clear()
                     val next =
-                        readQueue().filter { it.state == DownloadQueueState.QUEUED }.minByOrNull { it.enqueuedAt }
+                        readQueue()
+                            .filter { it.state == DownloadQueueState.QUEUED && !it.waitsFor(network) }
+                            .minByOrNull { it.enqueuedAt }
                             ?: return@withContext false
                     val task = DownloadTask(next.song.id, AudioDownloadControl())
                     val previousTask = activeDownloads.putIfAbsent(next.song.id, task)
@@ -304,6 +343,7 @@ class SongDownloadManager(
                     showAggregateNotification()
                 }
                 if (!downloadFromCache(song, task.control, onProgress)) {
+                    if (!PlaybackNetworkStateStore.current.connected) throw SocketException("No connection")
                     downloadWithResourceRefresh(
                         resolve = { refresh -> withAudioDownloadControl(task.control) { resolve(song, refresh) } },
                         isCancelled = { task.control.isCancelled },
@@ -347,20 +387,31 @@ class SongDownloadManager(
             } catch (e: Exception) {
                 // A cancelled resolver flight must not cancel the queue worker while its own job is still active.
                 currentCoroutineContext().ensureActive()
+                val lostNetwork = lostNetwork(network, e)
                 synchronized(queueLock) {
                     if (!task.control.isCancelled) {
+                        if (lostNetwork) triedOffline += song.id
                         updateRequestLocked(song.id) {
-                            it.copy(
-                                state = DownloadQueueState.FAILED,
-                                updatedAt = System.currentTimeMillis(),
-                                attemptCount = it.attemptCount + 1,
-                                lastError = downloadFailureCode(e).name,
-                            )
+                            if (lostNetwork) {
+                                it.copy(
+                                    state = DownloadQueueState.QUEUED,
+                                    updatedAt = System.currentTimeMillis(),
+                                    downloadedBytes = 0L,
+                                    totalBytes = null,
+                                )
+                            } else {
+                                it.copy(
+                                    state = DownloadQueueState.FAILED,
+                                    updatedAt = System.currentTimeMillis(),
+                                    attemptCount = it.attemptCount + 1,
+                                    lastError = downloadFailureCode(e).name,
+                                )
+                            }
                         }
                     }
                     showAggregateNotification(force = true)
                     Timber.tag(TAG).w(e, "download failed songId=%s", song.id)
-                    if (!task.control.isCancelled) {
+                    if (!lostNetwork && !task.control.isCancelled) {
                         PlaybackEventLog.error(PlaybackEventKind.OTHER, "Queued audio download failed.", videoId = song.id, error = e)
                     }
                 }
@@ -395,7 +446,7 @@ class SongDownloadManager(
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
-                writeQueue(retryDownloadQueue(readQueue(), songId))
+                writeQueue(retryDownloadQueue(readQueue(), songId).allowMobileDataFor(songId))
             }
             persistence.flush()
             DownloadService.start(context)
@@ -436,6 +487,7 @@ class SongDownloadManager(
         manualPlaylistId: String? = null,
         subscription: PlaylistSubscription? = null,
         syncRevision: Long? = null,
+        wifiOnly: Boolean = false,
     ): Int {
         queueRestored.await()
         if (songs.isEmpty()) return 0
@@ -446,7 +498,14 @@ class SongDownloadManager(
                 val trackedPlaylistId = subscription?.id ?: manualPlaylistId
                 val retained = prepareDownloadBatch(readQueue())
                 val merged =
-                    mergeDownloadQueue(retained, songs, System.currentTimeMillis(), trackedPlaylistId, syncing = syncRevision != null)
+                    mergeDownloadQueue(
+                        retained,
+                        songs,
+                        System.currentTimeMillis(),
+                        trackedPlaylistId,
+                        syncing = syncRevision != null,
+                        wifiOnly = wifiOnly,
+                    )
                 if (merged == retained) return 0
                 writeQueue(merged)
                 val previous = retained.associateBy { it.song.id }
@@ -552,6 +611,16 @@ class SongDownloadManager(
         val maxProgress = (requests.size * 100).coerceAtLeast(100)
         val indeterminate = running != null && activeTask?.totalBytes == null
         val downloadingTitle = running?.song?.title?.takeIf { it.isNotBlank() }
+        val network = PlaybackNetworkStateStore.current
+        val queued = requests.filter { it.state == DownloadQueueState.QUEUED }
+        val title =
+            when {
+                paused -> R.string.download_notification_paused
+                running != null || queued.isEmpty() -> R.string.download_notification_title
+                !network.connected -> R.string.download_waiting_connection
+                queued.all { it.needsWifi(network) } -> R.string.download_waiting_wifi
+                else -> R.string.download_notification_title
+            }
         val action = if (paused) ACTION_RESUME_ALL else ACTION_PAUSE_ALL
         val actionText = if (paused) R.string.download_resume_all else R.string.download_pause_all
         val actionIcon = if (paused) R.drawable.ic_notification_play else R.drawable.ic_notification_pause
@@ -559,12 +628,8 @@ class SongDownloadManager(
         return NotificationCompat
             .Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(
-                downloadingTitle
-                    ?: context.getString(
-                        if (paused) R.string.download_notification_paused else R.string.download_notification_title,
-                    ),
-            ).setContentText(
+            .setContentTitle(downloadingTitle ?: context.getString(title))
+            .setContentText(
                 context.resources.getQuantityString(
                     R.plurals.download_notification_progress,
                     requests.size,
@@ -686,6 +751,7 @@ class SongDownloadManager(
         private const val TAG = "SongDownloadManager"
         private const val NOTIFICATION_THROTTLE_MS = 750L
         private const val PROGRESS_UPDATE_THROTTLE_MS = 1_000L
+        private const val NETWORK_CHANGE_TIMEOUT_MS = 5_000L
         private var lastNotificationAt = 0L
     }
 }
@@ -799,6 +865,14 @@ internal fun retryDownloadQueue(
         }
     }
 
+/** Resuming or retrying one song on mobile data means that it should not wait for Wi-Fi. */
+private fun List<DownloadRequest>.allowMobileDataFor(songId: String?): List<DownloadRequest> =
+    if (songId == null || !PlaybackNetworkStateStore.current.isCellular) {
+        this
+    } else {
+        map { if (it.song.id == songId) it.copy(wifiOnly = false) else it }
+    }
+
 internal fun prepareDownloadBatch(queue: List<DownloadRequest>): List<DownloadRequest> {
     if (!queue.filter { it.inCurrentBatch }.map { it.state }.isTerminalBatch()) return queue
     // Keep failed owners for later retries without counting old failures in a new batch.
@@ -817,6 +891,7 @@ internal fun mergeDownloadQueue(
     enqueuedAt: Long,
     playlistId: String?,
     syncing: Boolean,
+    wifiOnly: Boolean = false,
 ): List<DownloadRequest> {
     val requests = queue.toMutableList()
     val indexes = mutableMapOf<String, Int>()
@@ -839,6 +914,7 @@ internal fun mergeDownloadQueue(
             request.copy(
                 playlistIds = if (playlistId == null) owners else owners + playlistId,
                 requestedSeparately = playlistId == null || pending?.requestedSeparately == true,
+                wifiOnly = if (syncing) pending?.wifiOnly == true else wifiOnly && pending?.wifiOnly != false,
             )
         if (index == null) {
             indexes[song.id] = requests.size
@@ -863,6 +939,7 @@ internal data class DownloadRequest(
     val playlistIds: Set<String> = emptySet(),
     // Older queues did not record ownership. Keep those requests when stopping one playlist.
     val requestedSeparately: Boolean = true,
+    val wifiOnly: Boolean = false,
 ) {
     val inCurrentBatch: Boolean
         get() = state != DownloadQueueState.CANCELLED && state != DownloadQueueState.PREVIOUSLY_FAILED
@@ -872,6 +949,8 @@ internal data class DownloadRequest(
 
     val retainsOwnership: Boolean
         get() = isPending || state == DownloadQueueState.PREVIOUSLY_FAILED
+
+    fun needsWifi(network: PlaybackNetworkState): Boolean = wifiOnly && network.isCellular
 
     fun withoutPlaylists(stopped: Set<String>): DownloadRequest? {
         if (!retainsOwnership || playlistIds.none { it in stopped }) return this

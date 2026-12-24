@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.annotation.RequiresApi
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -16,6 +17,7 @@ import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
+import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -154,12 +156,14 @@ object AndroidPlaylistImportTransfer {
         return startService(context, request).map { request.requestId }
     }
 
+    /** Downloads the imported songs with [downloads] when it is set. */
     suspend fun start(
         context: Context,
         manager: PlaylistImportManager,
         data: ImportedPlaylistData,
         title: String,
         destination: PlaylistImportManager.Destination,
+        downloads: ImportedSongDownloads? = null,
     ): Result<ImportProgressState.Completed> =
         runForeground(
             context = context,
@@ -177,6 +181,7 @@ object AndroidPlaylistImportTransfer {
                     provider = data.provider,
                     sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                     coverUrl = data.coverUrl,
+                    onImported = { playlist, songs -> downloads?.queue(playlist, songs, destination) },
                 ).getOrThrow()
         }
 
@@ -184,8 +189,9 @@ object AndroidPlaylistImportTransfer {
         context: Context,
         manager: PlaylistImportManager,
         playlists: List<ImportedPlaylistData>,
+        downloads: ImportedSongDownloads? = null,
     ): Result<ImportProgressState.Completed> {
-        val title = context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
+        val title = context.resources.getQuantityString(R.plurals.spotify_playlist_count, playlists.size, playlists.size)
         return runForeground(context, title, playlists.first().source, completed = { it }) { update ->
             val destination =
                 if (GlobalYouTubeRepository.instance.canManagePlaylists()) {
@@ -202,6 +208,7 @@ object AndroidPlaylistImportTransfer {
                         destination = destination,
                         provider = data.provider,
                         coverUrl = data.coverUrl,
+                        onImported = { playlist, songs -> downloads?.queue(playlist, songs, destination) },
                         onStateUpdate = onStateUpdate,
                     )
                 }
@@ -214,12 +221,8 @@ object AndroidPlaylistImportTransfer {
                         result.importedTracks,
                         result.failures.size,
                     )
-                throw IllegalStateException(
-                    summary + "\n\n" +
-                        result.failures.joinToString("\n") { (name, error) ->
-                            "$name: ${error.message ?: context.getString(R.string.import_error_generic)}"
-                        },
-                )
+                val details = result.failures.map { (name, error) -> "$name: ${context.importFailureMessage(error)}" }
+                throw IllegalStateException(summary + "\n\n" + details.joinToString("\n"))
             }
             ImportProgressState.Completed(
                 playlistTitle = title,
@@ -375,6 +378,10 @@ object AndroidPlaylistImportTransfer {
     const val EXTRA_REQUEST_ID = "request_id"
 }
 
+// The message of an ImportException names its key, which is not text for people.
+private suspend fun Context.importFailureMessage(error: Throwable): String =
+    if (error.message == null) getString(R.string.import_error_generic) else importErrorMessage(error)
+
 class AndroidPlaylistImportService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -389,6 +396,11 @@ class AndroidPlaylistImportService : Service() {
 
     @Volatile
     private var runningJob: Job? = null
+
+    // Without it, an import stalls while a phone with its screen off sleeps.
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:PlaylistImport")
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -496,11 +508,13 @@ class AndroidPlaylistImportService : Service() {
                         replayPreparation = false,
                     )
                 } catch (error: Throwable) {
-                    failRequest(request, error)
+                    failRequest(request, error, importFailureMessage(error))
                 }
             }
         runningJob = job
+        wakeLock.acquire(IMPORT_TIMEOUT_MILLIS)
         job.invokeOnCompletion { cause ->
+            wakeLock.release()
             try {
                 if (cause != null && !request.result.isCompleted) {
                     if (cause is CancellationException && cause !is ImportTimeoutException) {
@@ -538,8 +552,8 @@ class AndroidPlaylistImportService : Service() {
     private fun failRequest(
         request: AndroidPlaylistImportTransfer.PendingRequest,
         error: Throwable,
+        message: String = error.message ?: getString(R.string.import_error_generic),
     ) {
-        val message = error.message ?: getString(R.string.import_error_generic)
         val failed = ImportProgressState.Failed(message, error)
         PlaylistImportStatusManager.fail(request.statusId, failed)
         AndroidPlaylistImportNotifier.showFailure(this, request.playlistTitle, message)
@@ -595,7 +609,7 @@ class AndroidPlaylistImportService : Service() {
             }
 
             is ImportProgressState.ResolvingTracks -> {
-                getString(R.string.import_status_matching_tracks_short, resolved, total)
+                getString(if (waiting) R.string.import_status_waiting else R.string.import_status_matching_tracks_short, resolved, total)
             }
 
             is ImportProgressState.SavingToLibrary -> {

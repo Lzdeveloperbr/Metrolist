@@ -164,7 +164,9 @@ sealed class Screen : NavKey {
     data object BackupRestore : Screen()
 
     @Serializable
-    data object PlaylistImport : Screen()
+    data class PlaylistImport(
+        val openSpotify: Boolean = false,
+    ) : Screen()
 
     @Serializable
     data object Updates : Screen()

@@ -154,6 +154,10 @@
     <string name="download_notification_title">Downloading songs</string>
     <!-- Translators: Label for notification paused in the downloads. -->
     <string name="download_notification_paused">Downloads paused</string>
+    <!-- Translators: Status of queued downloads while the device is offline. They continue on their own. -->
+    <string name="download_waiting_connection">Waiting for a connection</string>
+    <!-- Translators: Status of queued downloads that must not use mobile data. They continue on their own on Wi-Fi. -->
+    <string name="download_waiting_wifi">Waiting for Wi-Fi</string>
     <!-- Translators: Confirmation message about downloads completed in the Android app. -->
     <string name="downloads_completed">Downloads completed</string>
     <!-- Translators: Label for downloads finished in the Android app. -->
@@ -1463,7 +1467,7 @@
     <!-- Translators: Imperative action label for sign in again in the Spotify playlist import. -->
     <string name="spotify_sign_in_again">Sign in again</string>
     <!-- Translators: Imperative action label for choose playlists supporting in the Spotify playlist import. -->
-    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Lanfy.</string>
+    <string name="spotify_choose_playlists_supporting">Select what you want to import into Lanfy.</string>
     <!-- Translators: Pluralized count or status for selected playlist count in the Spotify playlist import. %1$d is the playlist count. -->
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selected</item>
@@ -3815,7 +3819,7 @@
     <!-- Translators: Imperative action label for login button in the Spotify playlist import. -->
     <string name="spotify_login_button">Open Spotify sign-in</string>
     <!-- Translators: Heading for picker in the Spotify playlist import. -->
-    <string name="spotify_import_picker_title">Choose Spotify playlists</string>
+    <string name="spotify_import_picker_title">Choose what to import from Spotify</string>
     <!-- Translators: Supporting text beneath the picker option in the Spotify playlist import. -->
     <string name="spotify_import_picker_description">Select one playlist to add it to an existing destination, or select several to create them separately.</string>
     <!-- Translators: Label for selected count in the Spotify playlist import. %1$d is the selected-item count. -->
@@ -4997,6 +5001,16 @@
     <string name="import_provider_file_desc">Import playlist files (CSV, TSV, M3U, M3U8, JSON)</string>
     <!-- Translators: Supporting text beneath a streaming provider option in the iOS playlist import. -->
     <!-- Translators: Label for free text input in the playlist import page. -->
+    <!-- Translators: Action and sheet heading for bringing music from a Spotify account into the app. -->
+    <string name="import_transfer_spotify">Transfer from Spotify</string>
+    <!-- Translators: Supporting text for the Spotify transfer. Files downloaded by the Spotify app are protected and cannot be copied. -->
+    <string name="import_transfer_spotify_desc">Bring your liked songs, playlists and saved albums, and download them here to listen offline. Files downloaded in Spotify only play there, so Lanfy finds each song again.</string>
+    <!-- Translators: Switch label in the last step of a playlist import. It also downloads the imported songs. -->
+    <string name="import_download_songs">Download for offline listening</string>
+    <!-- Translators: Supporting text for the switch that downloads imported songs. -->
+    <string name="import_download_songs_desc">Songs download over Wi-Fi as soon as they are imported</string>
+    <!-- Translators: Replaces the supporting text of the switch that downloads imported songs while the device uses mobile data. -->
+    <string name="import_download_songs_mobile_data">You are on mobile data, and downloading many songs can use a lot of it</string>
     <!-- Translators: Imperative action label for connect spotify account in the playlist import. -->
     <string name="import_connect_spotify_account">Sign in with Spotify account</string>
     <!-- Translators: Imperative action label for spotify account playlists in the playlist import. -->
@@ -5088,6 +5102,8 @@
     <!-- Translators: Progress or status message for matching tracks in the playlist import. %1$d is the current track number; %2$d is the total track count; %3$s is the track title. -->
     <!-- Translators: Progress or status message for matching tracks short in the playlist import. %1$d is the current track number; %2$d is the total track count. -->
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
+    <!-- Translators: Status while a playlist import is on hold because YouTube Music does not answer. It continues on its own. %1$d is the current track number; %2$d is the total track count. -->
+    <string name="import_status_waiting">Waiting for YouTube Music: %1$d of %2$d…</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
@@ -5623,6 +5639,8 @@
     <string name="listen_together_suggestion_waiting">Waiting for the host to review your suggestion</string>
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
+    <!-- Translators: Error after a playlist import ended early and saved only a part. %1$d is the number of imported songs; %2$d is the number of missing songs. -->
+    <string name="import_error_resolution_interrupted">YouTube Music stopped answering. Imported songs: %1$d, missing: %2$d. Import again later into the same playlist to add the rest.</string>
     <string name="import_error_incomplete_source">Could not load the complete playlist. Please try again.</string>
     <string name="ios_screen_privacy">Hide screen previews and recordings</string>
     <string name="ios_screen_privacy_description">Hide app content in the app switcher and during screen recording or mirroring. iOS still allows screenshots.</string>

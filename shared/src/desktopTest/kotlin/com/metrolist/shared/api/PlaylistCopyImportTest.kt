@@ -8,6 +8,8 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
+import com.metrolist.shared.playlistimport.importErrorKey
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -15,10 +17,12 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -99,6 +103,43 @@ class PlaylistCopyImportTest {
                 database.dao().deletePlaylistById(original.id)
                 assertTrue(manager.importVerbose(original.name, songs, destination).isFailure)
                 assertNull(database.dao().findPlaylistEntity(original.id))
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun songsFoundBeforeYouTubeRefusesSearchesAreKept() =
+        runTest {
+            val path = Files.createTempFile("playlist-refused", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        if (body["query"]?.jsonPrimitive?.content == "song-1") {
+                            respond(playlist(listOf("song-1")), headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                        } else {
+                            respond("Sorry...", HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentLength, "8"))
+                        }
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val tracks = listOf("song-1", "song-2", "song-3").map { PlaylistImportManager.CsvTrack(it, "", null) }
+                val result =
+                    UnifiedPlaylistImporter.executeImport(manager, "Songs", tracks, PlaylistImportManager.Destination.NewLocal) {}
+                val error = assertIs<PlaylistImportManager.IncompleteImportException>(result.exceptionOrNull())
+                assertEquals(ImportErrorKey.ResolutionFailed, error.importErrorKey())
+                assertEquals(2, error.failedSongCount)
+                assertEquals(listOf("song-1"), database.dao().playlistSongMaps(error.playlist.id, 0).map { it.songId })
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()

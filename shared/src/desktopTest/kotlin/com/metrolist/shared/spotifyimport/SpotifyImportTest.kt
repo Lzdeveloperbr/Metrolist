@@ -1,5 +1,7 @@
 package com.metrolist.shared.spotifyimport
 
+import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportManager
@@ -270,6 +272,78 @@ class SpotifyImportTest {
                 manager.close()
             }
         }
+
+    @Test
+    fun `saved albums follow playlists and load their tracks`() =
+        runBlocking {
+            val library =
+                """{"data":{"me":{"libraryV3":{"totalCount":2,"items":[
+                    {"item":{"__typename":"AlbumResponseWrapper","_uri":"spotify:album:one","data":{"__typename":"Album","name":"Album",
+                        "uri":"spotify:album:one","artists":{"items":[{"profile":{"name":"Artist one"}},{"profile":{"name":"Artist two"}}]},
+                        "coverArt":{"sources":[{"url":"https://example.com/cover"}]}}}},
+                    {"item":{"__typename":"PlaylistResponseWrapper","_uri":"spotify:playlist:one","data":{"__typename":"Playlist",
+                        "name":"Playlist","uri":"spotify:playlist:one"}}}]}}}}"""
+            val album =
+                """{"data":{"albumUnion":{"__typename":"Album","name":"Album","tracksV2":{"totalCount":1,"items":[
+                    {"uid":"1","track":{"name":"Track","uri":"spotify:track:one","duration":{"totalMilliseconds":322066},
+                        "artists":{"items":[{"profile":{"name":"Artist one"}}]}}}]}}}}"""
+            val manager =
+                SpotifyImportManager({
+                    spotifyClient(playlistResponse = { request ->
+                        val operation =
+                            Json
+                                .parseToJsonElement(
+                                    (request.body as TextContent).text,
+                                ).jsonObject
+                                .getValue("operationName")
+                                .jsonPrimitive.content
+                        respond(if (operation == "libraryV3") library else album)
+                    })
+                })
+            try {
+                manager.authenticate("cookie")
+                val playlists = manager.loadPlaylists()
+                assertEquals(listOf("Playlist", "Album"), playlists.map { it.name })
+                assertEquals("Artist one, Artist two", playlists.last().owner)
+                assertEquals("https://example.com/cover", playlists.last().image)
+                assertEquals(
+                    listOf(SpotifyImportManager.ImportTrack("Track", "Artist one", "Album", 322)),
+                    manager.loadPlaylist(playlists.last()).tracks,
+                )
+            } finally {
+                manager.close()
+            }
+        }
+
+    @Test
+    fun `songs match across guest credits and remaster labels`() {
+        fun matches(
+            title: String,
+            artists: String,
+            candidate: String,
+            candidateArtist: String,
+        ): Boolean =
+            PlaylistImportManager.bestTrackMatch(
+                PlaylistImportManager.CsvTrack(title, artists, null),
+                listOf(
+                    SongItem(
+                        id = "song",
+                        title = candidate,
+                        thumbnail = null,
+                        artists = listOf(ArtistTiny(null, candidateArtist)),
+                        album = null,
+                    ),
+                ),
+            ) != null
+
+        assertTrue(matches("Slide (feat. Migos)", "Calvin Harris, Migos", "Slide (part. Migos)", "Calvin Harris"))
+        assertTrue(matches("Dilemma", "Nelly, Kelly Rowland", "Dilemma (con Kelly Rowland)", "Nelly"))
+        assertTrue(matches("Starman - 2012 Remaster", "David Bowie", "Starman", "David Bowie"))
+        assertTrue(matches("The Chain", "Fleetwood Mac", "The Chain (2004 Remaster)", "Fleetwood Mac"))
+        assertTrue(matches("Meet Me Halfway", "Black Eyed Peas", "Meet Me Halfway", "The Black Eyed Peas"))
+        assertFalse(matches("Titanium", "David Guetta, Sia", "Titanium (Sia Remix)", "David Guetta"))
+        assertFalse(matches("Heaven", "Bryan Adams", "Heaven (Live)", "Bryan Adams"))
+    }
 
     private fun playlistTracks(count: Int): String =
         """{"data":{"playlistV2":{"content":{"totalCount":$count,"items":[${List(
