@@ -45,6 +45,10 @@ enum class ScrollingFabState {
     Expanded,
     Collapsed,
     Hidden,
+    ;
+
+    /** The same state without the label. */
+    fun collapsed(): ScrollingFabState = if (this == Expanded) Collapsed else this
 }
 
 internal data class FabScrollPosition(

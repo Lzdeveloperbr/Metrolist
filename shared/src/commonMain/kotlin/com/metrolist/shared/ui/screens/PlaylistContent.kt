@@ -835,10 +835,12 @@ fun PlaylistContent(
             }
         }
         if (onAddSong != null) {
+            val fabState = rememberScrollingFabState(activeListState)
             ScrollingAddButton(
                 label = stringResource(Res.string.add_a_song),
                 onClick = onAddSong,
-                state = rememberScrollingFabState(activeListState),
+                // With its label, the button lies across the first songs and catches the taps on them.
+                state = if (songs.isEmpty()) fabState else fabState.collapsed(),
                 visible = !isSearchOpen && !selectionActive,
                 modifier =
                     Modifier
