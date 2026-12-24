@@ -1302,6 +1302,7 @@
     <string name="song_details">Detalhes da música</string>
     <string name="music_video_not_found">Nenhum videoclipe está disponível para essa faixa.</string>
     <string name="music_video_unavailable">Não foi possível reproduzir o videoclipe.</string>
+    <string name="music_track_unavailable">Não foi possível reproduzir a faixa original.</string>
     <string name="song_liked">Você curtiu essa música</string>
     <string name="song_mix_title">%1$s Mix</string>
     <string name="recognition">Reconhecimento</string>

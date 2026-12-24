@@ -2821,7 +2821,7 @@
     <!-- Translators: Error message about unavailable in the music video playback. -->
     <string name="music_video_unavailable">The music video could not be played.</string>
     <!-- Translators: Error message about music track unavailable in the Android playback service. -->
-    <string name="music_track_unavailable" translatable="false">The original track could not be played.</string>
+    <string name="music_track_unavailable">The original track could not be played.</string>
     <!-- Translators: Label for song liked in the Home screen. -->
     <string name="song_liked">You liked this song</string>
     <!-- Translators: Label for song missing YouTube playlist identifier; retained for translation compatibility but not currently referenced by app code. -->
