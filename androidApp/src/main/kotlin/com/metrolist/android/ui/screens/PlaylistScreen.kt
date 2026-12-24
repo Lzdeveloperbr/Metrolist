@@ -79,6 +79,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.menu.rememberCollectionDownload
 import com.metrolist.android.ui.utils.downloadAllWithToast
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
@@ -191,6 +192,7 @@ fun PlaylistScreen(
     onBackClick: () -> Unit = {},
     onArtistClick: (String) -> Unit = {},
     onAlbumClick: (String) -> Unit = {},
+    onOpenDownloadQueue: () -> Unit = {},
 ) {
     val sharePlaylistText = stringResource(Res.string.share_playlist)
 
@@ -675,6 +677,30 @@ fun PlaylistScreen(
         }
     }
 
+    fun downloadPlaylist() =
+        viewModel.withAllSongs { all ->
+            downloadSongs(
+                all
+                    .sortedForPlaylist(
+                        sortType,
+                        sortDirection,
+                        playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
+                    ).filterForPlaylistSearch(searchQuery),
+                trackedPlaylistId = playlistInfo?.id,
+            )
+        }
+
+    val collectionDownload =
+        playlistInfo?.let { playlist ->
+            rememberCollectionDownload(
+                item = playlist,
+                songs = songs,
+                downloadedSongIds = downloadedSongIds,
+                onOpenQueue = onOpenDownloadQueue,
+                onDownload = ::downloadPlaylist,
+            )
+        }
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val isTopBarCollapsed by remember(scrollBehavior) { derivedStateOf { scrollBehavior.state.overlappedFraction > 0.5f } }
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
@@ -920,6 +946,7 @@ fun PlaylistScreen(
                         },
                     onMoreOptions = { showMenu = true },
                     onAddSong = if (isEditablePlaylist) ({ showAddSongSheet = true }) else null,
+                    download = collectionDownload,
                     orderControls = {
                         PlaylistOrderControls(
                             text = playlistOrderControlsText(),
@@ -1042,19 +1069,7 @@ fun PlaylistScreen(
                         shuffleAll()
                         showMenu = false
                     },
-                    onDownload = {
-                        viewModel.withAllSongs {
-                            downloadSongs(
-                                it
-                                    .sortedForPlaylist(
-                                        sortType,
-                                        sortDirection,
-                                        playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
-                                    ).filterForPlaylistSearch(searchQuery),
-                                trackedPlaylistId = playlist.id,
-                            )
-                        }
-                    },
+                    onDownload = ::downloadPlaylist,
                     onShare = {
                         context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },

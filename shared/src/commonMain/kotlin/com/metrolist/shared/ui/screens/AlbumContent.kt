@@ -55,6 +55,7 @@ import com.metrolist.shared.model.filterForPlaylistSearch
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlbumHeader
+import com.metrolist.shared.ui.components.CollectionDownload
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.GroupedListItem
@@ -110,6 +111,7 @@ fun AlbumContent(
     onMoreOptions: (() -> Unit)? = null,
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
+    download: CollectionDownload? = null,
     onArtistClick: (String) -> Unit,
     onTrackClick: (SongItem, List<SongItem>, Int) -> Unit,
     onTrackMenuClick: (SongItem) -> Unit,
@@ -289,6 +291,7 @@ fun AlbumContent(
                                 showPlayback = showPlayback,
                                 isFavorite = isFavorite,
                                 onFavorite = onFavorite,
+                                download = download,
                             )
                         }
                     } else {

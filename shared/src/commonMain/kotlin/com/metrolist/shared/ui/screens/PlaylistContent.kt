@@ -66,6 +66,7 @@ import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.playlistTotalDuration
 import com.metrolist.shared.model.withLocalArtwork
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.CollectionDownload
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -211,6 +212,7 @@ fun PlaylistContent(
     onMoreOptions: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onAddSong: (() -> Unit)? = null,
+    download: CollectionDownload? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val currentQueueItemIdState = rememberUpdatedState(currentQueueItemId)
@@ -488,6 +490,7 @@ fun PlaylistContent(
                                                             showPlayback = showPlayback,
                                                             isFavorite = isFavorite,
                                                             onFavorite = onAddToLibrary,
+                                                            download = download,
                                                             buttonHeight = 48.dp,
                                                         )
                                                     }
@@ -695,6 +698,7 @@ fun PlaylistContent(
                                                             showPlayback = showPlayback,
                                                             isFavorite = isFavorite,
                                                             onFavorite = onAddToLibrary,
+                                                            download = download,
                                                             buttonHeight = 40.dp,
                                                         )
                                                     }

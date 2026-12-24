@@ -2797,6 +2797,7 @@ fun getEntryProvider(
                     onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                     onAlbumClick = { newAlbumId -> navigator.navigate(Screen.Album(newAlbumId)) },
                     onAlbumArtworkClick = { id, token -> navigator.navigate(Screen.Album(id, artworkSource = token)) },
+                    onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
                 )
             }
         }
@@ -2882,6 +2883,7 @@ fun getEntryProvider(
                         onBackClick = { navigator.goBack() },
                         onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                         onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                        onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
                     )
                 }
             }

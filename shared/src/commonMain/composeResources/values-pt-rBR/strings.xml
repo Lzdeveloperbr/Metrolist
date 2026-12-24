@@ -2361,7 +2361,7 @@
     <string name="collection_sort_most_played">Mais reproduzidas</string>
     <string name="small">Pequeno</string>
     <string name="big">Grande</string>
-    <string name="artist_play_all">Reproduzir tudo</string>
+    <string name="artist_play_all">Tocar tudo</string>
     <!-- Music Recognition screen -->
     <string name="tap_to_recognize">Toque para reconhecer</string>
     <string name="processing">Processando…</string>

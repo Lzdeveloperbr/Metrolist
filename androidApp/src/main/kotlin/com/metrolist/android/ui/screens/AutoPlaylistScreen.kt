@@ -70,6 +70,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.menu.rememberCollectionDownload
 import com.metrolist.android.utils.displayName
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
@@ -181,6 +182,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
+
+private val DownloadablePlaylists = setOf(BuiltinPlaylist.LIKED, BuiltinPlaylist.TOP, BuiltinPlaylist.UPLOADED)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -764,6 +767,15 @@ fun AutoPlaylistScreen(
     var userRefreshing by remember { mutableStateOf(false) }
     val pullToRefreshState = rememberPullToRefreshState()
     val uploadingDescription = stringResource(Res.string.uploading)
+    val collectionDownload =
+        BuiltinPlaylist.fromId("auto:$currentType")?.takeIf { it in DownloadablePlaylists }?.let { builtin ->
+            rememberCollectionDownload(
+                item = builtin.playlist(autoPlaylistTitle(currentType)),
+                songs = songs,
+                downloadedSongIds = downloadedSongIds,
+                onOpenQueue = onOpenDownloadQueue,
+            )
+        }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -889,6 +901,7 @@ fun AutoPlaylistScreen(
                 PlaylistContent(
                     selectionActive = selection.active,
                     onMoreOptions = { showCollectionMenu = true },
+                    download = collectionDownload,
                     playlist =
                         PlaylistItem(
                             id = currentType,
