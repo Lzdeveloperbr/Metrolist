@@ -55,6 +55,7 @@ import com.metrolist.shared.db.loadOfflineAlbum
 import com.metrolist.shared.db.loadOfflineArtist
 import com.metrolist.shared.db.loadOfflinePlaylist
 import com.metrolist.shared.db.removeUnavailableRemotePlaylist
+import com.metrolist.shared.db.searchLibrary
 import com.metrolist.shared.db.searchOfflineMedia
 import com.metrolist.shared.db.storeAlbumPage
 import com.metrolist.shared.db.syncYouTubeHistory
@@ -1852,6 +1853,12 @@ class YouTubeRepository(
             ),
         )
     }
+
+    /** The playlists and songs that the user keeps, for [query]. */
+    suspend fun searchLibrary(
+        query: String,
+        withAccountPlaylists: Boolean,
+    ): List<YTItem> = BlockedContent.filterItems(databaseProvider()?.searchLibrary(query, withAccountPlaylists).orEmpty())
 
     suspend fun getSearchSummary(
         query: String,

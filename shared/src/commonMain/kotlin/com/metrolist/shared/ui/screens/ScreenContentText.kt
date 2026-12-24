@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.forgotten_favorites
 import com.metrolist.shared.generated.resources.grid_view
 import com.metrolist.shared.generated.resources.history_sort_listening_time
 import com.metrolist.shared.generated.resources.home_unavailable
+import com.metrolist.shared.generated.resources.in_your_library
 import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.library_cached_songs
 import com.metrolist.shared.generated.resources.library_empty
@@ -355,6 +356,7 @@ fun searchContentText() =
         search = stringResource(Res.string.search),
         suggestions = stringResource(Res.string.suggestions),
         recommended = stringResource(Res.string.recommended),
+        inYourLibrary = stringResource(Res.string.in_your_library),
         recentSearches = stringResource(Res.string.recent_searches),
         recentFromSearches = stringResource(Res.string.recent_from_searches),
         clear = stringResource(Res.string.clear),

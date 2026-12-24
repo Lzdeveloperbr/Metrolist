@@ -50,6 +50,7 @@ class SearchViewModel(
 
     private var sessionJob: Job? = null
     private val suggestionLoader = SearchSuggestionLoader(scope, repository::getSearchSuggestions, ::showSuggestions)
+    private var librarySearchJob: Job? = null
     private var searchJob: Job? = null
     private var filterJob: Job? = null
     private var loadMoreJob: Job? = null
@@ -119,6 +120,7 @@ class SearchViewModel(
         _uiState.update { queryChangeState(it, newQuery) }
         musicLinkPreviewJob?.cancel()
         val link = parseExternalMusicLink(newQuery)
+        searchLibrary(newQuery.takeIf { link == null && hasSuggestions(it) })
         when {
             link != null -> {
                 suggestionLoader.stop()
@@ -133,6 +135,32 @@ class SearchViewModel(
                 suggestionLoader.stop()
             }
         }
+    }
+
+    /** Shows what the user keeps next to the suggestions from YouTube, which need a connection. */
+    private fun searchLibrary(query: String?) {
+        librarySearchJob?.cancel()
+        if (query == null) {
+            _uiState.update { it.copy(libraryMatches = emptyList()) }
+            return
+        }
+        librarySearchJob =
+            scope.launch {
+                delay(LIBRARY_SEARCH_DELAY)
+                val matches =
+                    try {
+                        repository.searchLibrary(
+                            query,
+                            withAccountPlaylists = Settings.shared.lastLibraryRefreshAccount == currentLibraryAccountKey(),
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        PlaybackEventLog.error(PlaybackEventKind.OTHER, "LibrarySearch", "Could not search the library", e)
+                        emptyList()
+                    }
+                _uiState.update { if (it.query == query && !it.isQuerySubmitted) it.copy(libraryMatches = matches) else it }
+            }
     }
 
     private fun previewMusicLink(link: ExternalMusicLink) {
@@ -159,6 +187,7 @@ class SearchViewModel(
 
     private fun submitQuery(query: String) {
         suggestionLoader.stop()
+        librarySearchJob?.cancel()
         musicLinkPreviewJob?.cancel()
         _uiState.update {
             it.copy(
@@ -169,6 +198,7 @@ class SearchViewModel(
                 musicLinkFailed = false,
                 musicLinkTarget = null,
                 searchSuggestions = null,
+                libraryMatches = emptyList(),
                 searchSummary = null,
                 unfilteredSearchSummary = null,
                 selectedFilter = null,
@@ -719,6 +749,7 @@ class SearchViewModel(
 
     fun resetSearch() {
         suggestionLoader.stop()
+        librarySearchJob?.cancel()
         musicLinkPreviewJob?.cancel()
         searchJob?.cancel()
         filterJob?.cancel()
@@ -737,6 +768,7 @@ class SearchViewModel(
                 unfilteredResults = null,
                 selectedFilter = null,
                 searchSuggestions = null,
+                libraryMatches = emptyList(),
                 loadMoreFailed = false,
                 isSearching = false,
             )
@@ -758,6 +790,7 @@ class SearchViewModel(
     fun close() {
         sessionJob?.cancel()
         suggestionLoader.stop()
+        librarySearchJob?.cancel()
         musicLinkPreviewJob?.cancel()
         searchJob?.cancel()
         filterJob?.cancel()
@@ -784,6 +817,8 @@ class SearchViewModel(
         val recentSearchItems: List<YTItem> = emptyList(),
         val hasSearched: Boolean = false,
         val searchSuggestions: SearchSuggestions? = null,
+        /** The user's own playlists and songs for the text that is being typed. */
+        val libraryMatches: List<YTItem> = emptyList(),
         val isLoadingMore: Boolean = false,
         val searchFailed: Boolean = false,
         /** The failed search was a Spotify or Apple Music link that could not be read. */
@@ -845,6 +880,8 @@ fun isCurrentSearchRequest(
 
 /** Waits for a link typed by hand to be complete. */
 private val MUSIC_LINK_PREVIEW_DELAY = 300.milliseconds
+
+private val LIBRARY_SEARCH_DELAY = 100.milliseconds
 
 private fun hasSuggestions(query: String): Boolean = query.trim().length >= 2
 

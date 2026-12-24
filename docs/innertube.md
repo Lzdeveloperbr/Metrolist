@@ -71,6 +71,8 @@ The Spotify picker lists liked songs, playlists and saved albums. On Android, tr
 
 Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
 
+On Android and iOS, up to three playlists and four songs that the user keeps come before the suggestions. `MusicDatabase.searchLibrary` finds them without a connection and ignores accents. A title that starts with the text ranks first, and the words of the text may also name the artist or the album. Playlists of an account that is no longer signed in stay out.
+
 Desktop inline search uses the shared loader and does not start a separate preview search.
 
 ### Spotify and Apple Music links
