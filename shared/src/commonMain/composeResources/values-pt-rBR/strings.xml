@@ -575,7 +575,7 @@
     <string name="appearance_show_downloaded_playlist">Playlist de Baixados</string>
     <string name="appearance_show_top_playlist">Playlist Meu Top 100</string>
     <string name="appearance_show_uploaded_playlist">Playlist de Enviados</string>
-    <string name="appearance_show_cached_playlist">Playlist Em Cache</string>
+    <string name="appearance_show_cached_playlist">Playlist Em cache</string>
     <!-- Player Settings -->
     <string name="player_settings_title">Player e áudio</string>
     <!-- Lyrics Settings -->
@@ -1720,7 +1720,7 @@
     <string name="account_logout_confirm">Sair?</string>
     <string name="account_sign_in">Entrar</string>
     <string name="account_logout_webview_failed">Você saiu, mas não foi possível apagar os dados de login do WebView.</string>
-    <string name="account_webview_remove_failed">A página WebView de login de conta não pode ser removido.</string>
+    <string name="account_webview_remove_failed">Não foi possível remover a página de login da conta.</string>
     <string name="account_retry_cleanup">Tentar a limpeza novamente</string>
     <string name="account_login_with_token">Entrar com um token</string>
     <string name="account_login_with_token_hint">Toque para ver ou editar tokens</string>
@@ -2123,7 +2123,7 @@
     <string name="discord_sign_in_unavailable">Login do Discord indisponível</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Entrar no YouTube Music</string>
-    <string name="webview_cleanup_failed">O perfil de login WebView não pode ser removido.</string>
+    <string name="webview_cleanup_failed">Não foi possível remover o perfil de login.</string>
     <string name="clearing_signin_session">Limpando o login que ficou pela metade…</string>
     <string name="signin_cleanup_failed">Não foi possível limpar a sessão de login.</string>
     <string name="channel_switch_unavailable">Trocar de canal indisponível</string>
