@@ -115,6 +115,8 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.cancel
@@ -355,6 +357,9 @@ class YouTubeRepository(
         innerTube.cookie = cookie
     }
 
+    /** Google sends a web page to an address that it refuses, which says nothing about the session. */
+    private fun HttpResponse.isApiAnswer(): Boolean = contentType()?.match(ContentType.Application.Json) == true
+
     suspend fun getAccountInfo(publishExpiredSessionNotice: Boolean = true): AccountInfo? {
         val requestSession = innerTube.sessionSnapshot()
 
@@ -371,7 +376,7 @@ class YouTubeRepository(
             if (isExpiredYouTubeSessionResponse(
                     httpResponse.status.value,
                     innerTube.hasSapCookieAuth(requestSession),
-                    forbiddenExpiresSession = true,
+                    forbiddenExpiresSession = httpResponse.isApiAnswer(),
                 )
             ) {
                 httpResponse.bodyAsChannel().cancel()
@@ -382,7 +387,7 @@ class YouTubeRepository(
                 if (isExpiredYouTubeSessionResponse(
                         httpResponse.status.value,
                         innerTube.hasSapCookieAuth(requestSession),
-                        forbiddenExpiresSession = true,
+                        forbiddenExpiresSession = httpResponse.isApiAnswer(),
                     )
                 ) {
                     invalidateExpiredSession(requestSession, publishExpiredSessionNotice)

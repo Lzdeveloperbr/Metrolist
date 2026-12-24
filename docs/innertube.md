@@ -55,6 +55,8 @@ Tracks pages reuse the catalog visitor and continuation token without changing t
 
 Home and submitted searches distinguish HTTP failures from transport failures. InnerTube HTTP errors show the response status without connection advice; I/O failures and request timeouts keep connection advice. Other failures use a generic retry message. Home and Search retain an error category and format its text when displayed, so changing app language does not require another request. Search keeps local fallback results alongside the online error. HTTP 400 alone does not establish that the selected content country is unsupported, so these messages do not diagnose a region or change content settings.
 
+InnerTubeX empties the body of a rejected request but keeps its `Content-Length`, and Ktor then reports a length mismatch instead of the status. The shared OkHttp engine therefore drops that header from answers with a status of 400 or higher. An HTTP 403 with a web page instead of JSON is Google refusing the address, so it does not end the session.
+
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
 Spotify account imports first search with the source album in the query, then retry without it if no title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.

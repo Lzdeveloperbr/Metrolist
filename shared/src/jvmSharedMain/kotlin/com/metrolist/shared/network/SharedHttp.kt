@@ -16,6 +16,7 @@ import okhttp3.Authenticator
 import okhttp3.Call
 import okhttp3.ConnectionPool
 import okhttp3.EventListener
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -72,9 +73,22 @@ internal expect fun platformTrustManager(): X509TrustManager?
 /** Answers 407 challenges from the system proxy with the signed-in OS user, where the platform supports it. */
 internal expect fun systemProxyAuthenticator(): Authenticator
 
+/**
+ * InnerTubeX drops the body of a rejected request but keeps the length it announced. Without this, Ktor then reports a length
+ * mismatch, and nothing learns that YouTube answered with HTTP 403 or 429.
+ */
+private val rejectionWithoutLength =
+    Interceptor { chain ->
+        val response = chain.proceed(chain.request())
+        if (response.code < 400) response else response.newBuilder().removeHeader("Content-Length").build()
+    }
+
 /** Share the Ktor engine; closing a client-owned engine would shut down the shared OkHttp dispatcher. */
 val sharedHttpEngine: HttpClientEngine by lazy {
-    OkHttp.create { preconfigured = apiOkHttpClient() }
+    OkHttp.create {
+        preconfigured = apiOkHttpClient()
+        addInterceptor(rejectionWithoutLength)
+    }
 }
 
 actual fun createHttpClient(): HttpClient =
