@@ -143,6 +143,11 @@
                 <action android:name="com.lzdeveloper.batuque.action.LIBRARY" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- For the launcher shortcuts, which cannot name the activity of a debug build. -->
+            <intent-filter>
+                <action android:name="com.lzdeveloper.batuque.action.OPEN_WIDGET_TARGET" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
 
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />

@@ -8,5 +8,6 @@
 - As Músicas Curtidas do Spotify agora entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem.
 - Transferir uma playlist do Spotify de novo agora só adiciona as músicas novas, sem criar outra cópia.
 - Sem internet, a tela inicial tem um atalho para as músicas baixadas.
+- Segure o ícone do Lanfy na tela do celular para ir direto para Pesquisar, Curtidas ou Baixados.
 - O app ficou mais leve com a música tocando.
 - As telas de erro agora estão em português.
