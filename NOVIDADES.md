@@ -5,6 +5,6 @@
 - Nova opção Baixar só no Wi-Fi, em Configurações > Armazenamento.
 - Links do Spotify abrem no Lanfy: cole na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
 - A música para menos: o app pula a que não toca e avisa quando o celular fechou o Lanfy para economizar bateria.
-- Sem internet, a tela inicial leva direto às músicas baixadas.
+- Sem internet, a tela inicial leva direto às músicas baixadas, e a letra delas também fica salva.
 - Segure o ícone do Lanfy para abrir Pesquisar, Curtidas ou Baixados.
 - App mais leve, e telas de erro em português.

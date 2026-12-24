@@ -81,8 +81,8 @@ class LyricsClient(
             }
 
             LyricsProvider.LYPRIO -> {
-                val lyprio = checkNotNull(lyprioLyricsProvider) { "Lyprio is not configured" }
-                lyprio.getLyrics(title, artist, duration, album, videoId)
+                // A build without its key has no such source. A failure here would keep every search from being remembered.
+                lyprioLyricsProvider?.getLyrics(title, artist, duration, album, videoId)
             }
 
             LyricsProvider.BETTERLYRICS -> {

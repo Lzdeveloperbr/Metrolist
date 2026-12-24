@@ -75,6 +75,7 @@ class SongDownloadManager(
     private val context: Context,
     private val audioCacheManager: AudioCacheManager,
     private val database: MusicDatabase,
+    private val onDownloaded: (SongItem) -> Unit = {},
 ) {
     private val activeDownloads = ConcurrentHashMap<String, DownloadTask>()
     private val queueLock = Any()
@@ -445,19 +446,23 @@ class SongDownloadManager(
                         refusalState.value = null
                     }
                 }
-                synchronized(queueLock) {
-                    if (!task.control.isCancelled) {
-                        updateRequestLocked(song.id) {
-                            it.copy(
-                                state = DownloadQueueState.COMPLETED,
-                                downloadedBytes = task.downloadedBytes,
-                                totalBytes = task.totalBytes,
-                                updatedAt = System.currentTimeMillis(),
-                            )
+                val completed =
+                    synchronized(queueLock) {
+                        val completed = !task.control.isCancelled
+                        if (completed) {
+                            updateRequestLocked(song.id) {
+                                it.copy(
+                                    state = DownloadQueueState.COMPLETED,
+                                    downloadedBytes = task.downloadedBytes,
+                                    totalBytes = task.totalBytes,
+                                    updatedAt = System.currentTimeMillis(),
+                                )
+                            }
                         }
+                        showAggregateNotification(force = true)
+                        completed
                     }
-                    showAggregateNotification(force = true)
-                }
+                if (completed) onDownloaded(song)
             } catch (e: Exception) {
                 // A cancelled resolver flight must not cancel the queue worker while its own job is still active.
                 currentCoroutineContext().ensureActive()

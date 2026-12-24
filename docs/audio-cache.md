@@ -42,6 +42,8 @@ Download queues stay on the device and are excluded from portable settings backu
 
 Android repairs missing downloaded artwork at startup and when connectivity returns. A full database or disk defers that optional repair until the next connected startup or reconnect, logs a warning and preserves existing downloads and retained covers. Cancellation and other database failures still propagate.
 
+Android looks up the lyrics of a song after its download, one song at a time, and stores them like the lyrics of a played song. The first synced lyrics are enough, and the lookup skips the YouTube sources, because YouTube refuses the app after too many requests. Songs that already have a lyrics row are left alone. Once a day, on a connection that is not cellular, `DownloadedLyrics` catches up with up to 150 downloads that have no lyrics yet.
+
 Desktop saves pending song requests before starting transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
 
 If the desktop queue JSON is malformed, the app preserves it as a unique `download-queue-unreadable-*.json` file beside the queue and logs the filename before starting a fresh queue. Failed reads or failed preservation still block queue changes.

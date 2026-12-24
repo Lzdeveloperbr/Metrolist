@@ -42,6 +42,7 @@ import com.metrolist.android.onboarding.OnboardingManager
 import com.metrolist.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.DownloadService
+import com.metrolist.android.playback.DownloadedLyrics
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -97,8 +98,10 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -569,6 +572,16 @@ class App :
                 startupMaintenanceDue(Settings.shared.androidLastTrackedPlaylistSync, now, TRACKED_PLAYLIST_SYNC_INTERVAL_MS)
             ) {
                 if (get<SongDownloadManager>().syncTrackedPlaylists()) Settings.shared.androidLastTrackedPlaylistSync = now
+            }
+        }
+        get<CoroutineScope>().launch {
+            // The app starts first, and mobile data stays with the songs.
+            delay(LYRICS_CATCH_UP_DELAY_MS)
+            PlaybackNetworkStateStore.state.first { it.connected && !it.isCellular }
+            val now = System.currentTimeMillis()
+            if (startupMaintenanceDue(Settings.shared.androidLastLyricsCatchUp, now, LYRICS_CATCH_UP_INTERVAL_MS)) {
+                Settings.shared.androidLastLyricsCatchUp = now
+                get<DownloadedLyrics>().saveMissing()
             }
         }
         get<CoroutineScope>().launch {
