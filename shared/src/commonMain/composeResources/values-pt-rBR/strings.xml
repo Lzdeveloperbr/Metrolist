@@ -230,6 +230,8 @@
     <string name="playback_notification_channel_name">Reprodução</string>
     <!-- Settings -->
     <string name="settings">Configurações</string>
+    <string name="share_app">Compartilhar o Lanfy</string>
+    <string name="share_app_message">Eu ouço música no Lanfy. Baixe para Android: %1$s</string>
     <string name="theme_mode">Modo do tema</string>
     <string name="pure_black">Preto puro</string>
     <string name="lyrics_provided_by">Letras fornecidas por %1$s</string>

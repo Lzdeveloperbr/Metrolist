@@ -10,4 +10,5 @@
 - Links do Spotify abrem no Lanfy: cole na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
 - A música para menos: o app pula a que não toca e avisa quando o celular fechou o Lanfy para economizar bateria.
 - Segure o ícone do Lanfy para abrir Pesquisar, Curtidas ou Baixados.
+- Compartilhar o Lanfy, no menu do perfil, manda o link para um amigo baixar.
 - App mais leve, e telas de erro em português.

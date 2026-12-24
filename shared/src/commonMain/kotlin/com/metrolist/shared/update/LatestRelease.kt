@@ -7,6 +7,9 @@ import kotlinx.serialization.json.Json
 /** The repository's latest stable release; GitHub excludes drafts and prereleases from `releases/latest`. */
 const val LATEST_RELEASE_URL = "https://api.github.com/repos/Lzdeveloperbr/Metrolist/releases/latest"
 
+/** Always downloads the newest version, so people can pass it on. */
+const val LATEST_APK_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/latest/download/Lanfy.apk"
+
 @Serializable
 data class LatestRelease(
     @SerialName("tag_name") val tagName: String,

@@ -1,5 +1,6 @@
 package com.metrolist.android.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,10 +9,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.metrolist.android.utils.shareText
 import com.metrolist.shared.auth.AuthManager
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.share_app
+import com.metrolist.shared.generated.resources.share_app_message
 import com.metrolist.shared.ui.components.AccountPopupDialog
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.settings.SettingsNavigationRow
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.update.LATEST_APK_URL
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AccountMenu(
@@ -54,5 +64,19 @@ fun AccountMenu(
         },
         initialFocusRequester = initialFocusRequester,
         focusModifier = { shape -> Modifier.tvFocusHighlight(shape, outlined = true) },
+        afterMenuContent = { dismiss ->
+            val message = stringResource(Res.string.share_app_message, LATEST_APK_URL)
+            SettingsNavigationRow(
+                title = stringResource(Res.string.share_app),
+                icon = MetrolistIcons.Outlined.Share,
+                iconSize = 28.dp,
+                iconTint = MaterialTheme.colorScheme.primary,
+                trailingContent = null,
+                first = true,
+                last = true,
+                onClick = { dismiss { context.shareText(message) } },
+                focusModifier = { shape -> Modifier.tvFocusHighlight(shape, outlined = true) },
+            )
+        },
     )
 }

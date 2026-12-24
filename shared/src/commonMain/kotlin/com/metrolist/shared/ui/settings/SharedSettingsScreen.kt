@@ -1007,7 +1007,7 @@ private fun SettingsRootGroup(
 }
 
 @Composable
-internal fun SettingsNavigationRow(
+fun SettingsNavigationRow(
     title: String,
     icon: ImageVector,
     first: Boolean,
