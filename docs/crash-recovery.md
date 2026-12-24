@@ -12,7 +12,7 @@ Crash storage is independent of Room and settings. Android uses `files/crashes`,
 
 Reports record timestamp, app version, platform/device and stack trace. The store keeps the newest 50 and limits stack traces to 256 KiB of characters. It redacts credentials, authorization headers, cookie tails and signed URL queries before atomic publication. Invalid records are ignored. Files stay private until explicit sharing or upload.
 
-Crash UI and export labels use base English resources so maintainers can read reports across locales. Keep the [non-translatable crash keys](strings.md#translation-mechanics) separate from generic translated actions.
+Crash UI and export labels use base English resources so maintainers can read reports across locales. Only the Brazilian Portuguese catalog translates them. Keep the [non-translatable crash keys](strings.md#translation-mechanics) separate from generic translated actions.
 
 Every platform shows the same `CrashScreen` after a crash and the same `CrashLogsScreen` for saved reports, both in `CrashTheme`. They must stay independent of settings, Room and Koin, because any of those can be the cause of the crash. Android 12 and newer use the wallpaper colors, and everything else uses the default theme color.
 

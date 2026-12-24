@@ -36,7 +36,7 @@ Run `python3 scripts/generate_crowdin_processor.py` from the updated checkout an
 
 Keep placeholders, command syntax and locale text intact. Do not copy English into translated catalogs. Preserve non-breaking spaces in existing separators and measurement units.
 
-Crash UI and report/export labels intentionally use English. Set `translatable="false"` on `crash_*` and `database_downgrade` in the base catalog; leave locale catalogs to Crowdin. Use crash-specific actions instead of changing translated generic actions. The validator rejects translated crash keys and excludes non-translatable keys from missing-key reports.
+Crash UI and report/export labels intentionally use English. Set `translatable="false"` on `crash_*` and `database_downgrade` in the base catalog; leave locale catalogs to Crowdin. Use crash-specific actions instead of changing translated generic actions. The validator rejects translated crash keys and excludes non-translatable keys from missing-key reports. Lanfy makes one exception: its Brazilian Portuguese catalog is maintained by hand and translates the crash UI too. Crash logs themselves stay in English.
 
 Imported catalogs retain source headers and the [attribution notice](translation-attribution.md). Builds read shared catalogs directly; there is no upstream translation-import step.
 
