@@ -1,13 +1,10 @@
-- Suas playlists agora ficam no topo da tela inicial, como no Spotify. A última que você abriu vem primeiro, e dá para esconder em Configurações > Conteúdo > Início e biblioteca.
-- Downloads que se resolvem sozinhos: a música que falha entra de novo na fila. Se o YouTube parar de liberar downloads por um tempo, a fila espera, mostra a hora da próxima tentativa e continua.
-- Se o Android interromper os downloads, eles continuam quando você abre o app.
-- Nova opção em Configurações > Armazenamento: Baixar só no Wi-Fi, para não gastar seus dados móveis.
-- Quando uma música não pode tocar, o app pula para a próxima em vez de parar.
-- Se o celular fechar o Lanfy no meio da música para economizar bateria, o app avisa e resolve com um toque. A opção também fica em Configurações > Player e áudio.
-- Links do Spotify abrem no Lanfy: cole o link na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
-- As Músicas Curtidas do Spotify agora entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem.
-- Transferir uma playlist do Spotify de novo agora só adiciona as músicas novas, sem criar outra cópia.
-- Sem internet, a tela inicial tem um atalho para as músicas baixadas.
-- Segure o ícone do Lanfy na tela do celular para ir direto para Pesquisar, Curtidas ou Baixados.
-- O app ficou mais leve com a música tocando.
-- As telas de erro agora estão em português.
+- Suas playlists agora ficam no topo da tela inicial, como no Spotify. A última que você abriu vem primeiro.
+- As Músicas Curtidas do Spotify entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem. Se você já transferiu, transfira de novo: as que já foram encontradas entram na hora.
+- Transferir uma playlist de novo só adiciona as músicas novas, sem criar outra cópia.
+- Downloads que se resolvem sozinhos: a música que falha volta para a fila e o app tenta de novo depois. Se o Android interromper, eles continuam quando você abre o app.
+- Nova opção Baixar só no Wi-Fi, em Configurações > Armazenamento.
+- Links do Spotify abrem no Lanfy: cole na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
+- A música para menos: o app pula a que não toca e avisa quando o celular fechou o Lanfy para economizar bateria.
+- Sem internet, a tela inicial leva direto às músicas baixadas.
+- Segure o ícone do Lanfy para abrir Pesquisar, Curtidas ou Baixados.
+- App mais leve, e telas de erro em português.
