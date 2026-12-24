@@ -117,6 +117,7 @@ class SpotifyImportManager(
                 image = playlist.image,
                 tracks = importTracks,
                 reachedTrackLimit = tracks.size > MAX_IMPORT_TRACKS,
+                isLikedSongs = playlist.source == PlaylistSource.LIKED_SONGS,
             )
         }
 
@@ -301,6 +302,7 @@ class SpotifyImportManager(
         val image: String?,
         val tracks: List<ImportTrack>,
         val reachedTrackLimit: Boolean,
+        val isLikedSongs: Boolean = false,
     )
 
     data class LoadedPlaylists(

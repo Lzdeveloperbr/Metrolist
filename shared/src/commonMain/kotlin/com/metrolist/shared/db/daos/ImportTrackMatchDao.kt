@@ -16,6 +16,9 @@ interface ImportTrackMatchDao {
         provider: String,
     ): List<ImportTrackMatch>
 
+    @Query("SELECT * FROM import_track_match WHERE provider = :provider")
+    suspend fun importTrackMatches(provider: String): List<ImportTrackMatch>
+
     @Query(
         "SELECT * FROM playlist WHERE name = :name COLLATE NOCASE AND isEditable = 1 AND id IN (SELECT playlistId FROM import_track_match WHERE provider = :provider)",
     )

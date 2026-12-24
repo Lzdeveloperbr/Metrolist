@@ -906,17 +906,19 @@ object SongLikeState {
             }
         }
 
-    internal fun captureLikeImporter(): (List<SongItem>) -> Unit {
+    /** Returns a function that adds the new likes of an import. New ones go above those of [importedIds] that were liked before. */
+    internal fun captureLikeImporter(importedIds: Set<String> = emptySet()): (List<SongItem>) -> Unit {
         val owner =
             remoteSyncGate.withLock {
                 activateOrderAccount()
                 importOwner
             }
-        return { songs -> appendLikes(songs, owner) }
+        return { songs -> appendLikes(songs, importedIds, owner) }
     }
 
     private fun appendLikes(
         songs: List<SongItem>,
+        importedIds: Set<String>,
         owner: Any,
     ) = remoteSyncGate.withLock {
         activateOrderAccount()
@@ -928,7 +930,8 @@ object SongLikeState {
         if (toAdd.isNotEmpty()) {
             successfulRefresh = null
             voteRevision.incrementAndGet()
-            currentList.addAll(toAdd)
+            val firstKnown = currentList.indexOfFirst { it.id in importedIds }
+            currentList.addAll(if (firstKnown >= 0) firstKnown else currentList.size, toAdd)
             updateLikedSongs(currentList, existingIds)
             toAdd.forEach { removeDislike(it.id, sync = false) }
             saveLikedSongs()

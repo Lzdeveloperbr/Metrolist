@@ -6,11 +6,13 @@ import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
+import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.importErrorKey
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -29,6 +31,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import java.nio.file.Files
+import java.util.Collections
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -142,6 +145,45 @@ class PlaylistCopyImportTest {
                 assertEquals(listOf("song-1"), database.dao().playlistSongMaps(error.playlist.id, 0).map { it.songId })
             } finally {
                 Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun likedSongsImportedAgainOnlySearchAndAddTheNewOnes() =
+        runBlocking {
+            val path = Files.createTempFile("liked-songs", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val searches = Collections.synchronizedList(mutableListOf<String>())
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        val query = body.getValue("query").jsonPrimitive.content
+                        searches += query
+                        respond(playlist(listOf(query)), headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            SongLikeState.refreshFromSettings()
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                for (titles in listOf(listOf("first", "second"), listOf("newest", "first", "second"))) {
+                    val tracks = titles.map { PlaylistImportManager.CsvTrack(it, "", null) }
+                    val destination = PlaylistImportManager.Destination.Favorites
+                    val result = UnifiedPlaylistImporter.executeImport(manager, "Liked", tracks, destination, ImportSourceType.SPOTIFY) {}
+                    assertTrue(result.isSuccess)
+                    assertEquals(titles, SongLikeState.likedSongs.value.map(SongItem::id))
+                }
+                assertEquals(listOf("first", "newest", "second"), searches.sorted())
+            } finally {
+                Settings.replaceSharedForTest(null)
+                SongLikeState.refreshFromSettings()
                 tube.close()
                 client.close()
                 database.close()

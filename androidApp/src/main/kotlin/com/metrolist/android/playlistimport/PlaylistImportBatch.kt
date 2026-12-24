@@ -27,6 +27,7 @@ internal fun preparePlaylistBatch(
             source = source,
             provider = provider,
             coverUrl = playlist.image,
+            isLikedSongs = playlist.isLikedSongs,
         )
     }
 

@@ -57,6 +57,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.clear
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.import_action_start
+import com.metrolist.shared.generated.resources.import_liked_songs_destination
 import com.metrolist.shared.generated.resources.import_playlist_already_transferred
 import com.metrolist.shared.generated.resources.import_provider_spotify
 import com.metrolist.shared.generated.resources.import_review_playlists
@@ -187,9 +188,15 @@ internal fun SpotifyPlaylistPickerSheet(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            if (playlist.name.trim().lowercase() in importedNames) {
+                            val note =
+                                when {
+                                    playlist.source == PlaylistSource.LIKED_SONGS -> Res.string.import_liked_songs_destination
+                                    playlist.name.trim().lowercase() in importedNames -> Res.string.import_playlist_already_transferred
+                                    else -> null
+                                }
+                            if (note != null) {
                                 Text(
-                                    stringResource(Res.string.import_playlist_already_transferred),
+                                    stringResource(note),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
@@ -216,6 +223,10 @@ internal fun SpotifyPlaylistPickerSheet(
         }
     }
 }
+
+/** A single playlist still has to choose its destination, unless it holds the liked songs. */
+internal val List<SpotifyImportManager.LoadedPlaylist>.startImportAtOnce: Boolean
+    get() = size > 1 || any { it.isLikedSongs }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -354,8 +365,7 @@ internal fun SpotifyPlaylistPreviewSheet(
             }
         }
         HorizontalDivider()
-        // A single playlist still has to choose its destination, so only several playlists start importing from here.
-        val startsImport = playlists.size > 1
+        val startsImport = playlists.startImportAtOnce
         if (startsImport) ImportDownloadOption(checked = downloadSongs, onCheckedChange = onDownloadSongsChange)
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

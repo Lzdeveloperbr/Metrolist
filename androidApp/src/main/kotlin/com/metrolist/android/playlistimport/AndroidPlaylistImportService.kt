@@ -203,7 +203,11 @@ object AndroidPlaylistImportTransfer {
             val result =
                 executePlaylistBatch(playlists, title, update) { data, onStateUpdate ->
                     val target =
-                        manager.earlierImport(data, usedPlaylistIds)?.let(PlaylistImportManager.Destination::EXISTING) ?: destination
+                        if (data.isLikedSongs) {
+                            PlaylistImportManager.Destination.Favorites
+                        } else {
+                            manager.earlierImport(data, usedPlaylistIds)?.let(PlaylistImportManager.Destination::EXISTING) ?: destination
+                        }
                     UnifiedPlaylistImporter.executeImport(
                         manager = manager,
                         title = data.title,

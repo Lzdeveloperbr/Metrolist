@@ -81,6 +81,7 @@ import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPickerSheet
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPreviewSheet
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
+import com.metrolist.android.spotifyimport.startImportAtOnce
 import com.metrolist.android.ui.component.TaskBottomSheet
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.utils.displayName
@@ -1549,7 +1550,7 @@ fun BackupRestoreScreen(
                 },
                 onContinue = continueImport@{
                     showSpotifyPreviewSheet = false
-                    if (loaded.size > 1) {
+                    if (loaded.startImportAtOnce) {
                         confirmImport(ImportSourceType.SPOTIFY) { startBatchImport(loaded, spotifySource, ImportSourceType.SPOTIFY) }
                         return@continueImport
                     }
@@ -1648,7 +1649,7 @@ fun BackupRestoreScreen(
                 },
                 onContinue = continueImport@{
                     showAppleMusicPreviewSheet = false
-                    if (loaded.size > 1) {
+                    if (loaded.startImportAtOnce) {
                         confirmImport(ImportSourceType.APPLE_MUSIC) {
                             startBatchImport(loaded, appleMusicSource, ImportSourceType.APPLE_MUSIC)
                         }

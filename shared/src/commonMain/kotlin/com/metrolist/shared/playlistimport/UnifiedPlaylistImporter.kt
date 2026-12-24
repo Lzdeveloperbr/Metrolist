@@ -42,6 +42,7 @@ data class ImportedPlaylistData(
     val sourcePlaylistCount: Int = 1,
     val sourceYouTubePlaylistId: String? = null,
     val coverUrl: String? = null,
+    val isLikedSongs: Boolean = false,
 )
 
 sealed interface ImportProgressState {

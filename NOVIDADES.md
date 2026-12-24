@@ -5,6 +5,7 @@
 - Quando uma música não pode tocar, o app pula para a próxima em vez de parar.
 - Se o celular fechar o Lanfy no meio da música para economizar bateria, o app avisa e resolve com um toque. A opção também fica em Configurações > Player e áudio.
 - Links do Spotify abrem no Lanfy: cole o link na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
+- As Músicas Curtidas do Spotify agora entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem.
 - Transferir uma playlist do Spotify de novo agora só adiciona as músicas novas, sem criar outra cópia.
 - Sem internet, a tela inicial tem um atalho para as músicas baixadas.
 - O app ficou mais leve com a música tocando.
