@@ -66,7 +66,10 @@ internal fun noteOpenedPlaylist(id: String) {
     Settings.shared.recentPlaylistIds = recent.distinct().take(MAX_RECENT_PLAYLISTS).joinToString(",")
 }
 
-private fun recentPlaylistIds(): List<String> = Settings.shared.recentPlaylistIds.split(",").filter(String::isNotEmpty)
+private fun recentPlaylistIds(): List<String> =
+    Settings.shared.recentPlaylistIds
+        .split(",")
+        .filter(String::isNotEmpty)
 
 /** The user's playlists for the top of the home screen: the last opened ones first, then the newest. */
 @OptIn(ExperimentalCoroutinesApi::class)
