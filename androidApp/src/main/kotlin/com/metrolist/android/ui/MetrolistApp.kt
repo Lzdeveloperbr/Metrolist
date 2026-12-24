@@ -180,7 +180,6 @@ import com.metrolist.android.playback.ListenTogetherPlaybackRequest
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
 import com.metrolist.android.ui.component.FloatingTopAppBar
@@ -1633,7 +1632,7 @@ fun MetrolistApp(
                                                         }
                                                     }
                                                     if (displayedTopBarRoute == Screen.Library &&
-                                                        downloadRequests.any { it.state.isRunnable }
+                                                        downloadRequests.any { it.isPending }
                                                     ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,

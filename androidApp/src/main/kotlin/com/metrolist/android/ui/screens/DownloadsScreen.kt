@@ -78,6 +78,7 @@ import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -325,8 +326,13 @@ private fun DownloadQueueRow(
     val songId = request.song.id
     val storageFull = request.lastError == DownloadFailureCode.STORAGE_FULL.name
     val network by PlaybackNetworkStateStore.state.collectAsStateWithLifecycle()
-    Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        AsyncImage(
+            url = request.song.thumbnail,
+            modifier = Modifier.size(48.dp),
+            shape = MaterialTheme.shapes.small,
+        )
+        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 request.song.title,
                 style = MaterialTheme.typography.bodyMedium,
@@ -365,16 +371,18 @@ private fun DownloadQueueRow(
                         )
                     }
                 }
+            val failed = request.state == DownloadQueueState.FAILED || storageFull
+            val artists = request.song.artists.joinToString { it.name }
             Text(
-                status,
+                if (failed || artists.isBlank()) status else "$status • $artists",
                 style = MaterialTheme.typography.bodySmall,
                 color =
-                    if (request.state == DownloadQueueState.FAILED || storageFull) {
+                    if (failed) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                maxLines = 2,
+                maxLines = if (failed) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (request.state == DownloadQueueState.RUNNING) {
