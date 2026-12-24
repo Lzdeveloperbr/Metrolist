@@ -1371,7 +1371,7 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.PlaylistImport -> {
-                                navigator.navigate(Screen.PlaylistImport())
+                                navigator.navigate(Screen.PlaylistImport(destination.openSpotify))
                                 destination.resultMessage?.let { message ->
                                     coroutineScope.launch { snackbarHostState.showSnackbar(message) }
                                 }
@@ -2388,6 +2388,7 @@ sealed class IncomingDestination {
 
     data class PlaylistImport(
         val resultMessage: String?,
+        val openSpotify: Boolean,
     ) : IncomingDestination()
 
     object ListenTogetherRoom : IncomingDestination()
@@ -2489,7 +2490,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
 
         MainActivity.ACTION_PLAYLIST_IMPORT -> {
-            IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
+            IncomingDestination.PlaylistImport(
+                resultMessage = getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE),
+                openSpotify = getBooleanExtra(MainActivity.EXTRA_IMPORT_OPEN_SPOTIFY, false),
+            )
         }
 
         MainActivity.ACTION_DOWNLOADS -> {

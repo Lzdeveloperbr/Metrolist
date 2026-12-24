@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SEARCH = "com.lzdeveloper.batuque.action.SEARCH"
         const val ACTION_PLAYLIST_IMPORT = "com.lzdeveloper.batuque.action.PLAYLIST_IMPORT"
         const val EXTRA_IMPORT_RESULT_MESSAGE = "import_result_message"
+        const val EXTRA_IMPORT_OPEN_SPOTIFY = "import_open_spotify"
         const val ACTION_DOWNLOADS = "com.lzdeveloper.batuque.action.DOWNLOADS"
         const val ACTION_DOWNLOADS_CANCEL_ALL = "com.lzdeveloper.batuque.action.DOWNLOADS_CANCEL_ALL"
         const val ACTION_LISTEN_TOGETHER = "com.lzdeveloper.batuque.action.LISTEN_TOGETHER"
@@ -129,6 +130,9 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_WIDGET_TARGET = "com.lzdeveloper.batuque.action.OPEN_WIDGET_TARGET"
         const val EXTRA_WIDGET_TARGET_TYPE = "widget_target_type"
         const val EXTRA_WIDGET_TARGET_ID = "widget_target_id"
+
+        /** Opens the playlist imports with the options for Spotify. */
+        private fun spotifyTransferIntent(): Intent = Intent(ACTION_PLAYLIST_IMPORT).putExtra(EXTRA_IMPORT_OPEN_SPOTIFY, true)
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -365,6 +369,7 @@ class MainActivity : ComponentActivity() {
                                         incomingIntentState.value =
                                             when (destination) {
                                                 OnboardingDestination.HOME -> incomingIntentState.value
+                                                OnboardingDestination.SPOTIFY_TRANSFER -> spotifyTransferIntent()
                                                 OnboardingDestination.LOGIN -> Intent(ACTION_LOGIN)
                                                 OnboardingDestination.BACKUP_RESTORE -> Intent(ACTION_BACKUP_RESTORE)
                                             }

@@ -375,6 +375,7 @@ internal fun OnboardingScreen(
                 } else {
                     emptyList()
                 },
+            onTransferSpotify = { onComplete(sendCrashReports, OnboardingDestination.SPOTIFY_TRANSFER) },
             onLogin = { onComplete(sendCrashReports, OnboardingDestination.LOGIN) },
             onRestore = { onComplete(sendCrashReports, OnboardingDestination.BACKUP_RESTORE) },
         )
