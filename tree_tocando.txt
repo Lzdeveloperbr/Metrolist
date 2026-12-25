@@ -1,0 +1,139 @@
+Attributes: Application, 0x113f2c000, pid: 9215, label: 'Lanfy'
+Element subtree:
+ →Application, 0x113f2c000, pid: 9215, label: 'Lanfy'
+    Window (Main), 0x113f2c140, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x113f2c280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x113f2c3c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x113f2c500, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x113f2c640, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x113f2c780, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x113f2cb40, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x113f2cc80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x113f2c8c0, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x113f2ca00, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x113f2cf00, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x113f2d040, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x113f2d180, {{0.0, 0.0}, {24.7, 24.7}}
+                      Other, 0x113f2d2c0, {{0.0, 0.0}, {402.0, 768.0}}
+                      Other, 0x113f2d400, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x113f2d540, {{0.0, 0.0}, {402.0, 768.0}}
+                      Other, 0x113f2d680, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x113f2d7c0, {{0.0, 62.0}, {402.0, 700.0}}
+                      Other, 0x113f2d900, {{16.0, 64.0}, {370.0, 56.0}}
+                      TextView, 0x113f2da40, {{16.0, 64.0}, {370.0, 56.0}}, label: 'Pesquisar', value: Sugestões abaixo
+                        Other, 0x113f2db80, {{68.0, 80.3}, {266.0, 23.7}}
+                      Button, 0x113f2dcc0, {{20.0, 68.0}, {48.0, 48.0}}, label: 'Voltar'
+                        Image, 0x113f2de00, {{32.0, 80.0}, {24.0, 24.0}}, label: 'Voltar'
+                      Button, 0x113f2df40, {{334.0, 68.0}, {48.0, 48.0}}, label: 'Limpar'
+                        Image, 0x113f2e080, {{346.0, 80.0}, {24.0, 24.0}}, label: 'Limpar'
+                      Other, 0x113f2e1c0, {{0.0, 122.0}, {402.0, 640.0}}
+                      Other, 0x113f2e300, {{0.0, 122.0}, {402.0, 640.0}}
+                        Other, 0x113f2e440, {{0.0, 134.0}, {402.0, 48.0}}
+                          Button, 0x113f2e580, {{18.0, 134.0}, {58.3, 48.0}}, label: 'Tudo, chip', Selected
+                          Button, 0x113f2e6c0, {{84.3, 134.0}, {67.0, 48.0}}, label: 'Faixas, chip'
+                          Button, 0x113f2e800, {{159.3, 134.0}, {71.0, 48.0}}, label: 'Vídeos, chip'
+                          Button, 0x113f2e940, {{238.3, 134.0}, {71.3, 48.0}}, label: 'Álbuns, chip'
+                          Button, 0x113f2ea80, {{317.7, 134.0}, {77.7, 48.0}}, label: 'Artistas, chip'
+                          Button, 0x113f2ebc0, {{403.3, 142.0}, {173.7, 32.0}}, label: 'Playlists em destaque, chip'
+                          Button, 0x113f2ed00, {{585.0, 142.0}, {190.0, 32.0}}, label: 'Playlists da comunidade, chip'
+                          Button, 0x113f2ee40, {{783.0, 142.0}, {87.3, 32.0}}, label: 'Podcasts, chip'
+                          Button, 0x113f2ef80, {{878.3, 142.0}, {90.3, 32.0}}, label: 'Episódios, chip'
+                          Button, 0x113f2f0c0, {{976.7, 142.0}, {64.3, 32.0}}, label: 'Perfis, chip'
+                        Other, 0x113f2f200, {{0.0, 182.0}, {402.0, 252.0}}
+                        StaticText, 0x113f2f340, {{16.0, 202.0}, {246.3, 32.0}}, label: 'Melhores resultados'
+                        Other, 0x113f2f480, {{8.0, 254.0}, {386.0, 180.0}}
+                        Other, 0x113f2f5c0, {{8.0, 254.0}, {386.0, 180.0}}
+                        Other, 0x113f2f700, {{8.0, 254.0}, {386.0, 180.0}}
+                        Other, 0x113f2f840, {{8.0, 254.0}, {386.0, 180.0}}
+                        Button, 0x113f2f980, {{16.0, 262.0}, {370.0, 112.0}}, label: 'I Cried And No One Noticed, Música,  • , edivieira,  • 2:23'
+                          Other, 0x113f2fac0, {{24.0, 278.0}, {80.0, 80.0}}
+                            Other, 0x113f2fc00, {{24.0, 278.0}, {80.0, 80.0}}
+                          StaticText, 0x113f2fd40, {{120.0, 296.7}, {210.0, 26.3}}, label: 'I Cried And No One Noticed'
+                          StaticText, 0x113f2fe80, {{120.0, 323.0}, {48.3, 16.7}}, label: 'Música'
+                          StaticText, 0x113d47700, {{168.3, 323.0}, {15.3, 16.7}}, label: ' • '
+                          StaticText, 0x113d44140, {{183.7, 323.0}, {58.0, 16.7}}, label: 'edivieira'
+                          StaticText, 0x113d44a00, {{241.7, 323.0}, {46.3, 16.7}}, label: ' • 2:23'
+                        Button, 0x113d448c0, {{330.0, 294.0}, {48.0, 48.0}}, label: 'Mais opções'
+                          Image, 0x113d47200, {{342.0, 306.0}, {24.0, 24.0}}, label: 'Mais opções'
+                        Button, 0x113d44b40, {{32.0, 376.0}, {163.0, 48.0}}, label: 'Reproduzir'
+                          StaticText, 0x113d475c0, {{87.3, 391.7}, {78.7, 16.7}}, label: 'Reproduzir'
+                        Button, 0x113d461c0, {{207.0, 376.0}, {163.0, 48.0}}, label: 'Salvar'
+                          StaticText, 0x113d45180, {{279.3, 391.7}, {44.7, 16.7}}, label: 'Salvar'
+                        Other, 0x113d45040, {{0.0, 458.0}, {402.0, 304.0}}
+                        StaticText, 0x113d47340, {{16.0, 478.0}, {85.7, 32.0}}, label: 'Música'
+                        Button, 0x113d44000, {{8.0, 530.0}, {386.0, 56.0}}, label: 'he Camera Recorded Someone I Never Saw, edivieira'
+                          Other, 0x113d443c0, {{16.0, 534.0}, {48.0, 48.0}}
+                            Other, 0x113d44280, {{16.0, 534.0}, {48.0, 48.0}}
+                          StaticText, 0x113d45cc0, {{76.0, 543.3}, {262.0, 16.7}}, label: 'he Camera Recorded Someone I Never Saw'
+                          StaticText, 0x113d47480, {{76.0, 560.0}, {49.7, 13.0}}, label: 'edivieira'
+                        Button, 0x113d46080, {{338.0, 534.0}, {48.0, 48.0}}, label: 'Mais opções'
+                          Image, 0x113d45900, {{350.0, 546.0}, {24.0, 24.0}}, label: 'Mais opções'
+                        Button, 0x113d45a40, {{8.0, 594.0}, {386.0, 56.0}}, label: 'What The Security Camera Revealed, edivieira'
+                          Other, 0x113d457c0, {{16.0, 598.0}, {48.0, 48.0}}
+                            Other, 0x113d45b80, {{16.0, 598.0}, {48.0, 48.0}}
+                          StaticText, 0x113d45680, {{76.0, 607.3}, {254.7, 16.7}}, label: 'What The Security Camera Revealed'
+                          StaticText, 0x113d45400, {{76.0, 624.0}, {49.7, 13.0}}, label: 'edivieira'
+                        Button, 0x113d45e00, {{338.0, 598.0}, {48.0, 48.0}}, label: 'Mais opções'
+                          Image, 0x113d46bc0, {{350.0, 610.0}, {24.0, 24.0}}, label: 'Mais opções'
+                        Button, 0x113d45540, {{8.0, 658.0}, {386.0, 56.0}}, label: 'Evidências, Chitãozinho & Xororó'
+                          Other, 0x113d45f40, {{16.0, 662.0}, {48.0, 36.0}}
+                            Other, 0x113d46d00, {{16.0, 662.0}, {48.0, 36.0}}
+                          StaticText, 0x113d470c0, {{76.0, 671.3}, {75.0, 16.7}}, label: 'Evidências'
+                          StaticText, 0x113d46800, {{76.0, 688.0}, {123.0, 10.0}}, label: 'Chitãozinho & Xororó'
+                        Button, 0x113d46940, {{338.0, 662.0}, {48.0, 36.0}}, label: 'Mais opções'
+                          Image, 0x113d44f00, {{350.0, 674.0}, {24.0, 24.0}}, label: 'Mais opções'
+                        Button, 0x113d466c0, {{8.0, 722.0}, {386.0, 46.0}}, label: 'Evidências (Ao vivo), César Menotti & Fabiano', value: Faixa atual, pausada
+                          Other, 0x113d46580, {{16.0, 726.0}, {48.0, 44.0}}
+                            Other, 0x113d46300, {{16.0, 726.0}, {48.0, 44.0}}
+                              Other, 0x113d46440, {{16.0, 726.0}, {48.0, 44.0}}
+                          StaticText, 0x113d44c80, {{76.0, 735.3}, {141.3, 16.7}}, label: 'Evidências (Ao vivo)'
+                          StaticText, 0x113d44dc0, {{76.0, 752.0}, {141.7, 10.0}}, label: 'César Menotti & Fabiano'
+                        Button, 0x113d46a80, {{338.0, 726.0}, {48.0, 44.0}}, label: 'Mais opções'
+                          Image, 0x113d452c0, {{350.0, 738.0}, {24.0, 24.0}}, label: 'Mais opções'
+                        Button, 0x113d47c00, {{8.0, 786.0}, {386.0, 56.0}}
+                        Button, 0x113d47e80, {{342.0, 794.0}, {40.0, 40.0}}
+                        Button, 0x113d47d40, {{8.0, 850.0}, {386.0, 56.0}}
+                        Button, 0x113d44780, {{342.0, 858.0}, {40.0, 40.0}}
+                        StaticText, 0x113d46e40, {{16.0, 950.0}, {69.3, 32.0}}, label: 'Vídeo'
+                      Other, 0x113d46f80, {{12.0, 698.0}, {378.0, 64.0}}
+                      Other, 0x113d47ac0, {{0.0, 698.0}, {402.0, 64.0}}
+                      Button, 0x113d47840, {{12.0, 698.0}, {378.0, 64.0}}, label: 'Evidências (Ao vivo), Anterior, Reproduzir, Próximo, César Menotti & Fabiano'
+                        Other, 0x113d47980, {{20.0, 706.0}, {48.0, 48.0}}
+                          Other, 0x102e63340, {{20.0, 706.0}, {48.0, 48.0}}
+                            Other, 0x102e63200, {{20.0, 706.0}, {48.0, 48.0}}
+                        StaticText, 0x102e63e80, {{78.0, 713.3}, {144.7, 18.0}}, label: 'Evidências (Ao vivo)'
+                        Other, 0x102e63980, {{254.0, 706.0}, {124.0, 48.0}}
+                          Button, 0x102e63700, {{248.0, 706.0}, {44.0, 48.0}}, label: 'Anterior', Disabled
+                            Image, 0x102e63c00, {{261.0, 719.0}, {22.0, 22.0}}, label: 'Anterior'
+                          Button, 0x102e63d40, {{292.0, 706.0}, {44.0, 48.0}}, label: 'Reproduzir'
+                            Image, 0x102e63840, {{305.0, 719.0}, {22.0, 22.0}}, label: 'Reproduzir'
+                          Button, 0x102e63ac0, {{336.0, 706.0}, {48.0, 48.0}}, label: 'Próximo', Disabled
+                            Image, 0x102e635c0, {{349.0, 719.0}, {22.0, 22.0}}, label: 'Próximo'
+                        StaticText, 0x102e63480, {{78.0, 731.3}, {150.7, 15.7}}, label: 'César Menotti & Fabiano'
+                      Other, 0x113830140, {{0.0, 768.0}, {402.0, 106.0}}
+                      Other, 0x113830f00, {{0.0, 768.0}, {402.0, 72.0}}
+                      Button, 0x113832a80, {{0.0, 776.0}, {134.0, 64.0}}, label: 'Início'
+                        Other, 0x113832800, {{43.0, 774.0}, {48.0, 48.0}}
+                        Other, 0x113832940, {{39.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x1138308c0, {{43.0, 774.0}, {48.0, 48.0}}
+                        StaticText, 0x113830500, {{50.0, 818.0}, {34.0, 16.0}}, label: 'Início'
+                      Button, 0x113830b40, {{134.0, 776.0}, {134.0, 64.0}}, label: 'Pesquisar', Selected
+                        Other, 0x113833700, {{173.0, 774.0}, {56.0, 44.0}}
+                        Other, 0x113833c00, {{173.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x113833200, {{177.0, 774.0}, {48.0, 48.0}}
+                        StaticText, 0x113831e00, {{170.0, 818.0}, {61.7, 16.0}}, label: 'Pesquisar'
+                      Button, 0x113830000, {{268.0, 776.0}, {134.0, 64.0}}, label: 'Biblioteca'
+                        Other, 0x113833d40, {{311.0, 774.0}, {48.0, 44.0}}
+                        Other, 0x113830280, {{307.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x113833980, {{311.0, 774.0}, {48.0, 48.0}}
+                        StaticText, 0x113833ac0, {{303.7, 818.0}, {62.7, 16.0}}, label: 'Biblioteca'
+    Window, 0x113833840, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1138330c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x113832f80, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x113f2c000, pid: 9215, label: 'Lanfy'
+Query chain:
+ →Find: Application 'com.lzdeveloper.lanfy'
+  Output: {
+    Application, 0x113833e80, pid: 9215, label: 'Lanfy'
+  }

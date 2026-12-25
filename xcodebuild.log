@@ -1,0 +1,883 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test -project Drive.xcodeproj -scheme Drive -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -derivedDataPath /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T//drive
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'Drive' in project 'Drive'
+        ➜ Explicit dependency on target 'Host' in project 'Drive'
+    Target 'Host' in project 'Drive' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 450bf735a72e5b8e28d8cdbc5223fe2a
+Build description path: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/XCBuildData/450bf735a72e5b8e28d8cdbc5223fe2a.xcbuilddata
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive-e98a634814b808c88d065413a88c0899-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive-e98a634814b808c88d065413a88c0899-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive/Drive.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/empty-Host.plist (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/empty-Host.plist
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_const_extract_protocols.json (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_const_extract_protocols.json
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftFileList (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftConstValuesFileList (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.LinkFileList (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.LinkFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-OutputFileMap.json (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-OutputFileMap.json
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.hmap (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyStaticMetadataFileList (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyMetadataFileList (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyMetadataFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-project-headers.hmap (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-project-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-own-target-headers.hmap (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-own-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-generated-files.hmap (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-generated-files.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-target-headers.hmap (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-non-framework-target-headers.hmap (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-DebugDylibPath-normal-arm64.txt (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-DebugDylibInstallName-normal-arm64.txt (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/Entitlements-Simulated.plist (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/empty-Drive.plist (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/empty-Drive.plist
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/ProductTypeInfoPlistAdditions.plist (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_const_extract_protocols.json (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_const_extract_protocols.json
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftFileList (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftConstValuesFileList (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.LinkFileList (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.LinkFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-OutputFileMap.json (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-OutputFileMap.json
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.hmap (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyStaticMetadataFileList (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyMetadataFileList (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyMetadataFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-project-headers.hmap (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-project-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-own-target-headers.hmap (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-own-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-generated-files.hmap (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-generated-files.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-target-headers.hmap (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-non-framework-target-headers.hmap (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/Entitlements-Simulated.plist (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/Entitlements-Simulated.plist
+
+MkDir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /bin/mkdir -p /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app
+
+MkDir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /bin/mkdir -p /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest
+
+ProcessProductPackaging "" /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.teste.lanfy.Host";
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent
+
+ProcessProductPackagingDER /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent.der (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /usr/bin/derq query -f xml -i /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent.der --raw
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/__preview.dylib normal (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -install_name @rpath/Host.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/__preview.dylib
+
+ProcessInfoPlistFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Info.plist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/empty-Host.plist (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-infoPlistUtility /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/empty-Host.plist -producttype com.apple.product-type.application -genpkginfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Info.plist
+
+SwiftDriver Host normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Host -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-Swift.h -working-directory /Users/runner/work/Metrolist/Metrolist/ios/drive -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_float-DFDNALQSOREGA78BDCWQKIKSU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/DeveloperToolsSupport-2EOP4APFAYBEMLZ4HS8ICXD4I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/SwiftShims-2N68GGTU5RQOAEPJ2NGSYDSS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_stdbool-66DOCW7VX9KUWKZ83MST2C0OY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_stdarg-CUULOQD34153YNTXICMAJDYNT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/ptrauth-EDKFFZ6W45VBKIR6ETYCWV5YM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/ptrcheck-ES69JW77429NF3TWYBAJ8IIHL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_AvailabilityInternal-5VPP2O4NCP6ZN8CWNBFD36G7X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_SwiftConcurrencyShims-CFBECHBPV8XAR3XYGMFP1WMWF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_stddef-AGEPW5B8XPRD4Q9ASLYJGB646.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_DarwinFoundation1-7H7D2W67RUR8G8G3NSWBRB123.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_limits-7EBGXAWCJQ048BEEAGBSECIL9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_DarwinFoundation2-2IBTTHA0XHJMRB35D73JH7E39.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_tgmath-CY946BY44U50XG1XWMBHY2PMF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/sys_types-65F54D09H8ULSSFKI8I6GP2N0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_stdint-CO914L32OFHNHUN56E9JZL3PN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_intrinsics-B55IT61CMLT7G701E3C4IDQBR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_DarwinFoundation3-72AW9ON5ZMHIZCI9ZF59KWA0A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_stdatomic-B5IFO5UX4UG4LY9GNYDKYBBNP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/_Builtin_inttypes-71D6I0NDYF5NSWAVJXM1UVNYT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Darwin-ADA014AZ4N3E4MBNN1QRRG10N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/simd-8CM7984EE138PGZN41EPSMD9E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/ObjectiveC-6RHDAN16RM2FFYTOY91GXT8W9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/MachO-8FOMAUZTRK75SUV38OYPDSTTO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/os_object-E5DWNCL1PG5DMTR398IT3KC99.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/os_workgroup-1T13VOJSUTQLNYJK6NO7G0OG7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Dispatch-1KZM8GQB6UEP0K1F40O39ONF7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Spatial-8CBCA4NBLA8BZD1ZFZ6KP7C9O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/XPC-71T61PDPDGPWCDSKDJZOPX8VX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreFoundation-CNJQA6KFXETLWRGNOJAP188HN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/os-ADXKL316CS8BORZRY31L0D4XU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreGraphics-A54FQLN68ICVPBMT4PWT1OS4D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Security-E5MHPR3AJKFBH8IU3RTIBCE2X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CFNetwork-WOCZXA9LU7BSH8YUE629RGMZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Foundation-9QN6GE79ECQDF1E391FSZFNR9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreText-7CISDXQJEV1890K74V1LX34DB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/ImageIO-788ZEE62A18PS0UP2EZTH3WKM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/OSLog-10YKS4RL24QIYA9MDYSZVARU0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/FileProvider-C99VT6LY28QR8UU5FDAQ3Y6PD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/IOSurface-D6CH3RRVUP3D44SNXBM9BVPST.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Accessibility-BNOO2KL29GW8J227ANCXOK987.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/DataDetection-46PMFO3ASSLI0AMXGIQOQ58PZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Metal-7DT6KYYL3F8SKEG6V7NY85HVU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreData-CCGRHUHHCNX93OA3K6NKYYF1O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/UIUtilities-EBQ273W8DXXI410JPT7MPM00P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/UniformTypeIdentifiers-3HGN7JB4NJUKPXS7EEBN9F6HT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Symbols-3FM4C2I31RBFBM92HVSTPBH0K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/UserNotifications-BIW95I8M8A4YRKVBUP55LKBRD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/OpenGLES-6VKE6G21ZQHAEPQF23QUT8J9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreTransferable-1CPWPQIMATV2L99CP08LHCCTF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreVideo-403LDIA5KC35QMDFRQYXR4LVV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/QuartzCore-6UTNEHXOGR8DZQ1N7R1SFTNXM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/CoreImage-41XDCRZF39OM4XNDS689195PE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/SwiftUICore-AMFT2PQ0JSQYHVD51OO3QL1OC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/UIKit-8AWXDJ6A6QSHRQ6EXN2JHO7K7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/SwiftUI-8EHHJ0K6GI4KVV0I5I9GJAVI.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Host (in target 'Host' from project 'Drive')
+
+SwiftCompile normal arm64 /Users/runner/work/Metrolist/Metrolist/ios/drive/Host/Host.swift (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+
+SwiftCompile normal arm64 Compiling\ Host.swift /Users/runner/work/Metrolist/Metrolist/ios/drive/Host/Host.swift (in target 'Host' from project 'Drive')
+SwiftCompile normal arm64 /Users/runner/work/Metrolist/Metrolist/ios/drive/Host/Host.swift (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Host (in target 'Host' from project 'Drive')
+
+SwiftDriver\ Compilation\ Requirements Host normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Host -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-Swift.h -working-directory /Users/runner/work/Metrolist/Metrolist/ios/drive -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/Host-Swift.h /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-Swift.h (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-swiftHeaderTool -arch arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-Swift.h -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/Host-Swift.h
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/arm64-apple-ios-simulator.swiftmodule /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftmodule (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftmodule /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/arm64-apple-ios-simulator.swiftdoc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftdoc (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftdoc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/arm64-apple-ios-simulator.abi.json /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.abi.json (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.abi.json /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftsourceinfo (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftsourceinfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+ProcessProductPackaging "" /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.teste.lanfy.Drive.xctrunner";
+    "keychain-access-groups" =     (
+        "FAKETEAMID.teste.lanfy.Drive.xctrunner"
+    );
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent
+
+ProcessProductPackagingDER /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent.der (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /usr/bin/derq query -f xml -i /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent.der --raw
+
+SwiftDriver Drive normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Drive -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-Swift.h -working-directory /Users/runner/work/Metrolist/Metrolist/ios/drive -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-43H1VSU6SNBS2R0LBN83JJP81.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-2RXQJ7WVIM1KR.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-CT5E6VD31Z07UVXEL8755FQMH.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-3EPY7MIBD3NGN.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Drive (in target 'Drive' from project 'Drive')
+
+SwiftCompile normal arm64 /Users/runner/work/Metrolist/Metrolist/ios/drive/Tests/Drive.swift (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+
+SwiftCompile normal arm64 Compiling\ Drive.swift /Users/runner/work/Metrolist/Metrolist/ios/drive/Tests/Drive.swift (in target 'Drive' from project 'Drive')
+
+SwiftCompile normal arm64 /Users/runner/work/Metrolist/Metrolist/ios/drive/Tests/Drive.swift (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Drive (in target 'Drive' from project 'Drive')
+
+SwiftDriver\ Compilation\ Requirements Drive normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Drive -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-Swift.h -working-directory /Users/runner/work/Metrolist/Metrolist/ios/drive -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/Drive-Swift.h /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-Swift.h (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-swiftHeaderTool -arch arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-Swift.h -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/Drive-Swift.h
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/arm64-apple-ios-simulator.swiftmodule /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftmodule (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftmodule /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/arm64-apple-ios-simulator.swiftdoc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftdoc (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftdoc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/arm64-apple-ios-simulator.abi.json /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.abi.json (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.abi.json /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftsourceinfo (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftsourceinfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Drive.swift (in target 'Drive' from project 'Drive')
+
+SwiftDriver\ Compilation Drive normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Drive -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-Swift.h -working-directory /Users/runner/work/Metrolist/Metrolist/ios/drive -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Host.swift (in target 'Host' from project 'Drive')
+
+SwiftDriver\ Compilation Host normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Host -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-Swift.h -working-directory /Users/runner/work/Metrolist/Metrolist/ios/drive -experimental-emit-module-separately -disable-cmo
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib normal (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -filelist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.LinkFileList -install_name @rpath/Host.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.swiftmodule @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib
+
+ConstructStubExecutorLinkFileList /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-ExecutorLinkFileList-normal-arm64.txt (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    construct-stub-executor-link-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Host' from project 'Drive')
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host normal (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.app-Simulated.xcent.der /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib -Xlinker -no_adhoc_codesign -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host
+
+ExtractAppIntentsMetadata (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.SrRMWS/Metal.xctoolchain --module-name Host --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier teste.lanfy.Host --output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app --target-triple arm64-apple-ios17.0-simulator --binary-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host --dependency-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host_dependency_info.dat --stringsdata-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftFileList --metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyMetadataFileList --static-metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyStaticMetadataFileList --swift-const-vals-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Objects-normal/arm64/Host.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-25 04:15:22.176 appintentsmetadataprocessor[8131:31588] Starting appintentsmetadataprocessor export
+2026-12-25 04:15:22.196 appintentsmetadataprocessor[8131:31588] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Frameworks --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/PlugIns --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/SystemExtensions --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.SrRMWS/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+AppIntentsSSUTraining (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Info.plist --temp-dir-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/ssu --bundle-id teste.lanfy.Host --product-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app --extracted-metadata-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Metadata.appintents --metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Host.build/Host.DependencyMetadataFileList --source-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Info.plist --archive-ssu-assets
+2026-12-25 04:15:22.268 appintentsnltrainingprocessor[8178:31686] Parsing options for appintentsnltrainingprocessor
+2026-12-25 04:15:22.269 appintentsnltrainingprocessor[8178:31686] Starting AppIntents SSU YAML Generation
+2026-12-25 04:15:22.274 appintentsnltrainingprocessor[8178:31686] No AppShortcuts found - Skipping.
+
+CodeSign /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/Host.debug.dylib
+
+CodeSign /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/__preview.dylib (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app/__preview.dylib
+
+CodeSign /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app
+
+RegisterExecutionPolicyException /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-RegisterExecutionPolicyException /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app
+
+Validate /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-validationUtility /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app (in target 'Host' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /usr/bin/touch -c /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Host.app
+
+ProcessInfoPlistFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Info.plist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/empty-Drive.plist (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-infoPlistUtility /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/empty-Drive.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/ProductTypeInfoPlistAdditions.plist -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Info.plist
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Drive normal (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.swiftmodule @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Drive
+
+CopySwiftLibs /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Drive --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Frameworks --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/PlugIns --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/SystemExtensions --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.SrRMWS/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.SrRMWS/Metal.xctoolchain --module-name Drive --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier teste.lanfy.Drive --output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Drive --dependency-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive_dependency_info.dat --stringsdata-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftFileList --metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyMetadataFileList --static-metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyStaticMetadataFileList --swift-const-vals-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Objects-normal/arm64/Drive.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-25 04:15:22.958 appintentsmetadataprocessor[8290:31945] Starting appintentsmetadataprocessor export
+2026-12-25 04:15:22.961 appintentsmetadataprocessor[8290:31945] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Info.plist --temp-dir-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/ssu --bundle-id teste.lanfy.Drive --product-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest --extracted-metadata-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Metadata.appintents --metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Intermediates.noindex/Drive.build/Debug-iphonesimulator/Drive.build/Drive.DependencyMetadataFileList --source-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Info.plist --archive-ssu-assets
+2026-12-25 04:15:23.010 appintentsnltrainingprocessor[8296:31957] Parsing options for appintentsnltrainingprocessor
+2026-12-25 04:15:23.011 appintentsnltrainingprocessor[8296:31957] Starting AppIntents SSU YAML Generation
+2026-12-25 04:15:23.011 appintentsnltrainingprocessor[8296:31957] No AppShortcuts found - Skipping.
+
+MkDir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /bin/mkdir -p /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app
+
+CopyPlistFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Info.plist /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME Drive-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER teste.lanfy.Drive.xctrunner --macro-expansion TESTPRODUCTNAME Drive --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER teste.lanfy.Drive --copy-value UIDeviceFamily /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest/Info.plist --outdir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Drive-Runner (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Drive-Runner -extract arm64
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PkgInfo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/Frameworks
+
+CodeSign /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest
+
+CodeSign /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    builtin-RegisterExecutionPolicyException /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest
+
+Touch /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest (in target 'Drive' from project 'Drive')
+    cd /Users/runner/work/Metrolist/Metrolist/ios/drive
+    /usr/bin/touch -c /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Build/Products/Debug-iphonesimulator/Drive-Runner.app/PlugIns/Drive.xctest
+
+2026-12-25 04:15:49.359760+0000 Drive-Runner[8671:33249] [Default] Running tests...
+objc[8671]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105b34310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10600c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-25 04:16:00.531.
+Test Suite 'Drive.xctest' started at 2026-12-25 04:16:00.534.
+Test Suite 'Drive' started at 2026-12-25 04:16:00.535.
+Test Case '-[Drive.Drive testDrive]' started.
+    t =     0.00s Start Test at 2026-12-25 04:16:00.540
+    t =     6.19s Set Up
+    t =     6.20s Open com.lzdeveloper.lanfy
+    t =     6.20s     Launch com.lzdeveloper.lanfy
+    t =     9.09s         Setting up automation session
+    t =    19.01s         Wait for com.lzdeveloper.lanfy to idle
+    t =    39.68s Checking existence of `"Permitir" Button`
+    t =    40.89s Checking existence of `"Allow" Button`
+    t =    40.98s Checking existence of `"OK" Button`
+    t =    41.21s Checking existence of `"Permitir" Button`
+    t =    41.26s Checking existence of `"Allow" Button`
+    t =    41.31s Checking existence of `"OK" Button`
+    t =    41.35s Checking existence of `"Permitir" Button`
+    t =    41.40s Checking existence of `"Allow" Button`
+    t =    41.44s Checking existence of `"OK" Button`
+DRIVE [  42.0] shot 01_abertura.png state=4
+    t =    41.86s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    43.25s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    43.38s Get number of matches for: Elements matching predicate 'label ==[c] "Iniciar configuração"'
+    t =    43.42s Checking existence of `Any (Element at index 1)`
+    t =    43.46s Find the Any (Element at index 1)
+    t =    43.79s Find the Application 'com.lzdeveloper.lanfy'
+    t =    43.83s Tap Application 'com.lzdeveloper.lanfy'[0.00, 0.00] -> (185.0, 792.0)
+    t =    43.83s     Wait for com.lzdeveloper.lanfy to idle
+    t =    43.88s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    44.07s     Check for interrupting elements affecting "Lanfy" Application
+    t =    44.60s     Synthesize event
+    t =    44.61s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    44.82s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    44.85s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    45.31s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [  45.4] tap Iniciar configuração 185 792
+DRIVE [  48.6] shot 02_configuracao.png state=4
+    t =    48.50s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    48.64s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    48.67s Get number of matches for: Elements matching predicate 'label ==[c] "Finalizar"'
+    t =    48.69s Checking existence of `Any (Element at index 1)`
+    t =    48.70s Find the Any (Element at index 1)
+    t =    48.76s Find the Application 'com.lzdeveloper.lanfy'
+    t =    48.80s Tap Application 'com.lzdeveloper.lanfy'[0.00, 0.00] -> (231.2, 796.0)
+    t =    48.80s     Wait for com.lzdeveloper.lanfy to idle
+    t =    48.80s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    48.82s     Check for interrupting elements affecting "Lanfy" Application
+    t =    48.85s     Synthesize event
+    t =    48.85s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    48.87s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    48.89s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    49.20s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [  49.6] tap Finalizar 231 796
+    t =    61.44s Checking existence of `"Permitir" Button`
+    t =    61.49s Checking existence of `"Allow" Button`
+    t =    61.53s Checking existence of `"OK" Button`
+    t =    61.55s Checking existence of `"Permitir" Button`
+    t =    61.59s Checking existence of `"Allow" Button`
+    t =    61.62s Checking existence of `"OK" Button`
+    t =    61.66s Checking existence of `"Permitir" Button`
+    t =    61.69s Checking existence of `"Allow" Button`
+    t =    61.72s Checking existence of `"OK" Button`
+DRIVE [  62.1] shot 03_inicio.png state=4
+    t =    61.99s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    62.60s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    62.70s Swipe up Application 'com.lzdeveloper.lanfy'
+    t =    62.70s     Wait for com.lzdeveloper.lanfy to idle
+    t =    62.71s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    62.75s     Check for interrupting elements affecting "Lanfy" Application
+    t =    62.79s     Synthesize event
+    t =    63.24s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [  66.6] shot 04_inicio_2.png state=4
+    t =    66.49s Swipe down Application 'com.lzdeveloper.lanfy'
+    t =    66.49s     Wait for com.lzdeveloper.lanfy to idle
+    t =    66.50s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    66.81s     Check for interrupting elements affecting "Lanfy" Application
+    t =    66.89s     Synthesize event
+    t =    67.40s     Wait for com.lzdeveloper.lanfy to idle
+    t =    67.41s Swipe down Application 'com.lzdeveloper.lanfy'
+    t =    67.41s     Wait for com.lzdeveloper.lanfy to idle
+    t =    67.42s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    67.47s     Check for interrupting elements affecting "Lanfy" Application
+    t =    67.61s     Synthesize event
+    t =    68.03s     Wait for com.lzdeveloper.lanfy to idle
+    t =    70.05s Get number of matches for: Elements matching predicate 'label ==[c] "Pesquisar"'
+    t =    70.21s Checking existence of `Any (Element at index 1)`
+    t =    70.26s Find the Any (Element at index 1)
+    t =    70.31s Find the Application 'com.lzdeveloper.lanfy'
+    t =    70.33s Tap Application 'com.lzdeveloper.lanfy'[0.00, 0.00] -> (200.8, 826.0)
+    t =    70.33s     Wait for com.lzdeveloper.lanfy to idle
+    t =    70.34s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    70.38s     Check for interrupting elements affecting "Lanfy" Application
+    t =    70.42s     Synthesize event
+    t =    70.43s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    70.46s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    70.49s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    70.82s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [  71.0] tap Pesquisar 200 826
+DRIVE [  75.2] shot 05_pesquisar.png state=4
+    t =    75.08s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    78.87s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    78.91s Checking existence of `Keyboard (First Match)`
+    t =    78.95s Find the Application 'com.lzdeveloper.lanfy'
+    t =    78.97s Tap Application 'com.lzdeveloper.lanfy'[0.00, 0.00] -> (180.9, 90.0)
+    t =    78.97s     Wait for com.lzdeveloper.lanfy to idle
+    t =    78.97s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    79.00s     Check for interrupting elements affecting "Lanfy" Application
+    t =    79.02s     Synthesize event
+    t =    79.03s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    79.05s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    79.08s         Find the Application 'com.lzdeveloper.lanfy'
+    t =    79.40s     Wait for com.lzdeveloper.lanfy to idle
+    t =    85.71s Waiting 5.0s for Keyboard (First Match) to exist
+    t =    86.78s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    86.78s         Checking existence of `Keyboard (First Match)`
+    t =    86.83s Type 'evidencias chitaoz...' into Application 'com.lzdeveloper.lanfy'
+    t =    86.83s     Wait for com.lzdeveloper.lanfy to idle
+    t =    86.84s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    91.59s     Check for interrupting elements affecting "Lanfy" Application
+    t =    91.72s     Synthesize event
+    t =    91.72s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    93.02s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [  93.4] typed evidencias chitaozinho
+DRIVE [  97.8] shot 06_sugestoes.png state=4
+    t =    97.64s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    98.34s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =    98.41s Waiting 5.0s for Keyboard (First Match) to exist
+    t =    99.46s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    99.47s         Checking existence of `Keyboard (First Match)`
+    t =    99.50s Type '
+' into Application 'com.lzdeveloper.lanfy'
+    t =    99.50s     Wait for com.lzdeveloper.lanfy to idle
+    t =    99.50s     Find the Application 'com.lzdeveloper.lanfy'
+    t =    99.55s     Check for interrupting elements affecting "Lanfy" Application
+    t =    99.59s     Synthesize event
+    t =    99.59s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    99.85s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [ 100.2] typed 
+
+DRIVE [ 108.4] shot 07_resultados.png state=4
+    t =   108.31s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   108.86s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   108.99s Get number of matches for: Elements matching predicate 'label CONTAINS[c] "Evidências"'
+    t =   109.03s Checking existence of `Any (Element at index 3)`
+    t =   109.07s Find the Any (Element at index 3)
+    t =   109.16s Find the Application 'com.lzdeveloper.lanfy'
+    t =   109.20s Tap Application 'com.lzdeveloper.lanfy'[0.00, 0.00] -> (146.7, 743.7)
+    t =   109.20s     Wait for com.lzdeveloper.lanfy to idle
+    t =   109.20s     Find the Application 'com.lzdeveloper.lanfy'
+    t =   109.23s     Check for interrupting elements affecting "Lanfy" Application
+    t =   109.27s     Synthesize event
+    t =   109.27s         Find the Application 'com.lzdeveloper.lanfy'
+    t =   109.31s         Find the Application 'com.lzdeveloper.lanfy'
+    t =   109.34s         Find the Application 'com.lzdeveloper.lanfy'
+    t =   109.74s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [ 110.2] tap Evidências 146 743
+DRIVE [ 142.9] shot 08_tocando.png state=4
+    t =   142.77s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   159.12s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   159.25s Checking existence of `"Permitir" Button`
+    t =   159.69s Checking existence of `"Allow" Button`
+    t =   159.72s Checking existence of `"OK" Button`
+    t =   159.76s Checking existence of `"Permitir" Button`
+    t =   159.81s Checking existence of `"Allow" Button`
+    t =   159.85s Checking existence of `"OK" Button`
+    t =   159.89s Checking existence of `"Permitir" Button`
+    t =   159.93s Checking existence of `"Allow" Button`
+    t =   159.97s Checking existence of `"OK" Button`
+    t =   160.01s Get number of matches for: Elements matching predicate 'label CONTAINS[c] "Evidências"'
+    t =   160.07s Checking existence of `Any (Element at index 5)`
+    t =   160.12s Find the Any (Element at index 5)
+    t =   160.18s Find the Application 'com.lzdeveloper.lanfy'
+    t =   160.21s Tap Application 'com.lzdeveloper.lanfy'[0.00, 0.00] -> (146.7, 743.7)
+    t =   160.21s     Wait for com.lzdeveloper.lanfy to idle
+    t =   160.22s     Find the Application 'com.lzdeveloper.lanfy'
+    t =   160.26s     Check for interrupting elements affecting "Lanfy" Application
+    t =   160.38s     Synthesize event
+    t =   160.38s         Find the Application 'com.lzdeveloper.lanfy'
+    t =   160.41s         Find the Application 'com.lzdeveloper.lanfy'
+    t =   160.46s         Find the Application 'com.lzdeveloper.lanfy'
+    t =   160.85s     Wait for com.lzdeveloper.lanfy to idle
+DRIVE [ 161.1] tap Evidências 146 743
+DRIVE [ 165.4] shot 09_player.png state=4
+    t =   165.31s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   165.84s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   165.97s Swipe down Application 'com.lzdeveloper.lanfy'
+    t =   165.97s     Wait for com.lzdeveloper.lanfy to idle
+    t =   165.98s     Find the Application 'com.lzdeveloper.lanfy'
+    t =   166.02s     Check for interrupting elements affecting "Lanfy" Application
+    t =   166.08s     Synthesize event
+    t =   166.54s     Wait for com.lzdeveloper.lanfy to idle
+    t =   168.79s Get number of matches for: Elements matching predicate 'label ==[c] "Biblioteca"'
+    t =   170.35s Get number of matches for: Elements matching predicate 'label ==[c] "Biblioteca"'
+    t =   171.91s Get number of matches for: Elements matching predicate 'label ==[c] "Biblioteca"'
+    t =   173.49s Get number of matches for: Elements matching predicate 'label ==[c] "Biblioteca"'
+DRIVE [ 175.2] NOT FOUND ["Biblioteca"]
+DRIVE [ 175.4] shot 10_biblioteca.png state=4
+    t =   175.29s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   176.11s Requesting snapshot of accessibility hierarchy for app with pid 9215
+    t =   176.23s Get number of matches for: Elements matching predicate 'label ==[c] "Nova playlist"'
+    t =   176.31s Get number of matches for: Elements matching predicate 'label ==[c] "Criar playlist"'
+    t =   177.93s Get number of matches for: Elements matching predicate 'label ==[c] "Nova playlist"'
+    t =   178.00s Get number of matches for: Elements matching predicate 'label ==[c] "Criar playlist"'
+    t =   179.57s Get number of matches for: Elements matching predicate 'label ==[c] "Nova playlist"'
+    t =   179.71s Get number of matches for: Elements matching predicate 'label ==[c] "Criar playlist"'
+    t =   181.28s Get number of matches for: Elements matching predicate 'label ==[c] "Nova playlist"'
+    t =   181.33s Get number of matches for: Elements matching predicate 'label ==[c] "Criar playlist"'
+DRIVE [ 183.0] NOT FOUND ["Nova playlist", "Criar playlist"]
+    t =   182.90s Get number of matches for: Elements matching predicate 'label ==[c] "Início"'
+    t =   184.46s Get number of matches for: Elements matching predicate 'label ==[c] "Início"'
+    t =   186.23s Get number of matches for: Elements matching predicate 'label ==[c] "Início"'
+    t =   187.82s Get number of matches for: Elements matching predicate 'label ==[c] "Início"'
+DRIVE [ 189.5] NOT FOUND ["Início"]
+    t =   189.38s Get number of matches for: Elements matching predicate 'label ==[c] "Conta"'
+    t =   189.44s Get number of matches for: Elements matching predicate 'label ==[c] "Perfil"'
+    t =   191.00s Get number of matches for: Elements matching predicate 'label ==[c] "Conta"'
+    t =   191.05s Get number of matches for: Elements matching predicate 'label ==[c] "Perfil"'
+    t =   192.60s Get number of matches for: Elements matching predicate 'label ==[c] "Conta"'
+    t =   192.64s Get number of matches for: Elements matching predicate 'label ==[c] "Perfil"'
+    t =   194.18s Get number of matches for: Elements matching predicate 'label ==[c] "Conta"'
+    t =   194.23s Get number of matches for: Elements matching predicate 'label ==[c] "Perfil"'
+DRIVE [ 195.9] NOT FOUND ["Conta", "Perfil"]
+    t =   195.80s Terminate com.lzdeveloper.lanfy:9215
+    t =   198.89s Open com.lzdeveloper.lanfy
+    t =   198.90s     Launch com.lzdeveloper.lanfy
+    t =   200.15s         Setting up automation session
+    t =   203.34s         Wait for com.lzdeveloper.lanfy to idle
+DRIVE [ 219.3] shot 11_reaberto.png state=4
+    t =   219.13s Requesting snapshot of accessibility hierarchy for app with pid 14571
+    t =   220.05s Requesting snapshot of accessibility hierarchy for app with pid 14571
+    t =   220.14s Pressing Home button
+DRIVE [ 224.2] shot 12_tela_do_iphone.png state=3
+    t =   224.07s Swipe left Application 'com.apple.springboard'
+    t =   224.07s     Wait for com.apple.springboard to idle
+    t =   224.07s     Find the Application 'com.apple.springboard'
+    t =   224.81s     Check for interrupting elements affecting " " Application
+    t =   224.90s     Synthesize event
+    t =   225.52s     Wait for com.apple.springboard to idle
+DRIVE [ 228.4] shot 13_tela_do_iphone_2.png state=3
+DRIVE [ 228.4] done
+    t =   228.25s Tear Down
+Test Case '-[Drive.Drive testDrive]' passed (228.757 seconds).
+Test Suite 'Drive' passed at 2026-12-25 04:19:49.298.
+	 Executed 1 test, with 0 failures (0 unexpected) in 228.757 (228.763) seconds
+Test Suite 'Drive.xctest' passed at 2026-12-25 04:19:49.299.
+	 Executed 1 test, with 0 failures (0 unexpected) in 228.757 (228.765) seconds
+Test Suite 'All tests' passed at 2026-12-25 04:19:49.299.
+	 Executed 1 test, with 0 failures (0 unexpected) in 228.757 (228.768) seconds
+2026-12-25 04:19:52.994 xcodebuild[6016:25980] [MT] IDETestOperationsObserverDebug: 269.636 elapsed -- Testing started completed.
+2026-12-25 04:19:52.995 xcodebuild[6016:25980] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 04:19:52.995 xcodebuild[6016:25980] [MT] IDETestOperationsObserverDebug: 269.636 sec, +269.636 sec -- end
+
+Test session results, code coverage, and logs:
+	/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/drive/Logs/Test/Test-Drive-2026.12.25_04-14-30-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

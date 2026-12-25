@@ -1,0 +1,128 @@
+Attributes: Application, 0x1142a0000, pid: 14571, label: 'Lanfy'
+Element subtree:
+ →Application, 0x1142a0000, pid: 14571, label: 'Lanfy'
+    Window (Main), 0x1142a0140, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1142a0280, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1142a03c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1142a0500, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1142a0640, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1142a0780, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1142a08c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1142a0a00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1142a0b40, {{0.0, 0.0}, {402.0, 874.0}}
+                ScrollView, 0x1142a0c80, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1142a0dc0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x1142a0f00, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1142a1040, {{0.0, 0.0}, {24.7, 24.7}}
+                      Other, 0x1142a1180, {{0.0, 0.0}, {402.0, 768.0}}
+                      Other, 0x1142a12c0, {{0.0, 0.0}, {402.0, 126.0}}
+                        Other, 0x1142a1400, {{0.0, 62.0}, {402.0, 64.0}}
+                        Other, 0x1142a1540, {{16.0, 80.0}, {57.0, 28.0}}
+                          StaticText, 0x1142a1680, {{16.0, 80.0}, {57.0, 28.0}}, label: 'Início'
+                        Button, 0x1142a17c0, {{302.0, 70.0}, {48.0, 48.0}}, label: 'Ouvir em Conjunto'
+                          Image, 0x1142a1900, {{314.0, 82.0}, {24.0, 24.0}}, label: 'Ouvir em Conjunto'
+                        Button, 0x1142a1a40, {{350.0, 70.0}, {48.0, 48.0}}, label: 'Conta'
+                          Image, 0x1142a1b80, {{362.0, 82.0}, {24.0, 24.0}}, label: 'Conta'
+                      Other, 0x1142a1cc0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1142a1e00, {{0.0, 0.0}, {402.0, 768.0}}
+                      Other, 0x1142a1f40, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x1142a2080, {{0.0, 126.0}, {402.0, 636.0}}
+                        Other, 0x1142a21c0, {{0.0, 138.0}, {402.0, 48.0}}
+                          Button, 0x1142a2300, {{18.0, 138.0}, {87.3, 48.0}}, label: 'Podcasts, chip'
+                          Button, 0x1142a2440, {{113.3, 138.0}, {75.7, 48.0}}, label: 'Energia, chip'
+                          Button, 0x1142a2580, {{197.0, 138.0}, {104.0, 48.0}}, label: 'Para treinar, chip'
+                          Button, 0x1142a26c0, {{309.0, 138.0}, {61.3, 48.0}}, label: 'Relax, chip'
+                          Button, 0x1142a2800, {{378.3, 138.0}, {23.7, 48.0}}, label: 'Para ouvir no trânsito, chip'
+                          Button, 0x1142a2940, {{557.0, 146.0}, {108.0, 32.0}}, label: 'Positividade, chip'
+                          Button, 0x1142a2a80, {{673.0, 146.0}, {61.7, 32.0}}, label: 'Festa, chip'
+                          Button, 0x1142a2bc0, {{742.7, 146.0}, {57.7, 32.0}}, label: 'Foco, chip'
+                          Button, 0x1142a2d00, {{808.3, 146.0}, {87.3, 32.0}}, label: 'Romance, chip'
+                          Button, 0x1142a2e40, {{903.7, 146.0}, {104.0, 32.0}}, label: 'Para dormir, chip'
+                          Button, 0x1142a2f80, {{1015.7, 146.0}, {63.0, 32.0}}, label: 'Triste, chip'
+                        Button, 0x1142a30c0, {{16.0, 202.0}, {370.0, 125.3}}, label: '26, Sua retrospectiva de 2026 chegou, Veja seu ano na música e compartilhe.'
+                          Other, 0x1142a3200, {{32.0, 232.7}, {64.0, 64.0}}
+                          StaticText, 0x1142a3340, {{49.0, 251.7}, {30.3, 26.3}}, label: '26'
+                          StaticText, 0x1142a3480, {{112.0, 218.0}, {218.0, 56.7}}, label: 'Sua retrospectiva de 2026 chegou'
+                          StaticText, 0x1142a35c0, {{112.0, 274.7}, {218.0, 36.7}}, label: 'Veja seu ano na música e compartilhe.'
+                        Button, 0x1142a3700, {{16.0, 343.3}, {370.0, 50.0}}, label: 'Acesso rápido'
+                          StaticText, 0x1142a3840, {{16.0, 352.3}, {171.0, 32.0}}, label: 'Acesso rápido'
+                          Other, 0x1142a3980, {{342.0, 352.3}, {40.0, 32.0}}
+                        Other, 0x1142a3ac0, {{16.0, 403.3}, {370.0, 294.7}}
+                          Button, 0x1142a3c00, {{16.0, 403.3}, {119.3, 119.3}}, label: 'Abrir um item aleatório'
+                            Other, 0x1142a3d40, {{16.0, 403.3}, {119.3, 119.3}}
+                              Other, 0x1142a3e80, {{16.0, 403.3}, {119.3, 119.3}}
+                          Button, 0x1142a4000, {{141.3, 403.3}, {119.3, 119.3}}, label: 'Flower In A Hurricane [From GTAVI: Original Score] (part. King Gizzard & The Lizard Wizard)'
+                            Other, 0x1142a4140, {{141.3, 403.3}, {119.3, 119.3}}
+                              Other, 0x1142a4280, {{141.3, 403.3}, {119.3, 119.3}}
+                            StaticText, 0x1142a43c0, {{148.3, 499.0}, {105.3, 16.7}}, label: 'Flower In A Hurricane [From GTAVI: Original Score] (part. King Gizzard & The Lizard Wizard)'
+                          Button, 0x1142a4500, {{266.7, 403.3}, {119.3, 119.3}}, label: 'Os maiores sucessos do rock clássico'
+                            Other, 0x1142a4640, {{266.7, 403.3}, {119.3, 119.3}}
+                              Other, 0x1142a4780, {{266.7, 403.3}, {119.3, 119.3}}
+                            StaticText, 0x1142a48c0, {{273.7, 499.0}, {105.3, 16.7}}, label: 'Os maiores sucessos do rock clássico'
+                          Button, 0x1142a4a00, {{16.0, 528.7}, {119.3, 119.3}}, label: 'Mega Hair (Ao Vivo)'
+                            Other, 0x1142a4b40, {{16.0, 528.7}, {119.3, 119.3}}
+                              Other, 0x1142a4c80, {{16.0, 528.7}, {119.3, 119.3}}
+                            StaticText, 0x1142a4dc0, {{23.0, 624.3}, {105.3, 16.7}}, label: 'Mega Hair (Ao Vivo)'
+                          Button, 0x1142a4f00, {{141.3, 528.7}, {119.3, 119.3}}, label: 'Não Me Deixe Esquecer (Ao Vivo)'
+                            Other, 0x1142a5040, {{141.3, 528.7}, {119.3, 119.3}}
+                              Other, 0x1142a5180, {{141.3, 528.7}, {119.3, 119.3}}
+                            StaticText, 0x1142a52c0, {{148.3, 624.3}, {105.3, 16.7}}, label: 'Não Me Deixe Esquecer (Ao Vivo)'
+                          Button, 0x1142a5400, {{266.7, 528.7}, {119.3, 119.3}}, label: 'Rock alternativo dos anos 90'
+                            Other, 0x1142a5540, {{266.7, 528.7}, {119.3, 119.3}}
+                              Other, 0x1142a5680, {{266.7, 528.7}, {119.3, 119.3}}
+                            StaticText, 0x1142a57c0, {{273.7, 624.3}, {105.3, 16.7}}, label: 'Rock alternativo dos anos 90'
+                          Button, 0x1142a5900, {{16.0, 654.0}, {119.3, 44.0}}
+                            Other, 0x1142a5a40, {{16.0, 654.0}, {119.3, 44.0}}
+                              Other, 0x1142a5b80, {{16.0, 654.0}, {119.3, 44.0}}
+                          Button, 0x1142a5cc0, {{141.3, 654.0}, {119.3, 44.0}}
+                            Other, 0x1142a5e00, {{141.3, 654.0}, {119.3, 44.0}}
+                              Other, 0x1142a5f40, {{141.3, 654.0}, {119.3, 44.0}}
+                          Button, 0x1142a6080, {{266.7, 654.0}, {119.3, 44.0}}
+                            Other, 0x1142a61c0, {{266.7, 654.0}, {119.3, 44.0}}
+                              Other, 0x1142a6300, {{266.7, 654.0}, {119.3, 44.0}}
+                      Other, 0x1142a6440, {{177.0, 126.0}, {48.0, 48.0}}
+                      Other, 0x1142a6580, {{330.0, 556.0}, {56.0, 56.0}}
+                      Button, 0x1142a66c0, {{330.0, 556.0}, {56.0, 56.0}}, label: 'Aleatório'
+                        Image, 0x1142a6800, {{346.0, 572.0}, {24.0, 24.0}}, label: 'Aleatório'
+                      Other, 0x1142a6940, {{0.0, 698.0}, {402.0, 64.0}}
+                      Other, 0x1142a6a80, {{12.0, 698.0}, {378.0, 64.0}}
+                      Button, 0x1142a6bc0, {{12.0, 698.0}, {378.0, 64.0}}, label: 'Evidências (Ao vivo), Anterior, Reproduzir, Próximo, César Menotti & Fabiano'
+                        Other, 0x1142a6d00, {{20.0, 706.0}, {48.0, 48.0}}
+                          Other, 0x1142a6e40, {{20.0, 706.0}, {48.0, 48.0}}
+                            Other, 0x1142a6f80, {{20.0, 706.0}, {48.0, 48.0}}
+                        StaticText, 0x1142a70c0, {{78.0, 713.3}, {144.7, 18.0}}, label: 'Evidências (Ao vivo)'
+                        Other, 0x1142a7200, {{254.0, 706.0}, {124.0, 48.0}}
+                          Button, 0x1142a7340, {{248.0, 706.0}, {44.0, 48.0}}, label: 'Anterior', Disabled
+                            Image, 0x1142a7480, {{261.0, 719.0}, {22.0, 22.0}}, label: 'Anterior'
+                          Button, 0x1142a75c0, {{292.0, 706.0}, {44.0, 48.0}}, label: 'Reproduzir'
+                            Image, 0x1142a7700, {{305.0, 719.0}, {22.0, 22.0}}, label: 'Reproduzir'
+                          Button, 0x1142a7840, {{336.0, 706.0}, {48.0, 48.0}}, label: 'Próximo'
+                            Image, 0x1142a7980, {{349.0, 719.0}, {22.0, 22.0}}, label: 'Próximo'
+                        StaticText, 0x1142a7ac0, {{78.0, 731.3}, {150.7, 15.7}}, label: 'César Menotti & Fabiano'
+                      Other, 0x1142a7c00, {{0.0, 768.0}, {402.0, 106.0}}
+                      Other, 0x1142a7d40, {{0.0, 768.0}, {402.0, 72.0}}
+                      Button, 0x1142a7e80, {{0.0, 776.0}, {134.0, 64.0}}, label: 'Início', Selected
+                        Other, 0x1142a8000, {{39.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x1142a8140, {{39.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x1142a8280, {{43.0, 774.0}, {48.0, 48.0}}
+                        StaticText, 0x1142a83c0, {{50.0, 818.0}, {34.0, 16.0}}, label: 'Início'
+                      Button, 0x1142a8500, {{134.0, 776.0}, {134.0, 64.0}}, label: 'Pesquisar'
+                        Other, 0x1142a8640, {{177.0, 774.0}, {48.0, 44.0}}
+                        Other, 0x1142a8780, {{173.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x1142a88c0, {{177.0, 774.0}, {48.0, 48.0}}
+                        StaticText, 0x1142a8a00, {{170.0, 818.0}, {61.7, 16.0}}, label: 'Pesquisar'
+                      Button, 0x1142a8b40, {{268.0, 776.0}, {134.0, 64.0}}, label: 'Biblioteca'
+                        Other, 0x1142a8c80, {{311.0, 774.0}, {48.0, 44.0}}
+                        Other, 0x1142a8dc0, {{307.0, 774.0}, {56.0, 48.0}}
+                        Other, 0x1142a8f00, {{311.0, 774.0}, {48.0, 48.0}}
+                        StaticText, 0x1142a9040, {{303.7, 818.0}, {62.7, 16.0}}, label: 'Biblioteca'
+    Window, 0x1142a9180, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1142a92c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1142a9400, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x1142a0000, pid: 14571, label: 'Lanfy'
+Query chain:
+ →Find: Application 'com.lzdeveloper.lanfy'
+  Output: {
+    Application, 0x1142a9540, pid: 14571, label: 'Lanfy'
+  }

@@ -1,0 +1,26 @@
+[  42.0] shot 01_abertura.png state=4
+[  45.4] tap Iniciar configuração 185 792
+[  48.6] shot 02_configuracao.png state=4
+[  49.6] tap Finalizar 231 796
+[  62.1] shot 03_inicio.png state=4
+[  66.6] shot 04_inicio_2.png state=4
+[  71.0] tap Pesquisar 200 826
+[  75.2] shot 05_pesquisar.png state=4
+[  93.4] typed evidencias chitaozinho
+[  97.8] shot 06_sugestoes.png state=4
+[ 100.2] typed 
+
+[ 108.4] shot 07_resultados.png state=4
+[ 110.2] tap Evidências 146 743
+[ 142.9] shot 08_tocando.png state=4
+[ 161.1] tap Evidências 146 743
+[ 165.4] shot 09_player.png state=4
+[ 175.2] NOT FOUND ["Biblioteca"]
+[ 175.4] shot 10_biblioteca.png state=4
+[ 183.0] NOT FOUND ["Nova playlist", "Criar playlist"]
+[ 189.5] NOT FOUND ["Início"]
+[ 195.9] NOT FOUND ["Conta", "Perfil"]
+[ 219.3] shot 11_reaberto.png state=4
+[ 224.2] shot 12_tela_do_iphone.png state=3
+[ 228.4] shot 13_tela_do_iphone_2.png state=3
+[ 228.4] done
