@@ -1242,7 +1242,7 @@ fun MetrolistApp(
                         isPlayerExpanded = isPlayerExpanded,
                         isPlaying = isPlaying,
                         lyricsVisible = lyricsVisible,
-                        isImportRoute = currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore),
+                        isImportRoute = currentRoute is Screen.PlaylistImport || currentRoute == Screen.BackupRestore,
                     )
                     LaunchedEffect(isPlayerExpanded, isLandscape) {
                         if (isPlayerExpanded) {
