@@ -1,0 +1,45 @@
+# Temporary: puts the iPhone file of the run in ios/publish.env into the "iphone" release. Never merged.
+name: iPhone publish
+
+on:
+  push:
+    branches: [ci/preview]
+    paths: ['ios/publish.env']
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: iphone-publish
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source ios/publish.env
+          gh run download "$IPA_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Lanfy-IPA --dir dist
+          gh api "repos/$GITHUB_REPOSITORY/contents/IPHONE.md?ref=$SHA" --jq .content | base64 --decode > IPHONE.md
+          unzip -tq dist/Lanfy.ipa
+          title="Lanfy $VERSION para iPhone"
+          if gh release view iphone --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/iphone" -f sha="$SHA" -F force=true > /dev/null
+            gh release upload iphone dist/Lanfy.ipa dist/lanfy-altstore.json --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit iphone --title "$title" --notes-file IPHONE.md --prerelease --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create iphone dist/Lanfy.ipa dist/lanfy-altstore.json --title "$title" --notes-file IPHONE.md \
+              --prerelease --target "$SHA" --repo "$GITHUB_REPOSITORY"
+          fi
+          sha256sum dist/*
+          gh release view iphone --repo "$GITHUB_REPOSITORY" --json name,isPrerelease,assets --jq '[.name,.isPrerelease,([.assets[]|"\(.name) \(.size)"]|join(", "))]|@tsv'
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name
