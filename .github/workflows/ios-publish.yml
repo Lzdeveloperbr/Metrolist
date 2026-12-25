@@ -30,15 +30,17 @@ jobs:
           source ios/publish.env
           gh run download "$IPA_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Lanfy-IPA --dir dist
           gh api "repos/$GITHUB_REPOSITORY/contents/IPHONE.md?ref=$SHA" --jq .content | base64 --decode > IPHONE.md
+          printf '\n---\n\nCódigo-fonte deste arquivo: https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$SHA" >> IPHONE.md
           unzip -tq dist/Lanfy.ipa
+          # The release token can only tag commits whose workflows are already on main.
+          target=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           title="Lanfy $VERSION para iPhone"
           if gh release view iphone --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/iphone" -f sha="$SHA" -F force=true > /dev/null
             gh release upload iphone dist/Lanfy.ipa dist/lanfy-altstore.json --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit iphone --title "$title" --notes-file IPHONE.md --prerelease --repo "$GITHUB_REPOSITORY"
           else
             gh release create iphone dist/Lanfy.ipa dist/lanfy-altstore.json --title "$title" --notes-file IPHONE.md \
-              --prerelease --target "$SHA" --repo "$GITHUB_REPOSITORY"
+              --prerelease --target "$target" --repo "$GITHUB_REPOSITORY"
           fi
           sha256sum dist/*
           gh release view iphone --repo "$GITHUB_REPOSITORY" --json name,isPrerelease,assets --jq '[.name,.isPrerelease,([.assets[]|"\(.name) \(.size)"]|join(", "))]|@tsv'
