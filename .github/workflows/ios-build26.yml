@@ -4,7 +4,7 @@ name: iPhone build 26
 on:
   push:
     branches: [ci/preview]
-    paths: ['ios/ref', '.github/workflows/ios-build26.yml']
+    paths: ['.github/workflows/ios-build26.yml.never']
 
 permissions:
   contents: read
