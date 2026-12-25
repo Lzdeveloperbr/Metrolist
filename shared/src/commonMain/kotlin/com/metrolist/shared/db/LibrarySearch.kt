@@ -11,13 +11,16 @@ import kotlinx.coroutines.withContext
 
 private const val MAX_PLAYLIST_MATCHES = 3
 private const val MAX_SONG_MATCHES = 4
+private const val MIN_FOLDED_LENGTH = 3
 
 /** The playlists and songs that the user keeps, for [query], the best matches first. */
 suspend fun MusicDatabase.searchLibrary(
     query: String,
     withAccountPlaylists: Boolean,
 ): List<YTItem> {
-    val normalized = query.trim().foldedForSearch()
+    val folded = query.trim().foldedForSearch()
+    // "aaa" does not stand for every title with an "a".
+    val normalized = folded.takeIf { it.length >= MIN_FOLDED_LENGTH } ?: query.trim().normalizeForSearch()
     if (normalized.isEmpty()) return emptyList()
     return withContext(Dispatchers.Default) {
         val dao = dao()

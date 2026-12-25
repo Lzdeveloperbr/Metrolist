@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.metrolist.android.ui.screens
 
@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,9 +34,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.added_song
 import com.metrolist.shared.generated.resources.clear
 import com.metrolist.shared.generated.resources.error_occurred
-import com.metrolist.shared.generated.resources.import_missing_songs
 import com.metrolist.shared.generated.resources.import_missing_songs_empty
 import com.metrolist.shared.generated.resources.import_missing_songs_hint
+import com.metrolist.shared.generated.resources.import_missing_songs_title
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
@@ -48,6 +50,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AddSongSheetContent
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.SongListItem
+import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -68,7 +71,7 @@ fun MissingImportSongsScreen(onNavigateBack: () -> Unit) {
     var wanted by remember { mutableStateOf<MissingImportTrack?>(null) }
 
     SettingsSubScreen(
-        title = stringResource(Res.string.import_missing_songs),
+        title = stringResource(Res.string.import_missing_songs_title),
         onNavigateBack = onNavigateBack,
         contentScrollable = false,
         actions = {
@@ -107,7 +110,11 @@ fun MissingImportSongsScreen(onNavigateBack: () -> Unit) {
     }
 
     PopupContent(wanted) { track ->
-        AdaptiveModalBottomSheet(onDismissRequest = { wanted = null }) {
+        AdaptiveModalBottomSheet(
+            onDismissRequest = { wanted = null },
+            // At half the height, a small screen would hide the results.
+            sheetState = rememberModalSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        ) {
             AddSongSheetContent(
                 database = database,
                 isLocalPlaylist = true,

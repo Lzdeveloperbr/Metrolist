@@ -2173,7 +2173,7 @@
     <string name="imported_playlist">Playlist importada</string>
     <string name="song_type">Música</string>
     <!-- Playlist Imports -->
-    <string name="playlist_imports_title">Importações de playlist</string>
+    <string name="playlist_imports_title">Importar playlist</string>
     <string name="import_provider_spotify_desc">Conecte sua conta ou cole um link do Spotify</string>
     <string name="import_provider_apple_music_desc">Conecte sua conta ou cole um link do Apple Music</string>
     <string name="import_provider_youtube_desc">Importe playlists públicas de links do YouTube ou YouTube Music</string>
@@ -2233,6 +2233,7 @@
     <string name="import_notification_success">Foram importadas %1$d músicas para "%2$s"</string>
     <string name="import_notification_partial">Foram importadas %1$d músicas para "%2$s" (%3$d não foram encontradas)</string>
     <string name="import_missing_songs">Músicas que não foram encontradas</string>
+    <string name="import_missing_songs_title">Não encontradas</string>
     <plurals name="import_missing_songs_count">
         <item quantity="one">%1$d música. Toque para procurar.</item>
         <item quantity="many">%1$d de músicas. Toque para procurar.</item>

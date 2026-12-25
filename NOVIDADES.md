@@ -2,7 +2,7 @@
 - Botão de baixar na página da playlist, do álbum e das Curtidas. Ele mostra quanto falta e, no fim, quando está tudo salvo no celular.
 - As Músicas Curtidas do Spotify entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem. Se você já transferiu, transfira de novo: as que já foram encontradas entram na hora.
 - Transferir uma playlist de novo só adiciona as músicas novas, sem criar outra cópia.
-- As músicas que a transferência não achou ficam em uma lista, em Importações de playlist. Toque em uma para procurar e colocar na playlist.
+- As músicas que a transferência não achou ficam em uma lista, em Importar playlist. Toque em uma para procurar e colocar na playlist.
 - Downloads que se resolvem sozinhos: a música que falha volta para a fila e o app tenta de novo depois. Se o Android interromper, eles continuam quando você abre o app.
 - A pesquisa mostra primeiro as suas playlists e músicas, até sem internet.
 - Sem internet, a tela inicial leva direto às músicas baixadas, a letra delas fica salva e as que não tocam ficam apagadas nas listas.
