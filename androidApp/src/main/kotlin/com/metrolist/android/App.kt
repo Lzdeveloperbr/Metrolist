@@ -580,8 +580,11 @@ class App :
             PlaybackNetworkStateStore.state.first { it.connected && !it.isCellular }
             val now = System.currentTimeMillis()
             if (startupMaintenanceDue(Settings.shared.androidLastLyricsCatchUp, now, LYRICS_CATCH_UP_INTERVAL_MS)) {
+                val lyrics = get<DownloadedLyrics>()
+                val songIds = lyrics.missingSongIds()
+                if (songIds.isEmpty()) return@launch
                 Settings.shared.androidLastLyricsCatchUp = now
-                get<DownloadedLyrics>().saveMissing()
+                lyrics.saveMissing(songIds)
             }
         }
         get<CoroutineScope>().launch {

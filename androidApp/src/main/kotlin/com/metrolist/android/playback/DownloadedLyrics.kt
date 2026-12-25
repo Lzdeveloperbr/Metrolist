@@ -34,16 +34,21 @@ internal class DownloadedLyrics(
         scope.launch { save(song) }
     }
 
-    /** Catches up with older downloads. The lyrics services are free ones, so a large library takes several days. */
-    suspend fun saveMissing() {
+    /** The downloaded songs without saved lyrics. */
+    suspend fun missingSongIds(): List<String> {
         val dao = database.dao()
         val downloaded = dao.cachedAudioByLastAccessed(KIND_DOWNLOAD).map { it.songId }
         val withLyrics = downloaded.chunked(IDS_PER_QUERY).flatMapTo(mutableSetOf()) { dao.cachedLyricsIds(it) }
+        return downloaded.filterNot(withLyrics::contains)
+    }
+
+    /** Catches up with older downloads. The lyrics services are free ones, so a large library takes several days. */
+    suspend fun saveMissing(songIds: List<String>) {
         // In a random order, the songs whose search keeps failing do not hold up the others.
-        for (songId in downloaded.filterNot(withLyrics::contains).shuffled().take(SONGS_PER_CATCH_UP)) {
+        for (songId in songIds.shuffled().take(SONGS_PER_CATCH_UP)) {
             val network = PlaybackNetworkStateStore.current
             if (!network.connected || network.isCellular) return
-            dao.getSongById(songId)?.let { save(it.toSongItem()) }
+            database.dao().getSongById(songId)?.let { save(it.toSongItem()) }
             delay(PAUSE_BETWEEN_SONGS)
         }
     }
