@@ -1,5 +1,5 @@
 # Builds Lanfy for the iPhone and replaces the file in the "iphone" release, which keeps the download link the same.
-# batuque-apk.yml publishes the Android app.
+# batuque-apk.yml publishes the Android app. GitHub drops the request when no Mac is free for 15 minutes; run it again then.
 name: Lanfy iPhone
 
 on:
@@ -15,8 +15,7 @@ concurrency:
 jobs:
   ipa:
     name: IPA
-    # The Swift host needs the iOS 27.1 SDK.
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 150
     outputs:
       version: ${{ steps.version.outputs.name }}
@@ -35,10 +34,28 @@ jobs:
       - name: Select Xcode
         run: |
           set -euo pipefail
-          xcode=$(find /Applications -maxdepth 1 -name 'Xcode_27.[1-9]*.app' ! -iname '*beta*' | sort -V | tail -1)
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' ! -iname '*beta*' | sort -V | tail -1)
           sudo xcode-select --switch "$xcode"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+
+      # Only the foldable iPhone uses these, and they need the iOS 27.1 SDK of Xcode 27, which GitHub has few Macs with.
+      - name: Leave out the iPhone Duo layout
+        run: |
+          python3 - <<'PY'
+          path = 'iosApp/iosApp.swift'
+          source = open(path).read()
+          start = source.index('private final class IosDisplayRegionHost')
+          end = source.index('private final class IosNowPlayingAnimatedArtworkHost')
+          host = """private final class IosDisplayRegionHost: NSObject, IosDisplayRegionProvider {
+              func activeFoldFrames(view: UIView) -> [IosDisplayRect] { [] }
+
+              func usesVerticalBars(view: UIView) -> Bool { false }
+          }
+
+          """
+          open(path, 'w').write(source[:start] + host + source[end:])
+          PY
 
       # Counts on from the newest Android or iPhone release.
       - name: Number the build
