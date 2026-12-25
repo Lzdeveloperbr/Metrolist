@@ -73,7 +73,9 @@ fun MissingImportSongsScreen(onNavigateBack: () -> Unit) {
         contentScrollable = false,
         actions = {
             if (tracksByPlaylist.isNotEmpty()) {
-                TextButton(onClick = MissingImportTracks::clear, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.clear)) }
+                TextButton(onClick = MissingImportTracks::clear, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.clear))
+                }
             }
         },
     ) {
