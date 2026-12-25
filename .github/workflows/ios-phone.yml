@@ -1,0 +1,147 @@
+# Temporary: builds the iPhone app on the first Mac that is free. Never merged.
+name: iPhone app
+
+on:
+  push:
+    branches: [ci/preview]
+    paths: ['ios/ref', '.github/workflows/ios-phone.yml']
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: iphone-app
+  cancel-in-progress: true
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      version: ${{ steps.target.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: target
+        run: |
+          read -r sha version < ios/ref
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  phone:
+    needs: read
+    name: phone ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-26, macos-15]
+    env:
+      VERSION: ${{ needs.read.outputs.version }}
+      GRADLE_OPTS: >-
+        -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+      ORG_GRADLE_PROJECT_org.gradle.workers.max: "2"
+    steps:
+      - name: Leave the work to the Mac that came first
+        id: first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[] | select(.name | startswith("phone")) | select(.status == "in_progress" or .conclusion == "success")] | sort_by(.started_at) | .[0].name')
+          echo "first: $first"
+          if [[ "$first" == "phone ${{ matrix.runner }}" ]]; then echo "go=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.first.outputs.go == 'true'
+        with:
+          ref: ${{ needs.read.outputs.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode
+        if: steps.first.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          sysctl -n hw.memsize hw.ncpu
+          case "${{ matrix.runner }}" in xcode-27) pattern='Xcode_27.[1-9]*.app' ;; *) pattern='Xcode_26*.app' ;; esac
+          xcode=$(find /Applications -maxdepth 1 -name "$pattern" ! -iname '*beta*' | sort -V | tail -1)
+          sudo xcode-select --switch "$xcode"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          sed -i '' "s/^appVersion=.*/appVersion=$VERSION/" gradle.properties
+
+      # Only the foldable iPhone uses these, and they need the iOS 27.1 SDK.
+      - name: Leave out the iPhone Duo layout
+        if: steps.first.outputs.go == 'true' && matrix.runner != 'xcode-27'
+        run: |
+          python3 - <<'PY'
+          p = 'iosApp/iosApp.swift'
+          s = open(p).read()
+          a = s.index('private final class IosDisplayRegionHost')
+          b = s.index('private final class IosNowPlayingAnimatedArtworkHost')
+          s = s[:a] + """private final class IosDisplayRegionHost: NSObject, IosDisplayRegionProvider {
+              func activeFoldFrames(view: UIView) -> [IosDisplayRect] { [] }
+
+              func usesVerticalBars(view: UIView) -> Bool { false }
+          }
+
+          """ + s[b:]
+          open(p, 'w').write(s)
+          PY
+          git diff --stat
+
+      - name: Prepare CI Gradle
+        if: steps.first.outputs.go == 'true'
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: lanfy-iphone-phone
+          persist-configuration-cache: 'false'
+
+      - name: Restore Kotlin Native
+        id: konan
+        if: steps.first.outputs.go == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.konan
+          key: konan-lanfy-phone-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            konan-lanfy26-simulator-${{ hashFiles('gradle/libs.versions.toml') }}
+            konan-lanfy-simulator-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Build the app
+        if: steps.first.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          for try in 1 2 3; do
+            if ./gradlew :shared:linkReleaseFrameworkIosArm64 --no-configuration-cache 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then break; fi
+            # Maven Central sometimes refuses GitHub's addresses for a while.
+            grep -qE "status code (429|5[0-9][0-9])|timed out|Connection reset" "$RUNNER_TEMP/gradle.log" && [[ $try != 3 ]] || exit 1
+            sleep 60
+          done
+          ./scripts/build_ios.sh --ipa
+          mv dist/Metrolist.ipa dist/Lanfy.ipa
+          python3 scripts/generate_altstore_source.py "$GITHUB_REPOSITORY" "$VERSION" dist/Lanfy.ipa dist/lanfy-altstore.json
+          ls -la dist
+          unzip -p dist/Lanfy.ipa 'Payload/*.app/Info.plist' > /tmp/info.plist && plutil -p /tmp/info.plist
+          unzip -l dist/Lanfy.ipa | sort -k1 -n -r | head -25
+
+      - name: Keep Kotlin Native
+        if: always() && steps.first.outputs.go == 'true' && steps.konan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.konan
+          key: konan-lanfy-phone-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.first.outputs.go == 'true'
+        with:
+          name: Lanfy-IPA
+          path: |
+            dist/Lanfy.ipa
+            dist/lanfy-altstore.json
+          if-no-files-found: error
+          retention-days: 30
