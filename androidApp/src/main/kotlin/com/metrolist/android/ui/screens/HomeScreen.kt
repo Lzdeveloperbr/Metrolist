@@ -111,6 +111,7 @@ import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaMenuModel
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.quiz.SongQuizHomeCard
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
@@ -148,6 +149,7 @@ fun HomeScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToRecognition: () -> Unit = {},
     onNavigateToWrapped: () -> Unit = {},
+    onNavigateToQuiz: () -> Unit = {},
     onNavigateToBrowse: (String, String?, String) -> Unit = { _, _, _ -> },
     onNavigateToVideoBrowse: (String, String?, String) -> Unit = onNavigateToBrowse,
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
@@ -471,6 +473,13 @@ fun HomeScreen(
                                     onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
                                 )
                             }
+                        }
+                        item(key = "song_quiz_card") {
+                            SongQuizHomeCard(
+                                database = database,
+                                onClick = onNavigateToQuiz,
+                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                            )
                         }
                     }
                 }

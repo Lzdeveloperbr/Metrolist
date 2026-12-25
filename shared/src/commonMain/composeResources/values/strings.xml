@@ -6140,4 +6140,52 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <!-- Translators: Name of the game in which the user recognizes songs by their beginning. -->
+    <string name="quiz_title">Name that song</string>
+    <!-- Translators: Text of the card on the home screen that opens the song quiz. -->
+    <string name="quiz_card_text">Guess your own songs from the first seconds</string>
+    <string name="quiz_card_dismissed">You still find the game in the account menu.</string>
+    <string name="quiz_description">Listen to the beginning and pick the right title. The faster you answer, the more points you get.</string>
+    <string name="quiz_solo">Alone</string>
+    <string name="quiz_duo">Two players</string>
+    <!-- Translators: Name of a player without a name of their own. %1$d is 1 or 2. -->
+    <string name="quiz_player">Player %1$d</string>
+    <string name="quiz_songs_hint">The songs are those you liked and played most.</string>
+    <!-- Translators: %1$d is the smallest number of songs that the quiz needs. -->
+    <string name="quiz_too_few_songs">Like or play at least %1$d songs first. The questions come from them.</string>
+    <string name="quiz_unavailable">Stop playing on another device or leave the listening room to start.</string>
+    <string name="quiz_failed">The songs could not be played. Check your connection and try again.</string>
+    <!-- Translators: Button that starts the song quiz. -->
+    <string name="quiz_play">Start</string>
+    <!-- Translators: %1$d is the number of points. -->
+    <string name="quiz_record">Best score: %1$d points</string>
+    <!-- Translators: Progress of the song quiz. %1$d is the number of the question; %2$d is the total. -->
+    <string name="quiz_progress">%1$d of %2$d</string>
+    <!-- Translators: Score, abbreviated. %1$d is the number of points. -->
+    <string name="quiz_points">%1$d pts</string>
+    <!-- Translators: %1$s is the name of the player who answers next. -->
+    <string name="quiz_turn">%1$s\u0027s turn</string>
+    <string name="quiz_loading">Getting the song ready…</string>
+    <string name="quiz_question">Which song is this?</string>
+    <string name="quiz_paused">Paused</string>
+    <string name="quiz_continue">Continue</string>
+    <!-- Translators: Shown after a correct answer. %1$d is the number of points for it. -->
+    <string name="quiz_right">Correct! +%1$d</string>
+    <string name="quiz_answer_right">Correct</string>
+    <string name="quiz_wrong">Wrong</string>
+    <string name="quiz_time_over">Time is up</string>
+    <!-- Translators: Button that leads to the next question. -->
+    <string name="quiz_next">Next</string>
+    <string name="quiz_result">See the result</string>
+    <!-- Translators: %1$d is the number of correct answers; %2$d is the number of questions. -->
+    <string name="quiz_hits">%1$d of %2$d correct</string>
+    <string name="quiz_new_record">New best score!</string>
+    <!-- Translators: %1$s is the name of the player with more points. -->
+    <string name="quiz_winner">%1$s wins!</string>
+    <string name="quiz_draw">It\u0027s a draw!</string>
+    <string name="quiz_again">Play again</string>
+    <!-- Translators: Button that plays the songs of the quiz as a normal queue. -->
+    <string name="quiz_listen">Play the songs</string>
+    <!-- Translators: Message that the user shares. %1$d is the number of correct answers; %2$d is the number of questions; %3$d is the number of points. -->
+    <string name="quiz_share_message">I recognized %1$d of %2$d songs in Lanfy by their beginning and got %3$d points. Can you beat that?</string>
 </resources>

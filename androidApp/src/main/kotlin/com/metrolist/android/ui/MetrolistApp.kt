@@ -198,6 +198,7 @@ import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.player.AndroidPlayerPlatform
 import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
+import com.metrolist.android.ui.screens.AndroidSongQuizScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
 import com.metrolist.android.ui.screens.AutoPlaylistScreen
 import com.metrolist.android.ui.screens.BrowseScreen
@@ -1083,6 +1084,7 @@ fun MetrolistApp(
                                 navigator.navigate(Screen.SwitchChannel)
                             },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                            onNavigateToQuiz = { navigator.navigate(Screen.SongQuiz) },
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {
@@ -2662,6 +2664,7 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.openRecognition() },
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
+                onNavigateToQuiz = { navigator.navigate(Screen.SongQuiz) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -3035,6 +3038,10 @@ fun getEntryProvider(
 
         entry<Screen.Wrapped>(metadata = navTabMetadata) {
             AndroidWrappedScreen(onBack = { navigator.goBack() })
+        }
+
+        entry<Screen.SongQuiz>(metadata = navTabMetadata) {
+            AndroidSongQuizScreen(onBack = { navigator.goBack() })
         }
 
         entry<Screen.StatisticsDetail>(metadata = navTabMetadata) { detail ->

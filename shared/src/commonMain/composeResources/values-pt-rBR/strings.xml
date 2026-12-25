@@ -3217,4 +3217,37 @@
         <item quantity="one">%1$d música não foi carregada ou encontrada.</item>
         <item quantity="other">%1$d músicas não foram carregadas ou encontradas.</item>
     </plurals>
+    <string name="quiz_title">Qual é a música?</string>
+    <string name="quiz_card_text">Adivinhe suas músicas pelos primeiros segundos</string>
+    <string name="quiz_card_dismissed">O jogo continua no menu da conta.</string>
+    <string name="quiz_description">Ouça o começo e escolha o nome certo. Quanto mais rápido você responder, mais pontos ganha.</string>
+    <string name="quiz_solo">Sozinho</string>
+    <string name="quiz_duo">Em dupla</string>
+    <string name="quiz_player">Jogador %1$d</string>
+    <string name="quiz_songs_hint">As músicas são as que você curtiu e mais ouviu.</string>
+    <string name="quiz_too_few_songs">Curta ou ouça pelo menos %1$d músicas primeiro. As perguntas saem delas.</string>
+    <string name="quiz_unavailable">Pare de tocar em outro aparelho ou saia da sala para começar.</string>
+    <string name="quiz_failed">Não deu para tocar as músicas. Confira a internet e tente de novo.</string>
+    <string name="quiz_play">Jogar</string>
+    <string name="quiz_record">Recorde: %1$d pontos</string>
+    <string name="quiz_progress">%1$d de %2$d</string>
+    <string name="quiz_points">%1$d pts</string>
+    <string name="quiz_turn">Vez de %1$s</string>
+    <string name="quiz_loading">Preparando a música…</string>
+    <string name="quiz_question">Que música é esta?</string>
+    <string name="quiz_paused">Jogo pausado</string>
+    <string name="quiz_continue">Continuar</string>
+    <string name="quiz_right">Acertou! +%1$d</string>
+    <string name="quiz_answer_right">Certa</string>
+    <string name="quiz_wrong">Errou</string>
+    <string name="quiz_time_over">O tempo acabou</string>
+    <string name="quiz_next">Próxima</string>
+    <string name="quiz_result">Ver o resultado</string>
+    <string name="quiz_hits">%1$d de %2$d certas</string>
+    <string name="quiz_new_record">Novo recorde!</string>
+    <string name="quiz_winner">%1$s ganhou!</string>
+    <string name="quiz_draw">Empate!</string>
+    <string name="quiz_again">Jogar de novo</string>
+    <string name="quiz_listen">Ouvir as músicas</string>
+    <string name="quiz_share_message">Reconheci %1$d de %2$d músicas no Lanfy só pelo começo e fiz %3$d pontos. Será que você me ganha?</string>
 </resources>

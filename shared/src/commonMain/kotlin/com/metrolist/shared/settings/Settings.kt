@@ -242,6 +242,9 @@ import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
+import com.metrolist.shared.constants.SongQuizCardDismissedKey
+import com.metrolist.shared.constants.SongQuizPlayersKey
+import com.metrolist.shared.constants.SongQuizRecordKey
 import com.metrolist.shared.constants.SongShareLinkKey
 import com.metrolist.shared.constants.SonosphereEnabledKey
 import com.metrolist.shared.constants.SonosphereTokenKey
@@ -1090,6 +1093,13 @@ class Settings(
 
     /** The year whose Wrapped Home card was dismissed or finished; the card returns next December. */
     var wrappedCardDismissedYear by preference(WrappedCardDismissedYearKey, 0)
+
+    /** The most points in a song quiz of one player. */
+    var songQuizRecord by preference(SongQuizRecordKey, 0)
+
+    /** The names of both players of the song quiz, one per line. */
+    var songQuizPlayers by preference(SongQuizPlayersKey, "")
+    var songQuizCardDismissed by preference(SongQuizCardDismissedKey, false)
     private var storedLibraryGridColumns by preference(LibraryGridColumnsKey, 3)
     var libraryGridColumns: Int
         get() = storedLibraryGridColumns.coerceIn(LibraryGridColumnsRange)

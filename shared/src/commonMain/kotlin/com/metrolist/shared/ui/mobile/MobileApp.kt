@@ -267,6 +267,8 @@ import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
+import com.metrolist.shared.ui.quiz.SongQuizHomeCard
+import com.metrolist.shared.ui.quiz.SongQuizScreen
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
@@ -543,7 +545,7 @@ fun MobileApp(
     val videoLookup =
         remember(scope) {
             MobileVideoLookup(scope, { latestVideoResolver.value(it) }) {
-                if (routeStack.lastOrNull()?.route == MobileRoute.Wrapped) routeStack.removeAt(routeStack.lastIndex)
+                if (routeStack.lastOrNull()?.route?.coversPlayer == true) routeStack.removeAt(routeStack.lastIndex)
                 showPlayer = true
             }
         }
@@ -745,7 +747,7 @@ fun MobileApp(
                     }
 
                     MobileDeepLink.Player -> {
-                        if (routeStack.lastOrNull()?.route == MobileRoute.Wrapped) back()
+                        if (routeStack.lastOrNull()?.route?.coversPlayer == true) back()
                         setPlayerVisible(true)
                     }
                 }
@@ -1033,6 +1035,7 @@ fun MobileApp(
                                                 onSwitchChannel = { open(MobileRoute.Login(isSwitchingChannel = true)) },
                                                 onNavigateToHistory = { open(MobileRoute.History) },
                                                 onNavigateToStatistics = { open(MobileRoute.Statistics) },
+                                                onNavigateToQuiz = { open(MobileRoute.SongQuiz) },
                                                 onNavigateToIntegrations = { open(MobileRoute.Integrations) },
                                                 onNavigateToSettings = { open(MobileRoute.Settings()) },
                                                 onLogout = { complete ->
@@ -1066,7 +1069,7 @@ fun MobileApp(
                     },
                     bottomBar = {
                         // The floating bar's height sits under the mini player slot; lists scroll behind both.
-                        if (playbackState.currentSong == null || currentRoute == MobileRoute.Wrapped) {
+                        if (playbackState.currentSong == null || currentRoute.coversPlayer) {
                             Spacer(Modifier.fillMaxWidth().height(floatingContentInset))
                         } else {
                             val isFloatingMiniPlayer =
@@ -1270,6 +1273,13 @@ fun MobileApp(
                                                             onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
                                                         )
                                                     }
+                                                    item(key = "song_quiz_card") {
+                                                        SongQuizHomeCard(
+                                                            database = database,
+                                                            onClick = { open(MobileRoute.SongQuiz) },
+                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                                        )
+                                                    }
                                                 },
                                             )
                                         }
@@ -1454,6 +1464,15 @@ fun MobileApp(
                                     bottomContentPadding = playerContentPadding,
                                     showBackButton = true,
                                     onHomeCardRetired = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                )
+                            }
+
+                            MobileRoute.SongQuiz -> {
+                                SongQuizScreen(
+                                    database = database,
+                                    playbackController = playbackController,
+                                    onBack = ::back,
+                                    onShare = playerServices::shareText,
                                 )
                             }
 
@@ -2158,7 +2177,7 @@ fun MobileApp(
                 )
             }
 
-            if (playbackState.currentSong != null && miniPlayerBounds != null && currentRoute != MobileRoute.Wrapped) {
+            if (playbackState.currentSong != null && miniPlayerBounds != null && !currentRoute.coversPlayer) {
                 var playerRootOffset by remember { mutableStateOf(Offset.Zero) }
                 BoxWithConstraints(
                     Modifier.fillMaxSize().onGloballyPositioned { playerRootOffset = it.positionInRoot() },
