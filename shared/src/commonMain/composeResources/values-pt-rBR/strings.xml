@@ -46,6 +46,7 @@
     <string name="search">Pesquisar</string>
     <string name="search_library">Buscar na biblioteca</string>
     <string name="in_your_library">Na sua biblioteca</string>
+    <string name="search_offline_hint">Você está sem internet, então a pesquisa só mostra a sua biblioteca.</string>
     <string name="filter_library">Biblioteca</string>
     <string name="filter_downloaded">Baixados</string>
     <string name="filter_all">Tudo</string>

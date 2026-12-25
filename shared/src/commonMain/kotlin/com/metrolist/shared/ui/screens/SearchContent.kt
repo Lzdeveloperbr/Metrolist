@@ -133,6 +133,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
+import com.metrolist.shared.ui.components.LocalOfflineSongIds
 import com.metrolist.shared.ui.components.LocalPlaylistArtwork
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
@@ -187,6 +188,7 @@ data class SearchContentText(
     val suggestions: String,
     val recommended: String,
     val inYourLibrary: String,
+    val offlineHint: String,
     val recentSearches: String,
     val recentFromSearches: String,
     val clear: String,
@@ -743,6 +745,7 @@ private fun SearchSuggestionsList(
             suggestions?.queriesOtherThan(query).orEmpty().take(5)
         }
     val libraryItems = libraryMatches.withoutAiLabeled()
+    val offline = LocalOfflineSongIds.current.value != null
     val recommendedItems =
         suggestions
             ?.visibleRecommendations()
@@ -770,6 +773,9 @@ private fun SearchSuggestionsList(
             onItemClick = onItemClick,
             onItemLongClick = onItemLongClick,
         )
+        if (offline) {
+            item(key = "offline") { SearchOfflineHint(text.offlineHint) }
+        }
         if (querySuggestions.isNotEmpty()) {
             item {
                 SearchSectionTitle(text.suggestions, topPadding = if (libraryItems.isEmpty()) 8.dp else 20.dp)
@@ -844,6 +850,18 @@ private fun SearchSectionTitle(
                     .widthIn(max = ContentMaxWidth)
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun SearchOfflineHint(hint: String) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Text(
+            text = hint,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(16.dp),
         )
     }
 }

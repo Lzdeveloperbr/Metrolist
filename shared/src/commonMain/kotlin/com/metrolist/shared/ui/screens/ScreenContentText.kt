@@ -85,6 +85,7 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_library
 import com.metrolist.shared.generated.resources.search_no_results
+import com.metrolist.shared.generated.resources.search_offline_hint
 import com.metrolist.shared.generated.resources.search_songs_artists_podcasts
 import com.metrolist.shared.generated.resources.show_less
 import com.metrolist.shared.generated.resources.show_more
@@ -357,6 +358,7 @@ fun searchContentText() =
         suggestions = stringResource(Res.string.suggestions),
         recommended = stringResource(Res.string.recommended),
         inYourLibrary = stringResource(Res.string.in_your_library),
+        offlineHint = stringResource(Res.string.search_offline_hint),
         recentSearches = stringResource(Res.string.recent_searches),
         recentFromSearches = stringResource(Res.string.recent_from_searches),
         clear = stringResource(Res.string.clear),

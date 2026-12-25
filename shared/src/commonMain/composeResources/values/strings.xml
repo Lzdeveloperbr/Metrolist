@@ -94,6 +94,8 @@
     <!-- Translators: Imperative action label for library in the search. -->
     <string name="search_library">Search your library</string>
     <string name="in_your_library">In your library</string>
+    <!-- Translators: Shown on the search page without a connection, where only songs and playlists of the library can be found. -->
+    <string name="search_offline_hint">You are offline, so search only shows your library.</string>
     <!-- Translators: Label for filter library in the multiple app screens. -->
     <string name="filter_library">Library</string>
     <!-- Translators: Search filter chip for downloaded results. -->

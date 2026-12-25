@@ -17,7 +17,7 @@ suspend fun MusicDatabase.searchLibrary(
     query: String,
     withAccountPlaylists: Boolean,
 ): List<YTItem> {
-    val normalized = query.trim().normalizeForSearch()
+    val normalized = query.trim().foldedForSearch()
     if (normalized.isEmpty()) return emptyList()
     return withContext(Dispatchers.Default) {
         val dao = dao()
@@ -27,7 +27,7 @@ suspend fun MusicDatabase.searchLibrary(
                 .first()
                 .asReversed()
                 .filter { withAccountPlaylists || it.playlist.isLocal }
-                .bestMatches(MAX_PLAYLIST_MATCHES) { titleRank(it.playlist.name.normalizeForSearch(), normalized) }
+                .bestMatches(MAX_PLAYLIST_MATCHES) { titleRank(it.playlist.name.foldedForSearch(), normalized) }
                 .map { it.playlist.toPlaylistItem(it.songCount) }
         val covers =
             dao
@@ -38,6 +38,12 @@ suspend fun MusicDatabase.searchLibrary(
         val songs = dao.getSongsByIds(songIds).associateBy { it.id }
         playlists.map { it.copy(artworkThumbnails = covers[it.id].orEmpty()) } + songIds.mapNotNull { songs[it]?.toSongItem() }
     }
+}
+
+/** Drops doubled letters as well, because people write "dilema" when they look for "Dilemma". */
+private fun String.foldedForSearch(): String {
+    val normalized = normalizeForSearch()
+    return normalized.filterIndexed { index, char -> index == 0 || !char.isLetter() || char != normalized[index - 1] }
 }
 
 private inline fun <T> List<T>.bestMatches(
@@ -65,7 +71,7 @@ private fun SongSearchRow.rank(
     query: String,
     words: List<String>,
 ): Int? {
-    titleRank((customTitle ?: title).normalizeForSearch(), query)?.let { return it }
-    val details = listOfNotNull(customTitle, title, customArtist, artistNames, albumName).joinToString(" ").normalizeForSearch()
+    titleRank((customTitle ?: title).foldedForSearch(), query)?.let { return it }
+    val details = listOfNotNull(customTitle, title, customArtist, artistNames, albumName).joinToString(" ").foldedForSearch()
     return if (words.all { it in details }) 3 else null
 }
