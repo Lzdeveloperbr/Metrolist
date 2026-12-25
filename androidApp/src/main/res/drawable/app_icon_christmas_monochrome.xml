@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The artwork of app_icon_christmas_foreground.xml in one color. Gaps instead of outlines keep the hat apart. -->
+    <group
+        android:scaleX="0.0592"
+        android:scaleY="0.0592"
+        android:translateX="25.29"
+        android:translateY="31.3">
+        <group>
+            <clip-path android:pathData="M0,310L1000,169V1000H0Z" />
+            <path
+                android:pathData="M269.1,222.3V592.6A185.2,185.2 0 0 0 454.3,777.7H728"
+                android:strokeColor="#FF000000"
+                android:strokeLineCap="round"
+                android:strokeWidth="177" />
+        </group>
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M494.5,306A53.1,53.1 0 0 1 574.1,259.9L792.7,385.5A53.1,53.1 0 0 1 792.7,477.6L574.1,603.2A53.1,53.1 0 0 1 494.5,557.2Z" />
+        <group
+            android:pivotX="560"
+            android:pivotY="170"
+            android:rotation="-8"
+            android:translateX="-303"
+            android:translateY="18">
+            <group>
+                <clip-path android:pathData="M300,-200H900V97H300Z" />
+                <path
+                    android:fillColor="#FF000000"
+                    android:pathData="M420,170C430,0 520,-130 650,-120C740,-110 800,-40 815,50C770,0 730,-5 690,10C715,60 725,110 725,170Z" />
+            </group>
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M435,125H710A50,50 0 0 1 710,225H435A50,50 0 0 1 435,125Z" />
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M760,65A55,55 0 1 0 870,65A55,55 0 1 0 760,65Z" />
+        </group>
+    </group>
+</vector>

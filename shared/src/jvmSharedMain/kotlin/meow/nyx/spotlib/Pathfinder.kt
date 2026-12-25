@@ -2,6 +2,7 @@ package meow.nyx.spotlib
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object Queries {
@@ -11,7 +12,6 @@ internal object Queries {
     const val ALBUM_HASH = "b9bfabef66ed756e5e13f68a942deb60bd4125ec1f1be8cc42769dc0259b4b10"
     const val LIBRARY_TRACKS_HASH = "087278b20b743578a6262c2b0b4bcd20d879c503cc359a2285baf083ef944240"
     const val PROFILE_ATTRIBUTES_HASH = "08ffb4730af3746e04a8301396f20875dbbce10c75243803091a9274eacc8ac0"
-    const val SEARCH_SUGGESTIONS_HASH = "b50ebd72524415b132ddaca04158fd7aca529da28be322c9924643c0633df5bd"
 
     val LIBRARY_FEATURES =
         listOf(
@@ -140,13 +140,6 @@ internal fun parseTrackItem(
     val wrapper = entry.obj("itemV2") ?: entry.obj("track") ?: entry
     val node = wrapper.obj("data") ?: wrapper
     val albumNode = node.obj("albumOfTrack")
-    val durationRaw = node["duration"]
-    val durationMs =
-        when (durationRaw) {
-            is JsonObject -> durationRaw["totalMilliseconds"]?.jsonPrimitive?.content?.toLongOrNull()
-            null -> node.obj("trackDuration")?.string("totalMilliseconds")?.toLongOrNull()
-            else -> durationRaw.jsonPrimitive.content.toLongOrNull()
-        }
     val playable =
         node
             .obj("playability")
@@ -161,11 +154,11 @@ internal fun parseTrackItem(
         name = node.string("name").orEmpty(),
         type = node.string("__typename") ?: "Track",
         artists = node.artistNames(),
-        album = albumNode?.string("name"),
+        album = (albumNode?.get("name") as? JsonPrimitive)?.takeIf { it.isString }?.content,
         albumUri = albumNode?.string("uri"),
         albumArtists = albumNode.artistNames(),
         releaseDate = albumNode?.obj("date")?.string("isoString"),
-        durationMs = durationMs,
+        durationMs = node.spotifyDurationMs(),
         trackNumber = node["trackNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
         discNumber = node["discNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
         explicit = node.obj("contentRating")?.string("label") == "EXPLICIT",

@@ -117,7 +117,6 @@ import com.metrolist.shared.constants.FloatingNavBarKey
 import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.GitHubNTransformConfigUrlKey
-import com.metrolist.shared.constants.GitHubNTransformEnabledKey
 import com.metrolist.shared.constants.GlobalLyricsOffsetMsKey
 import com.metrolist.shared.constants.GridItemSizeKey
 import com.metrolist.shared.constants.HasNewUploadsKey
@@ -175,6 +174,7 @@ import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MissingImportTracksJsonKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
+import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
@@ -214,6 +214,7 @@ import com.metrolist.shared.constants.RemoteApiPortKey
 import com.metrolist.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
+import com.metrolist.shared.constants.ScrobblingEnabledKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
@@ -381,6 +382,9 @@ class Settings(
     var delegatedSessionId by preference(DelegatedSessionIdKey, "")
     var delegatedSessionDataSyncId by preference(DelegatedSessionDataSyncIdKey, "")
     var innerTubeAuthUser by preference("0")
+
+    // "<session fingerprint>:<MusicMembership>". Read it through InnerTube.SessionSnapshot.musicMembership().
+    var musicMembership by preference(MusicMembershipKey, "")
     var accountName by preference("")
     var accountEmail by preference("")
     var accountChannelHandle by preference("")
@@ -429,6 +433,9 @@ class Settings(
     var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
     var animatedGradient by preference(true)
     var appIcon by preference(AppIconKey, "ORIGINAL")
+    internal val hasSavedAppIcon: Boolean
+        get() = settings.hasKey(AppIconKey)
+
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
     var appLayout by preference(AppLayout.EXPRESS)
@@ -577,7 +584,6 @@ class Settings(
     var replaceSystemPreviousWithLike by preference(ReplaceSystemPreviousWithLikeKey, false)
     var resumeOnBluetoothConnect by preference(ResumeOnBluetoothConnectKey, false)
     var stopMusicOnTaskClear by preference(true)
-    var githubNTransformEnabled by preference(GitHubNTransformEnabledKey, false)
     var githubNTransformConfigUrl by preference(
         GitHubNTransformConfigUrlKey,
         DEFAULT_FARADAY_PLAYER_CONFIG_URL,
@@ -870,15 +876,13 @@ class Settings(
     var discordDeviceVendorId by preference("")
     var discordClientUuid by preference("")
 
+    var scrobblingEnabled by preference(ScrobblingEnabledKey, true)
     var lastFmUsername by preference("")
     var lastFmSession by preference("")
     var lastFmSessionExpired by preference(false)
     var lastFmEnabled by preference(true)
     var lastFmUseNowPlaying by preference(true)
-    var lastFmShowFriends by preference(true)
     var lastFmActivityEnabled by preference(true)
-    var lastFmFriendsCacheUser by preference("")
-    var lastFmFriendsCacheJson by preference("")
     var lastFmDelayPercent by preference(0.5f)
     var lastFmMinDuration by preference(30)
     var lastFmMaxDelay by preference(180)

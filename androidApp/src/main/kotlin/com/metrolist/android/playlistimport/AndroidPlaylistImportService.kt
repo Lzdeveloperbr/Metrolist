@@ -228,8 +228,11 @@ object AndroidPlaylistImportTransfer {
                         result.importedTracks,
                         result.failures.size,
                     )
-                val details = result.failures.map { (name, error) -> "$name: ${context.importFailureMessage(error)}" }
-                throw IllegalStateException(summary + "\n\n" + details.joinToString("\n"))
+                val limited = result.completed.any { it.searchLimited }
+                val reasons =
+                    listOfNotNull(context.getString(R.string.import_error_search_limited).takeIf { limited }) +
+                        result.failures.map { (name, error) -> "$name: ${context.importFailureMessage(error)}" }
+                throw IllegalStateException(summary + "\n\n" + reasons.joinToString("\n"))
             }
             ImportProgressState.Completed(
                 playlistTitle = title,
@@ -238,6 +241,7 @@ object AndroidPlaylistImportTransfer {
                 importedTracks = result.importedTracks,
                 destinationName = title,
                 unresolvedTracks = result.completed.flatMap { it.unresolvedTracks },
+                searchLimited = result.completed.any { it.searchLimited },
             )
         }
     }
@@ -519,6 +523,7 @@ class AndroidPlaylistImportService : Service() {
                             completed.playlistTitle,
                             completed.importedTracks,
                             completed.unresolvedTracks,
+                            completed.searchLimited,
                         )
                     } ?: run {
                         PlaylistImportStatusManager.clear(request.statusId)
@@ -619,6 +624,7 @@ class AndroidPlaylistImportService : Service() {
             statusText = state.notificationText(),
             current = current,
             total = total,
+            searchPaused = (state as? ImportProgressState.ResolvingTracks)?.searchPaused == true,
         )
     }
 
@@ -645,7 +651,11 @@ class AndroidPlaylistImportService : Service() {
             }
 
             is ImportProgressState.ResolvingTracks -> {
-                getString(if (waiting) R.string.import_status_waiting else R.string.import_status_matching_tracks_short, resolved, total)
+                getString(
+                    if (searchPaused) R.string.import_status_search_paused else R.string.import_status_matching_tracks_short,
+                    resolved,
+                    total,
+                )
             }
 
             is ImportProgressState.SavingToLibrary -> {

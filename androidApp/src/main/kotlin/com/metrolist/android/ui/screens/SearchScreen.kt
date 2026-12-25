@@ -25,12 +25,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -220,7 +223,8 @@ fun SearchScreen(
                 .toDp()
         }
     val safeStartPadding =
-        WindowInsets.safeDrawing
+        WindowInsets.systemBars
+            .union(WindowInsets.displayCutout)
             .asPaddingValues()
             .calculateStartPadding(LocalLayoutDirection.current)
     val imeBottomInset = with(density) { WindowInsets.ime.getBottom(this).toDp() }
@@ -546,10 +550,6 @@ fun SearchScreen(
                             dismissKeyboardAndFocus()
                             navigator.navigate(Screen.Artist(artistId))
                         },
-                        onAlbumClick = { albumId ->
-                            dismissKeyboardAndFocus()
-                            navigator.navigate(Screen.Album(albumId))
-                        },
                         onShuffleClick = { item ->
                             dismissKeyboardAndFocus()
                             if (item is ArtistItem) {
@@ -575,7 +575,7 @@ fun SearchScreen(
                             if (voiceSearchEnabled) {
                                 launchVoiceSearch
                             } else {
-                                { navigator.navigate(Screen.Recognition) }
+                                { navigator.openRecognition() }
                             },
                         focusRequester = focusRequester,
                         searchBarEndPadding = searchBarEndPadding,
@@ -595,7 +595,7 @@ fun SearchScreen(
             ) {
                 FloatingActionButton(
                     modifier = Modifier.tvFloatingButton(),
-                    onClick = { navigator.navigate(Screen.Recognition) },
+                    onClick = { navigator.openRecognition() },
                     shape = RoundedCornerShape(12.dp),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,

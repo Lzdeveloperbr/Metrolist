@@ -1097,7 +1097,7 @@ fun PlaylistScreen(
                                 .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId)) }
                         }
                     },
-                    onRename =
+                    onEdit =
                         if (canEditSingle) {
                             { openFullEdit() }
                         } else {

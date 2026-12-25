@@ -130,6 +130,7 @@ import com.metrolist.shared.youtube.playback.formatPlaybackLogDetails
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.playbackErrorResource
 import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
+import com.metrolist.shared.youtube.playback.startsWithTokenlessAudio
 import com.metrolist.shared.youtube.playback.throwableDiagnostics
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
@@ -2575,7 +2576,9 @@ object PlayerState {
             dependenciesReady.await()
             sessionReady.await()
             PlaybackNetworkStateStore.state.first { it.connected }
-            GlobalYouTubeRepository.streamResolver?.prewarm()
+            // Audio that starts without a PO token would only load the token browser to take memory.
+            val mintPoToken = !GlobalYouTube.innerTube.startsWithTokenlessAudio(playbackAudioQuality())
+            GlobalYouTubeRepository.streamResolver?.prewarm(mintPoToken)
         }
         scope.launch {
             restoration.await()
