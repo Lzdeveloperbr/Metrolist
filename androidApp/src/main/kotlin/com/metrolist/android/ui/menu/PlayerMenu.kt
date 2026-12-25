@@ -73,6 +73,9 @@ import com.metrolist.shared.generated.resources.could_not_queue_download
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.download_not_found
 import com.metrolist.shared.generated.resources.equalizer
+import com.metrolist.shared.generated.resources.karaoke
+import com.metrolist.shared.generated.resources.karaoke_description
+import com.metrolist.shared.generated.resources.karaoke_on
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.music_video_quality_auto
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
@@ -95,6 +98,7 @@ import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
@@ -130,6 +134,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -256,6 +261,8 @@ fun PlayerMenu(
         )
         if (!isTv) return
     }
+    val supportsKaraoke = LocalPlayerPlatform.current.supportsKaraoke()
+    val isKaraoke by KaraokeMode.enabled.collectAsState()
     var showVideoResolution by remember { mutableStateOf(false) }
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
     var isDownloaded by remember(currentSong?.id) { mutableStateOf(false) }
@@ -598,6 +605,23 @@ fun PlayerMenu(
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
+                                            if (supportsKaraoke) {
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Rounded.Mic,
+                                                    title = stringResource(Res.string.karaoke),
+                                                    description =
+                                                        stringResource(
+                                                            if (isKaraoke) Res.string.karaoke_on else Res.string.karaoke_description,
+                                                        ),
+                                                    onClick = {
+                                                        KaraokeMode.setEnabled(!isKaraoke)
+                                                        if (!isKaraoke) playerViewModel.setLyricsVisible(true)
+                                                        onDismiss()
+                                                    },
+                                                )
+                                            } else {
+                                                null
+                                            },
                                             playerSession?.takeUnless { isGuest || hasSleepTimerButton }?.let {
                                                 PlayerMenuAction(
                                                     icon = MetrolistIcons.Outlined.Bedtime,

@@ -64,6 +64,7 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackFailure
@@ -1144,6 +1145,7 @@ class ExoPlaybackPlayer(
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
+                .combine(KaraokeMode.enabled) { _, _ -> Unit }
                 .collect { applyAudioPreferences() }
         }
         attachPlayerListeners(exo)
@@ -2339,6 +2341,7 @@ class ExoPlaybackPlayer(
                     pitch = parameters.pitch,
                     crossfade = Settings.shared.crossfadeEnabled,
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
+                    karaoke = KaraokeMode.enabled.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
                 ).canOffload

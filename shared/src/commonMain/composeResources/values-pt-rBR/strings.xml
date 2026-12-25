@@ -875,6 +875,9 @@
     <string name="slim">Fino</string>
     <string name="slider_track_thickness">Espessura da barra de progresso</string>
     <string name="playback_speed">Velocidade da reprodução</string>
+    <string name="karaoke">Karaokê</string>
+    <string name="karaoke_description">Abaixa a voz do cantor para você cantar</string>
+    <string name="karaoke_on">Ligado. Toque para a voz voltar</string>
     <string name="equalizer">Equalizador</string>
     <string name="adjust_audio_equalizer">Ajustar o equalizador de áudio</string>
     <plurals name="equalizer_profile_count">

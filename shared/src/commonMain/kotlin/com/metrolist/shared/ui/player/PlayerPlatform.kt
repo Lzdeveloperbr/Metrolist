@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.Dp
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -41,6 +42,10 @@ interface PlayerPlatform {
 
     @Composable
     fun isTouchExplorationEnabled(): Boolean
+
+    /** Whether the voice can be taken out of the current playback, see [KaraokeMode]. */
+    @Composable
+    fun supportsKaraoke(): Boolean = false
 
     @Composable
     fun artworkCrossfade(currentSongId: String?): PlayerArtworkCrossfade

@@ -18,6 +18,12 @@ On Android, a system equalizer can control volume for the whole audio session. W
 
 A PCM preload on an offloaded session can move its effect chain away from the playing track. When offload is requested or the current AudioTrack is still offloaded, Android skips separate-player next-track preloads that would share that session. The queue prepares the next track when playback advances instead. An existing shared-session secondary player keeps the primary on PCM until that secondary player releases. Gapless playlist preloads and Xiaomi's separate-session preloads remain available.
 
+## Karaoke
+
+On Android, `KaraokeMode` plays stereo PCM16 without its lead voice. `VocalReducer` splits the signal into 4096-point windows and removes what both channels have in common from about 150 Hz up, weighted by how evenly the two channels carry it. Sounds to the sides, the bass and the kick drum stay. Reverb on the voice stays as well, because it is not in the center. After four seconds without any difference between the channels, a recording counts as mono and keeps its voice.
+
+`KaraokeAudioProcessor` runs before the equalizer. It holds back up to 4,095 frames and releases them at the end of the stream, so the number of frames does not change. Turning the mode on requires PCM, so it disables offload. It is unavailable while casting or controlling another device, and it ends with the app.
+
 ## Tempo and pitch
 
 Keep speed and pitch independent. Android uses the software path when pitch requires it. Desktop uses `AudioTempoProcessor`; iOS uses AVPlayer's varispeed algorithm at 1.0x speed, spectral algorithm when speed differs from 1.0, and a lazily created tap-owned NewTimePitch unit for independent pitch.

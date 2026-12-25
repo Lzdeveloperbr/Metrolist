@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,8 @@ import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_lyrics
+import com.metrolist.shared.generated.resources.karaoke
+import com.metrolist.shared.generated.resources.karaoke_description
 import com.metrolist.shared.generated.resources.lyrics_offset
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanize_title
@@ -64,6 +67,7 @@ import com.metrolist.shared.model.LyricsProviderResult
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.ExpressiveSwitch
@@ -122,6 +126,8 @@ fun LyricsMenu(
         } else {
             Settings.shared.lyricsRomanizationEnabled
         }
+    val supportsKaraoke = LocalPlayerPlatform.current.supportsKaraoke()
+    val isKaraoke by KaraokeMode.enabled.collectAsState()
     val translation = LyricsTranslationControl(lyricsUiState.lyrics, lyricsUiState.translationProgress, onTranslate = onTranslate)
 
     PopupVisibility(visible = showEditDialog) {
@@ -221,6 +227,17 @@ fun LyricsMenu(
             Material3MenuGroup(
                 items =
                     listOfNotNull(
+                        if (supportsKaraoke) {
+                            Material3MenuItemData(
+                                title = { Text(stringResource(Res.string.karaoke)) },
+                                description = { Text(stringResource(Res.string.karaoke_description)) },
+                                icon = { Icon(MetrolistIcons.Rounded.Mic, contentDescription = null) },
+                                onClick = { KaraokeMode.setEnabled(!isKaraoke) },
+                                trailingContent = { ExpressiveSwitch(checked = isKaraoke, onCheckedChange = KaraokeMode::setEnabled) },
+                            )
+                        } else {
+                            null
+                        },
                         if (lyricsUiState.lyrics.isEmpty()) {
                             null
                         } else {

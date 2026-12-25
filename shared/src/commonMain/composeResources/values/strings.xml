@@ -1874,6 +1874,11 @@
     <!-- Translators: Label for speed value in the playback. %1$s is the playback-speed value. -->
     <string name="playback_speed_value" translatable="false">%1$s×</string>
     <!-- Translators: Imperative action label for share lyrics; retained for translation compatibility but not currently referenced by app code. -->
+    <!-- Translators: Option in the player and lyrics menus that takes the lead voice out of the music. -->
+    <string name="karaoke">Karaoke</string>
+    <string name="karaoke_description">Turn the singer down and sing along</string>
+    <!-- Translators: Supporting text beneath the karaoke option while it is on. -->
+    <string name="karaoke_on">On. Tap to bring the singer back</string>
     <!-- Translators: Label for equalizer in the player menu. -->
     <string name="equalizer">Equalizer</string>
     <!-- Translators: Label for adjust audio equalizer in the player menu. -->

@@ -128,6 +128,13 @@ class AndroidPlayerPlatform(
     }
 
     @Composable
+    override fun supportsKaraoke(): Boolean {
+        // Another device decodes the music itself.
+        val castState by playerConnection.castState.collectAsStateWithLifecycle()
+        return !castState.isConnected && !isDeviceConnectActive()
+    }
+
+    @Composable
     override fun artworkCrossfade(currentSongId: String?): PlayerArtworkCrossfade {
         val crossfade = playerConnection.crossfadeState.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
         val nextArtwork by remember(crossfade, currentSongId) {

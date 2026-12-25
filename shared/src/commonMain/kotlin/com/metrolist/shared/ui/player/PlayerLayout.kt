@@ -104,6 +104,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -124,6 +125,7 @@ import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.expand
+import com.metrolist.shared.generated.resources.karaoke
 import com.metrolist.shared.generated.resources.local
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.lyrics_auto_scroll_btn
@@ -149,6 +151,7 @@ import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.lyricsCuratorUrl
 import com.metrolist.shared.model.lyricsProviderUrl
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.SleepTimerState
@@ -159,6 +162,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
+import com.metrolist.shared.ui.components.PlayerGroupToggleButton
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.VintageAudioVideoModeSwitcher
@@ -1777,6 +1781,15 @@ internal fun LandscapePlayerContent(
                                                 onClick = { viewModel.setLyricsExpanded(true) },
                                             )
                                         }
+                                        if (LocalPlayerPlatform.current.supportsKaraoke()) {
+                                            val isKaraoke by KaraokeMode.enabled.collectAsState()
+                                            LyricsHeaderButton(
+                                                icon = MetrolistIcons.Rounded.Mic,
+                                                contentDescription = stringResource(Res.string.karaoke),
+                                                selected = isKaraoke,
+                                                onClick = { KaraokeMode.setEnabled(!isKaraoke) },
+                                            )
+                                        }
                                         LyricsHeaderButton(
                                             icon = MetrolistIcons.Default.MoreHoriz,
                                             contentDescription = stringResource(Res.string.more_lyrics_options),
@@ -2087,6 +2100,7 @@ internal fun LandscapePlayerContent(
 private fun LyricsHeaderButton(
     icon: ImageVector,
     contentDescription: String,
+    selected: Boolean? = null,
     onClick: () -> Unit,
 ) {
     val hapticManager = rememberMetrolistHaptics()
@@ -2098,12 +2112,13 @@ private fun LyricsHeaderButton(
         shapes = IconButtonDefaults.shapes(shape = CircleShape),
         colors =
             IconButtonDefaults.filledIconButtonColors(
-                containerColor = playerInactiveControlContainerColor(),
-                contentColor = playerControlContentColor(),
+                containerColor = if (selected == true) playerAccentContainerColor() else playerInactiveControlContainerColor(),
+                contentColor = if (selected == true) playerOnAccentContentColor() else playerControlContentColor(),
             ),
         modifier =
             Modifier
                 .size(40.dp)
+                .then(if (selected == null) Modifier else Modifier.semantics { this.selected = selected })
                 .focusedPlayerBorder(CircleShape, color = MaterialTheme.colorScheme.onSecondaryContainer, borderWidth = 3.dp)
                 .playerControlBlend(),
     ) {
@@ -2141,7 +2156,16 @@ internal fun PlayerActionRow(
         val collapseDescription = stringResource(Res.string.collapse)
         val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)
         val expandInteractionSource = remember { MutableInteractionSource() }
+        val karaokeInteractionSource = remember { MutableInteractionSource() }
         val menuInteractionSource = remember { MutableInteractionSource() }
+        val hapticManager = rememberMetrolistHaptics()
+        val supportsKaraoke = LocalPlayerPlatform.current.supportsKaraoke()
+        val isKaraoke by KaraokeMode.enabled.collectAsState()
+        val karaokeDescription = stringResource(Res.string.karaoke)
+        val toggleKaraoke = {
+            hapticManager.toggle(!isKaraoke)
+            KaraokeMode.setEnabled(!isKaraoke)
+        }
 
         ButtonGroup(
             overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
@@ -2190,6 +2214,37 @@ internal fun PlayerActionRow(
                     )
                 },
             )
+            if (supportsKaraoke) {
+                customItem(
+                    buttonGroupContent = {
+                        PlayerGroupToggleButton(
+                            checked = isKaraoke,
+                            onCheckedChange = { toggleKaraoke() },
+                            leading = false,
+                            trailing = false,
+                            height = 40.dp,
+                            interactionSource = karaokeInteractionSource,
+                            modifier =
+                                Modifier
+                                    .animateWidth(karaokeInteractionSource, 12.dp)
+                                    .width(48.dp)
+                                    .semantics { contentDescription = karaokeDescription },
+                        ) {
+                            Icon(MetrolistIcons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(20.dp))
+                        }
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(MetrolistIcons.Rounded.Mic, contentDescription = null) },
+                            text = { Text(karaokeDescription) },
+                            onClick = {
+                                toggleKaraoke()
+                                menuState.dismiss()
+                            },
+                        )
+                    },
+                )
+            }
             customItem(
                 buttonGroupContent = {
                     ToggleButton(
