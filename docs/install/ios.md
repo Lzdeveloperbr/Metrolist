@@ -11,6 +11,7 @@ Follow your tool's setup and refresh instructions. Its OS support and signing li
 - [AltStore Classic](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows), with [macOS setup](https://faq.altstore.io/altstore-classic/how-to-install-altstore-macos).
 - [SideStore](https://docs.sidestore.io/docs/installation/prerequisites).
 - [Sideloadly](https://sideloadly.io/faq.html).
+- [BariStore](https://github.com/barismd/BariStore), which needs iOS 27 but no computer. [`IPHONE.md`](../../IPHONE.md) has the links that open it on Lanfy.
 - [TrollStore](https://github.com/opa334/TrollStore), only where its supported OS versions overlap this app's minimum.
 
 Use the same signing account and resulting bundle ID for updates. Check the expiry shown by the tool and refresh before it expires. Refresh renews signing; download a new IPA separately to update Metrolist. Keep pairing files private.
