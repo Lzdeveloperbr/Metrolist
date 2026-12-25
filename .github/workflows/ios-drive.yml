@@ -1,0 +1,79 @@
+# Temporary: walks through the iPhone app in the simulator and pushes the screenshots to ci/preview-output-ios. Never merged.
+name: iPhone preview
+
+on:
+  push:
+    branches: [ci/preview]
+    paths: ['ios/drive/**', 'ios/source.env', '.github/workflows/ios-drive.yml', '.github/workflows/ios-drive-try.yml']
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: iphone-preview
+  cancel-in-progress: true
+
+jobs:
+  try1:
+    name: try 1
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "1"
+
+  try2:
+    name: try 2
+    needs: try1
+    if: ${{ always() && needs.try1.result != 'skipped' && needs.try1.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "2"
+
+  try3:
+    name: try 3
+    needs: try2
+    if: ${{ always() && needs.try2.result != 'skipped' && needs.try2.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "3"
+
+  try4:
+    name: try 4
+    needs: try3
+    if: ${{ always() && needs.try3.result != 'skipped' && needs.try3.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "4"
+
+  try5:
+    name: try 5
+    needs: try4
+    if: ${{ always() && needs.try4.result != 'skipped' && needs.try4.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "5"
+
+  try6:
+    name: try 6
+    needs: try5
+    if: ${{ always() && needs.try5.result != 'skipped' && needs.try5.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "6"
+
+  try7:
+    name: try 7
+    needs: try6
+    if: ${{ always() && needs.try6.result != 'skipped' && needs.try6.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "7"
+
+  try8:
+    name: try 8
+    needs: try7
+    if: ${{ always() && needs.try7.result != 'skipped' && needs.try7.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-drive-try.yml
+    with:
+      turn: "8"
+
