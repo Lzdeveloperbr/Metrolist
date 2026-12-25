@@ -268,9 +268,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home_greeting_afternoon
-import com.metrolist.shared.generated.resources.home_greeting_evening
-import com.metrolist.shared.generated.resources.home_greeting_morning
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -325,6 +322,7 @@ import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
+import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.LocalOfflineSongIds
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
@@ -400,13 +398,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
@@ -1606,7 +1600,7 @@ fun MetrolistApp(
                                                         title = {
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    TopBarTitle(stringResource(rememberHomeGreeting()))
+                                                                    HomeTitle()
                                                                 }
 
                                                                 Screen.Library -> {
@@ -2320,26 +2314,6 @@ private fun TopBarProfileAvatar(
 }
 
 /** Greets by the device clock, read again whenever the app comes back to the foreground. */
-@Composable
-private fun rememberHomeGreeting(): StringResource {
-    var hour by remember { mutableIntStateOf(currentHour()) }
-    LifecycleStartEffect(Unit) {
-        hour = currentHour()
-        onStopOrDispose { }
-    }
-    return when (hour) {
-        in 5..11 -> Res.string.home_greeting_morning
-        in 12..17 -> Res.string.home_greeting_afternoon
-        else -> Res.string.home_greeting_evening
-    }
-}
-
-private fun currentHour(): Int =
-    Clock.System
-        .now()
-        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-        .hour
-
 @Composable
 private fun TopBarTitle(text: String) {
     Text(

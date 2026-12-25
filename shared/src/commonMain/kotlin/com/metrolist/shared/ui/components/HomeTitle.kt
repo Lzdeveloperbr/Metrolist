@@ -5,10 +5,8 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -32,110 +30,104 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.home_greeting_afternoon
+import com.metrolist.shared.generated.resources.home_greeting_christmas
+import com.metrolist.shared.generated.resources.home_greeting_evening
+import com.metrolist.shared.generated.resources.home_greeting_morning
+import com.metrolist.shared.generated.resources.home_greeting_new_year
 import com.metrolist.shared.generated.resources.logo_foreground
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.number
-import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 private enum class HolidaySeason {
     CHRISTMAS,
     NEW_YEAR,
 }
 
-private fun holidaySeason(date: LocalDate): HolidaySeason? {
-    val month = date.month.number
-    return when {
-        (month == 12 && date.day == 31) || (month == 1 && date.day == 1) -> HolidaySeason.NEW_YEAR
-        month == 12 -> HolidaySeason.CHRISTMAS
+private fun LocalDateTime.holidaySeason(): HolidaySeason? =
+    when (month) {
+        Month.DECEMBER -> if (day == 31) HolidaySeason.NEW_YEAR else HolidaySeason.CHRISTMAS
+        Month.JANUARY -> if (day == 1) HolidaySeason.NEW_YEAR else null
         else -> null
+    }
+
+private fun LocalDateTime.greeting(): StringResource {
+    val isEvening = hour >= 18
+    return when {
+        month == Month.DECEMBER && (day == 25 || (day == 24 && isEvening)) -> Res.string.home_greeting_christmas
+        (month == Month.DECEMBER && day == 31 && isEvening) || (month == Month.JANUARY && day == 1) -> Res.string.home_greeting_new_year
+        hour in 5..11 -> Res.string.home_greeting_morning
+        hour in 12..17 -> Res.string.home_greeting_afternoon
+        else -> Res.string.home_greeting_evening
     }
 }
 
-private fun today(): LocalDate =
-    Clock.System
-        .now()
-        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-        .date
-
+/** The local time, updated at every full hour while the app is visible. */
 @Composable
-private fun rememberHolidaySeason(): HolidaySeason? {
-    var date by remember { mutableStateOf(today()) }
+private fun rememberCurrentHour(): LocalDateTime {
+    val timeZone = TimeZoneContext.System.currentTimeZone()
+    var now by remember { mutableStateOf(Clock.System.now().toLocalDateTime(timeZone)) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
+    LaunchedEffect(lifecycle, timeZone) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                date = today()
-                val midnight = date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZoneContext.System.currentTimeZone())
-                delay(midnight - Clock.System.now())
+                now = Clock.System.now().toLocalDateTime(timeZone)
+                delay(1.hours - now.minute.minutes - now.second.seconds)
             }
         }
     }
-    return holidaySeason(date)
+    return now
 }
 
-/**
- * The logo followed by the app name. The logo wears a hat in December and gets fireworks around New Year.
- * Without [showName] the logo stands alone and is announced as the app name.
- */
+/** A greeting for the time of day. The logo joins it in December with a hat, and around New Year with fireworks. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun HomeTitle(
-    modifier: Modifier = Modifier,
-    showName: Boolean = true,
-) {
-    val season = rememberHolidaySeason()
-    val appName = stringResource(Res.string.app_name)
-    val style = MaterialTheme.typography.titleLargeEmphasized
+fun HomeTitle(modifier: Modifier = Modifier) {
+    val now = rememberCurrentHour()
+    val season = now.holidaySeason()
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        SeasonalLogo(
-            season,
-            Modifier
-                // The snow and fireworks reach past the logo.
-                .padding(end = if (season == null) 0.dp else 8.dp)
-                // The artwork has empty margins, so this lines the glyph up with the content below.
-                .offset(x = (-4).dp)
-                .size(32.dp)
-                .then(if (showName) Modifier else Modifier.semantics { contentDescription = appName }),
-        )
-        if (showName) {
-            Text(
-                text = appName,
-                modifier = Modifier.weight(1f, fill = false),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                // The floating bar leaves little room beside its buttons on narrow phones.
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
-                style = style,
+        if (season != null) {
+            SeasonalLogo(
+                season,
+                Modifier
+                    // The hat, the snow and the fireworks reach past the logo.
+                    .padding(end = 10.dp)
+                    .size(32.dp),
             )
         }
+        Text(
+            text = stringResource(now.greeting()),
+            modifier = Modifier.weight(1f, fill = false),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+        )
     }
 }
 
 @Composable
 private fun SeasonalLogo(
-    season: HolidaySeason?,
+    season: HolidaySeason,
     modifier: Modifier,
 ) {
     val logo = painterResource(Res.drawable.logo_foreground)
@@ -148,7 +140,7 @@ private fun SeasonalLogo(
     // The effect plays once per visit and then rests, so an idle Home page draws no frames for it.
     val progress = remember(season) { Animatable(0f) }
     LaunchedEffect(season, reducedMotion) {
-        if (season == null || reducedMotion) {
+        if (reducedMotion) {
             progress.snapTo(1f)
         } else {
             progress.animateTo(1f, tween(EFFECT_MILLIS, easing = LinearEasing))
@@ -159,7 +151,6 @@ private fun SeasonalLogo(
         when (season) {
             HolidaySeason.CHRISTMAS -> drawSnow(progress.value, snow)
             HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
-            null -> Unit
         }
         with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
         if (season == HolidaySeason.CHRISTMAS) drawHat(hat)

@@ -44,6 +44,10 @@
     <string name="home_greeting_afternoon">Good afternoon</string>
     <!-- Translators: Home screen title from 18:00 to 4:59. -->
     <string name="home_greeting_evening">Good evening</string>
+    <!-- Translators: Home screen title from the evening of December 24 to December 25. -->
+    <string name="home_greeting_christmas">Merry Christmas</string>
+    <!-- Translators: Home screen title from the evening of December 31 to January 1. -->
+    <string name="home_greeting_new_year">Happy New Year</string>
 
     <string name="recently_played">Recently played</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
