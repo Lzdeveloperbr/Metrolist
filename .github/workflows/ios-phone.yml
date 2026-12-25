@@ -1,10 +1,11 @@
-# Temporary: builds the iPhone app on the first Mac that is free. Never merged.
+# Temporary: builds the iPhone app on the first Mac that is free. GitHub drops a request after 15 minutes without a free
+# Mac, so the next one follows until one was served. Waiting costs no computing time. Never merged.
 name: iPhone app
 
 on:
   push:
     branches: [ci/preview]
-    paths: ['ios/ref', '.github/workflows/ios-phone.yml']
+    paths: ['ios/ref', '.github/workflows/ios-phone.yml', '.github/workflows/ios-try.yml']
 
 permissions:
   actions: read
@@ -31,117 +32,101 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  phone:
+  try1:
+    name: try 1
     needs: read
-    name: phone ${{ matrix.runner }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [xcode-27, macos-26, macos-15]
-    env:
-      VERSION: ${{ needs.read.outputs.version }}
-      GRADLE_OPTS: >-
-        -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-      ORG_GRADLE_PROJECT_org.gradle.workers.max: "2"
-    steps:
-      - name: Leave the work to the Mac that came first
-        id: first
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[] | select(.name | startswith("phone")) | select(.status == "in_progress" or .conclusion == "success")] | sort_by(.started_at) | .[0].name')
-          echo "first: $first"
-          if [[ "$first" == "phone ${{ matrix.runner }}" ]]; then echo "go=true" >> "$GITHUB_OUTPUT"; fi
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "1"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: steps.first.outputs.go == 'true'
-        with:
-          ref: ${{ needs.read.outputs.sha }}
-          submodules: recursive
-          persist-credentials: false
+  try2:
+    name: try 2
+    needs: [read, try1]
+    if: ${{ always() && needs.try1.result != 'skipped' && needs.try1.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "2"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      - name: Select Xcode
-        if: steps.first.outputs.go == 'true'
-        run: |
-          set -euo pipefail
-          sysctl -n hw.memsize hw.ncpu
-          case "${{ matrix.runner }}" in xcode-27) pattern='Xcode_27.[1-9]*.app' ;; *) pattern='Xcode_26*.app' ;; esac
-          xcode=$(find /Applications -maxdepth 1 -name "$pattern" ! -iname '*beta*' | sort -V | tail -1)
-          sudo xcode-select --switch "$xcode"
-          xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
-          sed -i '' "s/^appVersion=.*/appVersion=$VERSION/" gradle.properties
+  try3:
+    name: try 3
+    needs: [read, try2]
+    if: ${{ always() && needs.try2.result != 'skipped' && needs.try2.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "3"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      # Only the foldable iPhone uses these, and they need the iOS 27.1 SDK.
-      - name: Leave out the iPhone Duo layout
-        if: steps.first.outputs.go == 'true' && matrix.runner != 'xcode-27'
-        run: |
-          python3 - <<'PY'
-          p = 'iosApp/iosApp.swift'
-          s = open(p).read()
-          a = s.index('private final class IosDisplayRegionHost')
-          b = s.index('private final class IosNowPlayingAnimatedArtworkHost')
-          s = s[:a] + """private final class IosDisplayRegionHost: NSObject, IosDisplayRegionProvider {
-              func activeFoldFrames(view: UIView) -> [IosDisplayRect] { [] }
+  try4:
+    name: try 4
+    needs: [read, try3]
+    if: ${{ always() && needs.try3.result != 'skipped' && needs.try3.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "4"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-              func usesVerticalBars(view: UIView) -> Bool { false }
-          }
+  try5:
+    name: try 5
+    needs: [read, try4]
+    if: ${{ always() && needs.try4.result != 'skipped' && needs.try4.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "5"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-          """ + s[b:]
-          open(p, 'w').write(s)
-          PY
-          git diff --stat
+  try6:
+    name: try 6
+    needs: [read, try5]
+    if: ${{ always() && needs.try5.result != 'skipped' && needs.try5.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "6"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      - name: Prepare CI Gradle
-        if: steps.first.outputs.go == 'true'
-        uses: ./.github/actions/prepare-ci-gradle
-        with:
-          cache-scope: lanfy-iphone-phone
-          persist-configuration-cache: 'false'
+  try7:
+    name: try 7
+    needs: [read, try6]
+    if: ${{ always() && needs.try6.result != 'skipped' && needs.try6.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "7"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      - name: Restore Kotlin Native
-        id: konan
-        if: steps.first.outputs.go == 'true'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.konan
-          key: konan-lanfy-phone-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: |
-            konan-lanfy26-simulator-${{ hashFiles('gradle/libs.versions.toml') }}
-            konan-lanfy-simulator-${{ hashFiles('gradle/libs.versions.toml') }}
+  try8:
+    name: try 8
+    needs: [read, try7]
+    if: ${{ always() && needs.try7.result != 'skipped' && needs.try7.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "8"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      - name: Build the app
-        if: steps.first.outputs.go == 'true'
-        run: |
-          set -euo pipefail
-          for try in 1 2 3; do
-            if ./gradlew :shared:linkReleaseFrameworkIosArm64 --no-configuration-cache 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then break; fi
-            # Maven Central sometimes refuses GitHub's addresses for a while.
-            grep -qE "status code (429|5[0-9][0-9])|timed out|Connection reset" "$RUNNER_TEMP/gradle.log" && [[ $try != 3 ]] || exit 1
-            sleep 60
-          done
-          ./scripts/build_ios.sh --ipa
-          mv dist/Metrolist.ipa dist/Lanfy.ipa
-          python3 scripts/generate_altstore_source.py "$GITHUB_REPOSITORY" "$VERSION" dist/Lanfy.ipa dist/lanfy-altstore.json
-          ls -la dist
-          unzip -p dist/Lanfy.ipa 'Payload/*.app/Info.plist' > /tmp/info.plist && plutil -p /tmp/info.plist
-          unzip -l dist/Lanfy.ipa | sort -k1 -n -r | head -25
+  try9:
+    name: try 9
+    needs: [read, try8]
+    if: ${{ always() && needs.try8.result != 'skipped' && needs.try8.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "9"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
 
-      - name: Keep Kotlin Native
-        if: always() && steps.first.outputs.go == 'true' && steps.konan.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.konan
-          key: konan-lanfy-phone-${{ hashFiles('gradle/libs.versions.toml') }}
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: steps.first.outputs.go == 'true'
-        with:
-          name: Lanfy-IPA
-          path: |
-            dist/Lanfy.ipa
-            dist/lanfy-altstore.json
-          if-no-files-found: error
-          retention-days: 30
+  try10:
+    name: try 10
+    needs: [read, try9]
+    if: ${{ always() && needs.try9.result != 'skipped' && needs.try9.outputs.started != 'true' }}
+    uses: ./.github/workflows/ios-try.yml
+    with:
+      turn: "10"
+      sha: ${{ needs.read.outputs.sha }}
+      version: ${{ needs.read.outputs.version }}
