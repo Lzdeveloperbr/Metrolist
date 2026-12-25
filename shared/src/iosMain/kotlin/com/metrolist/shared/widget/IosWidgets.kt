@@ -341,7 +341,7 @@ private fun ColorScheme.toWidgetColors(): WidgetColors =
 
 private fun Color.argb(): Long = toArgb().toLong() and 0xFFFFFFFFL
 
-// SideStore registers the app group under the signing team, as group.com.metrolist.MetrolistApp.TEAMID, and only the
+// SideStore registers the app group under the signing team, as group.com.lzdeveloper.lanfy.TEAMID, and only the
 // embedded provisioning profile names it. WidgetStore in iosApp/MetrolistWidget/WidgetSupport.swift resolves it the same way.
 private fun resolveAppGroup(): String? {
     val configured =

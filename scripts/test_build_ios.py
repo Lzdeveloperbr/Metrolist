@@ -37,7 +37,7 @@ def main():
     xcconfig = xcconfig_path.read_text()
     inherited_settings = {
         "PRODUCT_NAME": "Metrolist",
-        "PRODUCT_BUNDLE_IDENTIFIER": "com.metrolist.MetrolistApp",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.lzdeveloper.lanfy",
         "CODE_SIGN_ENTITLEMENTS": "Configuration/iosApp.entitlements",
         "SWIFT_VERSION": "5.9",
         "IPHONEOS_DEPLOYMENT_TARGET": "15.0",
@@ -55,7 +55,7 @@ def main():
         assert f"{setting} = {value}" in xcconfig, setting
         assert f"{setting} =" not in xcode_project, setting
     entitlements = plistlib.loads((repository / "iosApp/Configuration/iosApp.entitlements").read_bytes())
-    assert entitlements["com.apple.developer.associated-domains"] == ["applinks:metrolist.cc"]
+    assert entitlements == {"com.apple.security.application-groups": ["$(METROLIST_APP_GROUP_ID)"]}
     build_script = (repository / "scripts/build_ios.sh").read_text()
     for check in ("CFBundleIdentifier", "CFBundleShortVersionString", "CFBundleVersion", "lipo", "vtool", "unzip -tq"):
         assert check in build_script, f"IPA check missing: {check}"

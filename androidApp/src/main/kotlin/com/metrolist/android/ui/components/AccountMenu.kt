@@ -20,8 +20,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
-import com.metrolist.shared.update.LATEST_APK_URL
 import org.jetbrains.compose.resources.stringResource
+
+/** Always downloads the newest version. */
+private const val LATEST_APK_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/latest/download/Lanfy.apk"
 
 @Composable
 fun AccountMenu(

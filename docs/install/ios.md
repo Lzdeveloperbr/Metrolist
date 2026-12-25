@@ -2,7 +2,7 @@
 
 ## Requirements and download
 
-Use iOS or iPadOS 17 or later. Get `Metrolist.ipa` through [the project channels](README.md#get-the-package) and [verify its checksum](README.md#verify-a-download). The workflow signs the IPA ad hoc so sideloading tools keep its entitlements. Sign it for your device before installation.
+Use iOS or iPadOS 15 or later. The widgets need 17. Get [`Lanfy.ipa`](https://github.com/Lzdeveloperbr/Metrolist/releases/download/iphone/Lanfy.ipa) from the [`iphone` release](https://github.com/Lzdeveloperbr/Metrolist/releases/tag/iphone), whose notes explain the installation in Portuguese ([IPHONE.md](../../IPHONE.md)). The [Lanfy iPhone workflow](../../.github/workflows/lanfy-iphone.yml) replaces that file. It signs the IPA ad hoc so sideloading tools keep its entitlements. Sign it for your device before installation.
 
 ## Sideloading
 
@@ -15,13 +15,13 @@ Follow your tool's setup and refresh instructions. Its OS support and signing li
 
 Use the same signing account and resulting bundle ID for updates. Check the expiry shown by the tool and refresh before it expires. Refresh renews signing; download a new IPA separately to update Metrolist. Keep pairing files private.
 
-To receive updates in AltStore or SideStore, add the source `https://github.com/MetrolistGroup/Metrolist/releases/latest/download/metrolist-altstore.json`. Each stable release regenerates it. Metrolist also shows a notice once per new stable release and opens its release page; it does not install anything.
+To receive updates in AltStore or SideStore, add the source `https://github.com/Lzdeveloperbr/Metrolist/releases/download/iphone/lanfy-altstore.json`. Each iPhone build regenerates it. Lanfy also shows a notice once per new version, which it reads from the title of the `iphone` release, and opens the release page; it does not install anything.
 
 ## Signing and entitlements
 
-The source bundle ID is `com.metrolist.MetrolistApp`. Tools may rewrite it. The Xcode project defines the app and a WidgetKit extension. Both use the app group `group.com.metrolist.MetrolistApp` to share playback state, playlists, recognition results and artwork. Re-sign both binaries with the same app group. Signing tools may rename the group, as SideStore does by appending the team ID; the app and the widget each read the renamed group from their embedded provisioning profile.
+The source bundle ID is `com.lzdeveloper.lanfy`. Tools may rewrite it. The Xcode project defines the app and a WidgetKit extension. Both use the app group `group.com.lzdeveloper.lanfy` to share playback state, playlists, recognition results and artwork. Re-sign both binaries with the same app group. Signing tools may rename the group, as SideStore does by appending the team ID; the app and the widget each read the renamed group from their embedded provisioning profile.
 
-`iosApp/Configuration/iosApp.entitlements` requests Associated Domains for `applinks:metrolist.cc`. `Info.plist` declares background audio and `metrolist`/`metrolist-auth` URL schemes. A signing profile may omit Associated Domains; do not assume HTTPS invitations work after re-signing. See [invitation delivery](../listen-together.md#invitation-links).
+Lanfy does not request Associated Domains, because `metrolist.cc` only vouches for the original app, so HTTPS invitations open in the browser. `Info.plist` declares background audio and `metrolist`/`metrolist-auth` URL schemes. See [invitation delivery](../listen-together.md#invitation-links).
 
 For provisioning errors, record the entitlement named by the tool. Use a signing profile that includes the app group entitlement; do not remove the widget, app group or frameworks to bypass signing failures.
 
