@@ -45,6 +45,8 @@
     <!-- Search -->
     <string name="search">Pesquisar</string>
     <string name="search_library">Buscar na biblioteca</string>
+    <string name="in_your_library">Na sua biblioteca</string>
+    <string name="search_offline_hint">Você está sem internet, então a pesquisa só mostra a sua biblioteca.</string>
     <string name="filter_library">Biblioteca</string>
     <string name="filter_downloaded">Baixados</string>
     <string name="filter_all">Tudo</string>
@@ -75,6 +77,7 @@
     <string name="action_download">Baixar</string>
     <string name="download_notification_title">Baixando músicas</string>
     <string name="download_notification_paused">Downloads pausados</string>
+    <string name="download_notification_interrupted">Abra o Lanfy para continuar os downloads</string>
     <string name="download_waiting_connection">Aguardando conexão</string>
     <string name="download_waiting_wifi">Aguardando o Wi-Fi</string>
     <string name="downloads_completed">Downloads concluídos</string>
@@ -92,9 +95,9 @@
         <item quantity="other">%1$d downloads falharam</item>
     </plurals>
     <plurals name="download_queue_pending">
-        <item quantity="one">%1$d música na fila de transferência</item>
-        <item quantity="many">%1$d de músicas na fila de transferência</item>
-        <item quantity="other">%1$d músicas na fila de transferência</item>
+        <item quantity="one">%1$d música na fila de downloads</item>
+        <item quantity="many">%1$d de músicas na fila de downloads</item>
+        <item quantity="other">%1$d músicas na fila de downloads</item>
     </plurals>
     <string name="download_paused">Pausado</string>
     <string name="download_pause_all">Pausar todos</string>
@@ -228,6 +231,8 @@
     <string name="playback_notification_channel_name">Reprodução</string>
     <!-- Settings -->
     <string name="settings">Configurações</string>
+    <string name="share_app">Compartilhar o Lanfy</string>
+    <string name="share_app_message">Eu ouço música no Lanfy. Baixe para Android: %1$s</string>
     <string name="theme_mode">Modo do tema</string>
     <string name="pure_black">Preto puro</string>
     <string name="lyrics_provided_by">Letras fornecidas por %1$s</string>
@@ -437,7 +442,7 @@
     <string name="settings_storage_data">Armazenamento e dados</string>
     <string name="settings_backup_restore_description">Salve sua biblioteca ou importe-a de outros aplicativos</string>
     <string name="settings_application_about">Aplicativo e informações</string>
-    <string name="settings_open_supported_links_title">Abrir links do YouTube</string>
+    <string name="settings_open_supported_links_title">Abrir links de música</string>
     <string name="settings_updates_title">Atualizações</string>
     <string name="settings_updates_available_description">Uma nova atualização do Lanfy está disponível</string>
     <string name="settings_about_title">Sobre o Lanfy</string>
@@ -574,7 +579,7 @@
     <string name="appearance_show_downloaded_playlist">Playlist de Baixados</string>
     <string name="appearance_show_top_playlist">Playlist Meu Top 100</string>
     <string name="appearance_show_uploaded_playlist">Playlist de Enviados</string>
-    <string name="appearance_show_cached_playlist">Playlist Em Cache</string>
+    <string name="appearance_show_cached_playlist">Playlist Em cache</string>
     <!-- Player Settings -->
     <string name="player_settings_title">Player e áudio</string>
     <!-- Lyrics Settings -->
@@ -681,6 +686,8 @@
     <string name="spotify_sign_in">Entrar no Spotify</string>
     <string name="spotify_sign_in_again">Entrar novamente</string>
     <string name="spotify_choose_playlists_supporting">Selecione o que você quer trazer para o Lanfy.</string>
+    <string name="import_liked_songs_destination">Vão para as suas Curtidas no Lanfy</string>
+    <string name="import_playlist_already_transferred">Já transferida: só entram as músicas novas</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selecionada</item>
         <item quantity="many">%1$d playlists selecionadas</item>
@@ -1302,6 +1309,7 @@
     <string name="song_details">Detalhes da música</string>
     <string name="music_video_not_found">Nenhum videoclipe está disponível para essa faixa.</string>
     <string name="music_video_unavailable">Não foi possível reproduzir o videoclipe.</string>
+    <string name="music_track_unavailable">Não foi possível reproduzir a faixa original.</string>
     <string name="song_liked">Você curtiu essa música</string>
     <string name="song_mix_title">%1$s Mix</string>
     <string name="recognition">Reconhecimento</string>
@@ -1716,7 +1724,7 @@
     <string name="account_logout_confirm">Sair?</string>
     <string name="account_sign_in">Entrar</string>
     <string name="account_logout_webview_failed">Você saiu, mas não foi possível apagar os dados de login do WebView.</string>
-    <string name="account_webview_remove_failed">A página WebView de login de conta não pode ser removido.</string>
+    <string name="account_webview_remove_failed">Não foi possível remover a página de login da conta.</string>
     <string name="account_retry_cleanup">Tentar a limpeza novamente</string>
     <string name="account_login_with_token">Entrar com um token</string>
     <string name="account_login_with_token_hint">Toque para ver ou editar tokens</string>
@@ -2119,7 +2127,7 @@
     <string name="discord_sign_in_unavailable">Login do Discord indisponível</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Entrar no YouTube Music</string>
-    <string name="webview_cleanup_failed">O perfil de login WebView não pode ser removido.</string>
+    <string name="webview_cleanup_failed">Não foi possível remover o perfil de login.</string>
     <string name="clearing_signin_session">Limpando o login que ficou pela metade…</string>
     <string name="signin_cleanup_failed">Não foi possível limpar a sessão de login.</string>
     <string name="channel_switch_unavailable">Trocar de canal indisponível</string>
@@ -2165,7 +2173,7 @@
     <string name="imported_playlist">Playlist importada</string>
     <string name="song_type">Música</string>
     <!-- Playlist Imports -->
-    <string name="playlist_imports_title">Importações de playlist</string>
+    <string name="playlist_imports_title">Importar playlist</string>
     <string name="import_provider_spotify_desc">Conecte sua conta ou cole um link do Spotify</string>
     <string name="import_provider_apple_music_desc">Conecte sua conta ou cole um link do Apple Music</string>
     <string name="import_provider_youtube_desc">Importe playlists públicas de links do YouTube ou YouTube Music</string>
@@ -2224,6 +2232,15 @@
     <string name="import_notification_in_progress">Importando "%1$s"</string>
     <string name="import_notification_success">Foram importadas %1$d músicas para "%2$s"</string>
     <string name="import_notification_partial">Foram importadas %1$d músicas para "%2$s" (%3$d não foram encontradas)</string>
+    <string name="import_missing_songs">Músicas que não foram encontradas</string>
+    <string name="import_missing_songs_title">Não encontradas</string>
+    <plurals name="import_missing_songs_count">
+        <item quantity="one">%1$d música. Toque para procurar.</item>
+        <item quantity="many">%1$d de músicas. Toque para procurar.</item>
+        <item quantity="other">%1$d músicas. Toque para procurar.</item>
+    </plurals>
+    <string name="import_missing_songs_hint">Toque em uma música para procurar por ela. A que você escolher entra na mesma playlist.</string>
+    <string name="import_missing_songs_empty">Não falta nenhuma música nas suas importações.</string>
     <string name="import_notification_failed">Falha ao importar "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Este link não foi reconhecido ou não é compatível.</string>
     <string name="import_error_empty_playlist">A playlist não possui músicas importáveis.</string>
@@ -2233,6 +2250,7 @@
     <string name="import_duplicate_playlist_title">Esta playlist já existe</string>
     <string name="import_duplicate_playlist_message">Uma playlist chamada "%1$s" já existe com %2$d músicas. Importar mesmo assim?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar mesmo assim</string>
+    <string name="import_duplicate_playlist_add_new">Adicionar só as novas</string>
     <string name="import_duplicate_playlist_skip">Pular</string>
     <string name="import_action_start">Iniciar importação</string>
     <string name="import_action_choose_file">Escolher arquivo</string>
@@ -2355,7 +2373,7 @@
     <string name="collection_sort_most_played">Mais reproduzidas</string>
     <string name="small">Pequeno</string>
     <string name="big">Grande</string>
-    <string name="artist_play_all">Reproduzir tudo</string>
+    <string name="artist_play_all">Tocar tudo</string>
     <!-- Music Recognition screen -->
     <string name="tap_to_recognize">Toque para reconhecer</string>
     <string name="processing">Processando…</string>
@@ -2468,6 +2486,16 @@
     <string name="recognition_history_save_failed">Não foi possível salvar esta música no histórico de reconhecimento.</string>
     <string name="device_connect_server_failed">Não foi possível iniciar a conexão com dispositivos. Verifique sua rede e tente novamente.</string>
     <string name="device_connect_discovery_failed">Falha na busca de dispositivos. Verifique o acesso à rede local e busque novamente.</string>
+    <string name="background_playback_interrupted">O celular fechou o Lanfy no meio da música</string>
+    <string name="background_playback_interrupted_description">Permita que o Lanfy rode em segundo plano para a economia de bateria não parar a sua música.</string>
+    <string name="background_playback_allow">Permitir</string>
+    <string name="background_playback_setting">Tocar sem parar em segundo plano</string>
+    <string name="background_playback_restricted">A economia de bateria pode parar a música e os downloads. Toque para permitir que o Lanfy continue rodando.</string>
+    <string name="background_playback_unrestricted">Permitido. A economia de bateria não para o Lanfy.</string>
+    <string name="home_playlist_shortcuts">Suas playlists</string>
+    <string name="home_playlist_shortcuts_description">Atalhos no topo da tela inicial</string>
+    <string name="home_offline_title">Você está sem internet</string>
+    <string name="home_offline_downloads">Ouça as músicas que você baixou</string>
     <string name="home_offline_empty">Você está offline e não há conteúdo salvo da página inicial. Conecte-se à internet e atualize para carregar recomendações.</string>
     <string name="home_load_failed">Não foi possível carregar a página inicial. Verifique sua conexão e tente novamente.</string>
     <string name="library_load_failed">Não foi possível carregar sua biblioteca. Verifique sua conexão e tente novamente.</string>
@@ -2558,7 +2586,7 @@
     <string name="settings_appearance_overview">Tema, fontes e aparência do player</string>
     <string name="settings_android_auto_overview">Playlists no carro e destino para adição rápida</string>
     <string name="settings_about_overview">Colaboradores, links da comunidade e licenças</string>
-    <string name="settings_supported_links_overview">Escolha quais links do YouTube abrem no Lanfy</string>
+    <string name="settings_supported_links_overview">Escolha quais links do YouTube e do Spotify abrem no Lanfy</string>
     <string name="settings_equalizer_overview">Predefinições de som, bandas de frequência e perfis</string>
     <string name="settings_fonts_overview">Seleção e importação de fontes</string>
     <string name="settings_artwork_overview">Capas animadas, fontes de imagens e qualidade de vídeo</string>
@@ -3092,4 +3120,90 @@
     <string name="remote_api_local_network_denied">Outros aparelhos não conseguem acessar o Lanfy sem a permissão de rede local. Permita nas configurações do sistema para ativar esta opção.</string>
     <string name="remote_api_revoke">Revogar</string>
     <string name="remote_api_revoke_message">%1$s será desconectado e não poderá mais se conectar. Não é possível desfazer.</string>
+    <string name="music_link_failed">Não foi possível abrir este link do Spotify ou do Apple Music. Confira o link e a sua conexão e tente de novo.</string>
+    <string name="download_retry_at">Nova tentativa às %1$s</string>
+    <string name="downloads_refused">O YouTube não está liberando downloads agora. A fila continua sozinha às %1$s.</string>
+    <string name="downloads_refused_sign_in">O YouTube quer que você entre na sua conta para liberar mais downloads. A fila tenta de novo às %1$s.</string>
+    <string name="download_on_wifi_only">Baixar só no Wi-Fi</string>
+    <string name="download_on_wifi_only_desc">Nos dados móveis, as músicas esperam na fila até você voltar para o Wi-Fi</string>
+    <string name="crash_upload_disclosure">Cria um link público. Leia o registro antes, porque ele pode ter dados do aparelho e da conta.</string>
+    <string name="crash_uploading">Enviando o registro…</string>
+    <string name="crash_upload_failed">Não foi possível enviar o registro</string>
+    <string name="crash_paste_id">ID do envio: %1$s</string>
+    <string name="crash_paste_url">Link do envio: %1$s</string>
+    <string name="crash_report_app_version">Versão do app: %1$s (%2$d)</string>
+    <string name="crash_title">O Lanfy parou</string>
+    <string name="crash_description">Reinicie para continuar ouvindo. Para ajudar a corrigir a falha, compartilhe o registro ou o link dele, não uma captura de tela.</string>
+    <string name="crash_share_logs">Compartilhar</string>
+    <string name="crash_share_title">Compartilhar relatório da falha</string>
+    <string name="crash_report_subject">Relatório de falha do Lanfy</string>
+    <string name="crash_no_log">Nenhum registro da falha</string>
+    <string name="crash_logs">Registros de falhas</string>
+    <string name="crash_restart">Reiniciar</string>
+    <string name="database_downgrade">O banco de dados não pode voltar para uma versão anterior, porque isso apagaria dados. Instale de novo a versão mais nova do Lanfy.</string>
+    <string name="crash_imminent_title">O Lanfy vai parar de funcionar</string>
+    <string name="crash_imminent_message">O registro da falha foi salvo. Recarregue agora ou deixe o app parar para ler o registro.</string>
+    <string name="crash_let_it_crash">Deixar parar</string>
+    <string name="crash_action_download">Baixar</string>
+    <string name="crash_back">Voltar</string>
+    <string name="crash_cancel">Cancelar</string>
+    <string name="crash_clear">Apagar registros de falhas</string>
+    <string name="crash_close">Fechar</string>
+    <string name="crash_copy_logs">Copiar registro</string>
+    <string name="crash_screenshot_title">Compartilhe o relatório da falha</string>
+    <string name="crash_screenshot_description">Uma captura de tela não mostra o que é preciso para corrigir a falha. Compartilhe o link ou o registro.</string>
+    <string name="crash_screenshot_hint">Compartilhe o link ou o registro, não uma captura de tela.</string>
+    <string name="crash_menu_reload">Recarregar</string>
+    <string name="crash_retry">Tentar novamente</string>
+    <string name="crash_updates_action">Atualizar</string>
+    <string name="crash_updates_changelog">Novidades</string>
+    <string name="crash_updates_check">Buscar atualizações</string>
+    <string name="crash_updates_checking">Buscando atualizações…</string>
+    <string name="crash_updates_date">Data</string>
+    <string name="crash_updates_digest_failed">A atualização baixada não confere com o código de verificação do GitHub.</string>
+    <string name="crash_updates_download_failed">Não foi possível baixar a atualização.</string>
+    <string name="crash_updates_error">Não foi possível buscar atualizações</string>
+    <string name="crash_updates_install">Instalar</string>
+    <string name="crash_updates_install_failed_title">Não foi possível instalar a atualização</string>
+    <string name="crash_updates_install_failed_notification_title">Falha ao atualizar o Lanfy</string>
+    <string name="crash_updates_install_failed_notification_text">Toque para ver os detalhes e tentar novamente</string>
+    <string name="crash_updates_install_prompt_notification_title">Atualização pronta para instalar</string>
+    <string name="crash_updates_install_prompt_notification_text">Toque para confirmar a instalação no Android</string>
+    <string name="crash_updates_install_status_blocked">O sistema ou a segurança do aparelho bloqueou a instalação.</string>
+    <string name="crash_updates_install_status_conflict">O pacote baixado entra em conflito com o app instalado.</string>
+    <string name="crash_updates_install_status_incompatible">Este APK não funciona neste aparelho.</string>
+    <string name="crash_updates_install_status_invalid">O APK baixado é inválido ou está corrompido.</string>
+    <string name="crash_updates_install_status_storage">Falta espaço para instalar a atualização.</string>
+    <string name="crash_updates_installer_failed">O instalador do Android não está disponível, ou este aparelho não permite instalar apps.</string>
+    <string name="crash_updates_installing_description">Baixando e instalando a atualização</string>
+    <string name="crash_updates_installing_prompt_description">Confirme a atualização se o sistema pedir. O Lanfy fecha por um momento enquanto o Android instala.</string>
+    <string name="crash_updates_installing_title">Instalando a atualização</string>
+    <string name="crash_updates_last_check">Última busca por atualizações</string>
+    <string name="crash_updates_no_updates">O Lanfy está atualizado</string>
+    <string name="crash_updates_pending_title">Atualização pendente</string>
+    <string name="crash_updates_release_unavailable">Esta versão não tem um APK compatível.</string>
+    <string name="crash_updates_retry">Tentar novamente</string>
+    <string name="crash_updates_force_install">Instalar mesmo assim</string>
+    <string name="crash_updates_size">Tamanho da atualização</string>
+    <string name="crash_updates_version">Versão do Lanfy</string>
+    <string name="crash_clear_description">Isso apaga todos os registros de falhas salvos neste aparelho.</string>
+    <string name="crash_clear_title">Apagar os registros de falhas?</string>
+    <string name="crash_continue">Continuar</string>
+    <string name="crash_copy_link">Copiar link</string>
+    <string name="crash_delete">Apagar</string>
+    <string name="crash_description_continue">Toque em Continuar para seguir ouvindo. Para ajudar a corrigir a falha, compartilhe o registro, não uma captura de tela.</string>
+    <string name="crash_description_save">Reinicie para continuar ouvindo. Para ajudar a corrigir a falha, salve e compartilhe o registro, não uma captura de tela.</string>
+    <string name="crash_log">Registro da falha</string>
+    <string name="crash_logs_empty">Nenhum registro de falha</string>
+    <string name="crash_logs_empty_description">Se o Lanfy parar de funcionar, o registro da falha fica salvo aqui.</string>
+    <string name="crash_save_log">Salvar registro</string>
+    <string name="crash_share_link">Compartilhar link</string>
+    <string name="crash_today">Hoje, %1$s</string>
+    <string name="crash_updates_available">Atualização disponível</string>
+    <string name="crash_updates_nightly_hint">A versão de testes pode corrigir esta falha</string>
+    <string name="crash_updates_release_hint">O Lanfy %1$s pode corrigir esta falha</string>
+    <string name="crash_upload_failed_hint">Toque para tentar novamente ou compartilhe o registro.</string>
+    <string name="crash_uploaded">Registro enviado</string>
+    <string name="crash_yesterday">Ontem, %1$s</string>
+    <string name="crash_upload">Enviar registro</string>
 </resources>

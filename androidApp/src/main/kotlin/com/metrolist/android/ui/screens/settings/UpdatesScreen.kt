@@ -57,6 +57,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.update.AppUpdateManager
@@ -360,13 +361,14 @@ private suspend fun shareInstalledApk(context: Context) {
         withContext(Dispatchers.IO) {
             val sourceApk = File(context.applicationInfo.sourceDir)
             check(sourceApk.isFile) { "Installed APK is unavailable" }
-            val directory = File(context.cacheDir, "shared_apks").apply { mkdirs() }
+            val directory = File(context.cacheDir, "shared_apks")
             val now = System.currentTimeMillis()
             directory
                 .listFiles()
-                ?.filter { it.name.startsWith("metrolist-") && now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS }
-                ?.forEach(File::delete)
-            val destination = File.createTempFile("metrolist-", ".apk", directory)
+                ?.filter { now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS }
+                ?.forEach(File::deleteRecursively)
+            // Another app may still read an earlier copy, so each one has its own directory.
+            val destination = File(directory, "$now/Lanfy-${BuildConfig.VERSION_NAME}.apk")
             try {
                 sourceApk.copyTo(destination, overwrite = true)
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", destination)

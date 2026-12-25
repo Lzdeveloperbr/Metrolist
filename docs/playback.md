@@ -2,9 +2,9 @@
 
 ## Error policy
 
-`Settings.autoSkipNextOnError` defaults to false. All players try bounded recovery first. A terminal failure pauses on the failed occurrence and keeps retry controls available, including for local or downloaded audio.
+`Settings.autoSkipNextOnError` defaults to true in Lanfy, so one unavailable song does not stop a playlist. All players try bounded recovery first. With the setting off, a terminal failure pauses on the failed occurrence and keeps retry controls available, including for local or downloaded audio.
 
-When enabled, automatic advance requires active playback intent, network availability and an eligible failure. Repeat-one, pause, offline state and network/timeout errors stop instead. `PlaybackFailureAutoSkip.kt` limits consecutive skips to three; 30 seconds of healthy media progress rearms the budget.
+When enabled, automatic advance requires active playback intent, network availability and an eligible failure. Repeat-one, pause, offline state and network/timeout errors stop instead, and on Android a song that needs a sign-in the user does not have. `PlaybackFailureAutoSkip.kt` limits consecutive skips to three; 30 seconds of healthy media progress rearms the budget.
 
 `PlaybackRecoveryBudget` allows four requests, six attempts, four URL refreshes and 60 seconds before a failure counts as terminal. Failures caused by the network do not use that budget: `PlaybackNetworkRecovery` retries with a backoff of up to 10 seconds until playback resumes. It gives up after 10 minutes without progress for a song that was already playing, and 2 minutes after the first failed attempt for a song that has not started. Pausing or choosing another song ends the wait for a song that has not started. When Android is offline at the start of a song, it moves to the next song saved on the device, and waits for a connection only if the queue has none.
 
@@ -12,7 +12,7 @@ Android checks that the MP4 boxes or WebM elements of a song line up to the end 
 
 Room guests and Device Connect followers do not change the host queue after a local failure. Failed preloads and renewals preserve the current song. Android publishes a terminal media-session error only when playback stops so an allowed advance retains its notification.
 
-Android and desktop begin bounded SABR recovery when the producer fails, while buffered audio can still play. Replacements warm up muted and follow the current position before handoff. SABR can continue with pending attestation while media arrives within InnerTubeX's protection retry limits. A terminal attestation failure excludes that profile through the same recovery policy.
+Android and desktop begin bounded SABR recovery when the producer fails, while buffered audio can still play. Replacements warm up muted and follow the current position before handoff; desktop adapts its lead time across up to three alignment attempts and falls back to a brief handoff pause when a ready replacement cannot catch up to the moving source. SABR can continue with pending attestation while media arrives within InnerTubeX's protection retry limits. A terminal attestation failure excludes that profile through the same recovery policy.
 
 When a SABR video bootstrap has no token, it reuses its audio token if present or starts immediately and attaches a late token from the shared supplier while streaming, matching SABR audio. If attestation still fails after a token is supplied, the recovery policy handles the failure.
 
@@ -26,7 +26,7 @@ Active and preloaded players keep attached video metadata, request headers and v
 
 If Android finds no playable replacement after that configuration refresh, it excludes the rejected profile and tries other compatible clients within the remaining recovery budget. A DevTools client override does not prevent this fallback.
 
-Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource, so a failure before the video toggle finishes committing still requests video. On Android and desktop, the last request of the budget asks for audio only, because a song can lose its video streams while its audio still plays.
+Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource on Android, and on desktop requests video only while video presentation is active or the player is on counterpart audio. On Android and desktop, the last request of the budget asks for audio only, because a song can lose its video streams while its audio still plays.
 
 Client-health persistence is optional on every platform. Writes run in a process-owned IO scope and are serialized. Trackers using the same settings share the latest bounded snapshot until the setter completes off the main thread, where Android waits for blob storage. A failed write logs the storage error and retains the snapshot; later health updates retry it. A completed older write cannot clear a newer update, reset or forgiveness. Cancellation propagates within the writer without cancelling future writes. Health is excluded from backup export and restore.
 
@@ -73,6 +73,10 @@ Android and iOS share the disabled-by-default **Resume on Bluetooth connect** pr
 An interruption, route change, queue change, playback command or resource replacement cancels a queued resume. Unprepared, failed and ended items, pending playback or video requests, Listen Together guests and remote playback owners cannot resume through this setting. The iOS controller's `isLocalPlaybackOwner` check must include pending and active Cast or Device Connect ownership when those integrations are bound.
 
 On a real iPhone or iPad, verify the preference off and on with a paused prepared queue. Connect, disconnect and reconnect Bluetooth audio, start the app with it already connected, and switch between Bluetooth, wired headphones and speakers. Repeat during an interruption and while issuing Pause, changing tracks or leaving a Listen Together room. A restored queue without a prepared item must remain paused. Verify remote ownership with Cast and Device Connect after integration.
+
+## Battery saving on Android
+
+Battery saving on some phones closes the app during playback, even with its foreground service. `MusicService` leaves a note with Android while music plays (`setProcessStateSummary`, Android 11 and later). When the next process finds that note in the last exit record, and the reason is not a crash, an update, a lack of memory or the user, the home screen offers the exemption from battery optimization. "Not now" hides that card for good. Player settings keep the same option.
 
 ## Seek diagnostics
 

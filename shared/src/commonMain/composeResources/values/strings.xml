@@ -93,6 +93,9 @@
     <string name="search">Search</string>
     <!-- Translators: Imperative action label for library in the search. -->
     <string name="search_library">Search your library</string>
+    <string name="in_your_library">In your library</string>
+    <!-- Translators: Shown on the search page without a connection, where only songs and playlists of the library can be found. -->
+    <string name="search_offline_hint">You are offline, so search only shows your library.</string>
     <!-- Translators: Label for filter library in the multiple app screens. -->
     <string name="filter_library">Library</string>
     <!-- Translators: Search filter chip for downloaded results. -->
@@ -154,10 +157,22 @@
     <string name="download_notification_title">Downloading songs</string>
     <!-- Translators: Label for notification paused in the downloads. -->
     <string name="download_notification_paused">Downloads paused</string>
+    <!-- Translators: Title of the notification after Android stopped the downloads in the background. -->
+    <string name="download_notification_interrupted">Open Lanfy to continue the downloads</string>
     <!-- Translators: Status of queued downloads while the device is offline. They continue on their own. -->
     <string name="download_waiting_connection">Waiting for a connection</string>
     <!-- Translators: Status of queued downloads that must not use mobile data. They continue on their own on Wi-Fi. -->
     <string name="download_waiting_wifi">Waiting for Wi-Fi</string>
+    <!-- Translators: Status of downloads that failed and start again on their own. %1$s is a time of day, such as 14:30. -->
+    <string name="download_retry_at">Trying again at %1$s</string>
+    <!-- Translators: Message above the download queue while YouTube rejects every download. %1$s is a time of day, such as 14:30. -->
+    <string name="downloads_refused">YouTube is not allowing downloads right now. The queue continues on its own at %1$s.</string>
+    <!-- Translators: The same message for a user who is not signed in, because YouTube asks for that. %1$s is a time of day, such as 14:30. -->
+    <string name="downloads_refused_sign_in">YouTube wants you to sign in before it allows more downloads. The queue tries again at %1$s.</string>
+    <!-- Translators: Switch in Storage settings. Downloads wait while the device uses mobile data. -->
+    <string name="download_on_wifi_only">Download over Wi-Fi only</string>
+    <!-- Translators: Supporting text of the switch that keeps downloads off mobile data. -->
+    <string name="download_on_wifi_only_desc">On mobile data, songs wait in the queue until you are back on Wi-Fi</string>
     <!-- Translators: Confirmation message about downloads completed in the Android app. -->
     <string name="downloads_completed">Downloads completed</string>
     <!-- Translators: Label for downloads finished in the Android app. -->
@@ -1468,6 +1483,10 @@
     <string name="spotify_sign_in_again">Sign in again</string>
     <!-- Translators: Imperative action label for choose playlists supporting in the Spotify playlist import. -->
     <string name="spotify_choose_playlists_supporting">Select what you want to import into Lanfy.</string>
+    <!-- Translators: Note on the liked songs of another service in the list to choose from: the import likes them in Lanfy instead of creating a playlist. -->
+    <string name="import_liked_songs_destination">Added to your liked songs in Lanfy</string>
+    <!-- Translators: Note on a playlist or album in the list to choose from. Lanfy has it from an earlier import, so that importing it again only adds new songs. -->
+    <string name="import_playlist_already_transferred">Already imported: only new songs are added</string>
     <!-- Translators: Pluralized count or status for selected playlist count in the Spotify playlist import. %1$d is the playlist count. -->
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selected</item>
@@ -2070,11 +2089,11 @@
 
     <!-- Crash report -->
     <!-- Translators: Message explaining upload disclosure in the crash reporting. -->
-    <string name="crash_upload_disclosure" translatable="false">Crash logs can contain sensitive device and account details. Review the log before uploading it to the public paste service.</string>
+    <string name="crash_upload_disclosure" translatable="false">Creates a public link. Read the log first, it can contain device and account details.</string>
     <!-- Translators: Progress or status message for uploading in the crash reporting. -->
-    <string name="crash_uploading" translatable="false">Uploading crash log…</string>
+    <string name="crash_uploading" translatable="false">Uploading log…</string>
     <!-- Translators: Error message about upload in the crash reporting. -->
-    <string name="crash_upload_failed" translatable="false">Could not upload the crash log. You can still share it manually.</string>
+    <string name="crash_upload_failed" translatable="false">Could not upload the log</string>
     <!-- Translators: Label for paste ID in the crash reporting. %1$s is the uploaded paste identifier. -->
     <string name="crash_paste_id" translatable="false">Paste ID: %1$s</string>
 
@@ -2811,7 +2830,7 @@
     <!-- Translators: Error message about unavailable in the music video playback. -->
     <string name="music_video_unavailable">The music video could not be played.</string>
     <!-- Translators: Error message about music track unavailable in the Android playback service. -->
-    <string name="music_track_unavailable" translatable="false">The original track could not be played.</string>
+    <string name="music_track_unavailable">The original track could not be played.</string>
     <!-- Translators: Label for song liked in the Home screen. -->
     <string name="song_liked">You liked this song</string>
     <!-- Translators: Label for song missing YouTube playlist identifier; retained for translation compatibility but not currently referenced by app code. -->
@@ -3560,11 +3579,11 @@
 
     <!-- Crash Handler -->
     <!-- Translators: Heading for crash in the crash reporting. -->
-    <string name="crash_title" translatable="false">App crashed</string>
+    <string name="crash_title" translatable="false">Lanfy crashed</string>
     <!-- Translators: Supporting text beneath the crash option in the crash reporting. -->
-    <string name="crash_description" translatable="false">An unexpected error occurred. Share the crash report to help us fix it.</string>
+    <string name="crash_description" translatable="false">Restart to keep listening. To help us fix this, share the log or its link, not a screenshot.</string>
     <!-- Translators: Imperative action label for share logs in the crash reporting. -->
-    <string name="crash_share_logs" translatable="false">Share logs</string>
+    <string name="crash_share_logs" translatable="false">Share log</string>
     <!-- Translators: Heading for share in the crash reporting. -->
     <string name="crash_share_title" translatable="false">Share crash report</string>
     <!-- Translators: Label for report subject in the crash reporting. -->
@@ -3761,6 +3780,8 @@
     <string name="account_user_icon">User</string>
     <!-- Translators: Heading for menu in the account menu. %1$s is the app version. -->
     <string name="account_menu_title" translatable="false">Lanfy (%1$s)</string>
+    <string name="share_app">Share Lanfy</string>
+    <string name="share_app_message">I listen to music with Lanfy. Download it for Android: %1$s</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
@@ -5122,6 +5143,15 @@
     <string name="import_notification_success">Imported %1$d songs into \u0022%2$s\u0022</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
     <string name="import_notification_partial">Imported %1$d songs into \u0022%2$s\u0022 (%3$d could not be found)</string>
+    <string name="import_missing_songs">Songs that were not found</string>
+    <!-- Translators: Title of the page that lists the songs that a playlist import did not find. Keep it short, because it is set in large letters. -->
+    <string name="import_missing_songs_title">Not found</string>
+    <plurals name="import_missing_songs_count">
+        <item quantity="one">%1$d song. Tap to search for it.</item>
+        <item quantity="other">%1$d songs. Tap to search for them.</item>
+    </plurals>
+    <string name="import_missing_songs_hint">Tap a song to search for it. The one you choose joins the same playlist.</string>
+    <string name="import_missing_songs_empty">No song is missing from your imports.</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
     <string name="import_notification_failed">Failed to import \u0022%1$s\u0022: %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
@@ -5140,6 +5170,8 @@
     <string name="import_duplicate_playlist_message">A playlist named \u0022%1$s\u0022 already exists with %2$d songs. Import anyway?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Import anyway</string>
+    <!-- Translators: Imperative action that adds the songs that the existing playlist does not have yet, instead of importing a second copy. -->
+    <string name="import_duplicate_playlist_add_new">Add only new songs</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
     <string name="import_duplicate_playlist_skip">Skip</string>
     <!-- Translators: Heading for review tracks; retained for translation compatibility but not currently referenced by app code. %1$d is the track count. -->
@@ -5575,6 +5607,26 @@
     <string name="recognition_history_save_failed">This song could not be saved to recognition history.</string>
     <string name="device_connect_server_failed">Device Connect could not start. Check your network and try again.</string>
     <string name="device_connect_discovery_failed">Device discovery failed. Check local-network access and rescan.</string>
+    <!-- Translators: Heading of a card on the home screen after the phone closed the app during playback. -->
+    <string name="background_playback_interrupted">Your phone closed Lanfy while music was playing</string>
+    <!-- Translators: Text of the same card. Its buttons are "Allow" and "Not now". -->
+    <string name="background_playback_interrupted_description">Allow Lanfy to run in the background so that battery saving does not stop your music.</string>
+    <!-- Translators: Button that asks Android to allow the app to run in the background. -->
+    <string name="background_playback_allow">Allow</string>
+    <!-- Translators: Title of a setting that keeps battery saving from stopping playback. -->
+    <string name="background_playback_setting">Keep playing in the background</string>
+    <!-- Translators: Description of that setting while the app is not allowed to run in the background. -->
+    <string name="background_playback_restricted">Battery saving can stop music and downloads. Tap to allow Lanfy to keep running.</string>
+    <!-- Translators: Description of that setting while the app is allowed to run in the background. -->
+    <string name="background_playback_unrestricted">Allowed. Battery saving does not stop Lanfy.</string>
+    <!-- Translators: Name of the shortcuts to the user's own playlists at the top of the home screen. -->
+    <string name="home_playlist_shortcuts">Your playlists</string>
+    <!-- Translators: Description of these shortcuts in the list of home screen sections that can be hidden. -->
+    <string name="home_playlist_shortcuts_description">Shortcuts at the top of the home screen</string>
+    <!-- Translators: Heading of a card on the home screen while the device has no internet connection. -->
+    <string name="home_offline_title">You are offline</string>
+    <!-- Translators: Supporting text of that card. Tapping it opens the downloaded songs. -->
+    <string name="home_offline_downloads">Listen to your downloaded songs</string>
     <string name="home_offline_empty">You are offline and no Home content is saved. Connect to the internet and refresh to load recommendations.</string>
     <string name="home_load_failed">Could not load Home. Check your connection and try again.</string>
     <string name="library_load_failed">Could not load your library. Check your connection and try again.</string>
@@ -5616,6 +5668,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <!-- Translators: Shown when a Spotify or Apple Music link pasted into search cannot be read. -->
+    <string name="music_link_failed">Could not open this Spotify or Apple Music link. Check the link and your connection, then try again.</string>
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
@@ -5672,10 +5726,10 @@
     <string name="mark_as_unplayed">Mark as unplayed</string>
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
-    <string name="crash_restart" translatable="false">Restart app</string>
+    <string name="crash_restart" translatable="false">Restart</string>
     <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Lanfy again.</string>
     <string name="crash_imminent_title" translatable="false">Lanfy is about to crash</string>
-    <string name="crash_imminent_message" translatable="false">What would you like to do?</string>
+    <string name="crash_imminent_message" translatable="false">The crash log is saved. Reload now, or let it crash to read the log.</string>
     <string name="crash_let_it_crash" translatable="false">Let it crash</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyrics offset</string>
@@ -5757,9 +5811,9 @@
     <string name="crash_action_download" translatable="false">Download</string>
     <string name="crash_back" translatable="false">Back</string>
     <string name="crash_cancel" translatable="false">Cancel</string>
-    <string name="crash_clear" translatable="false">Clear</string>
+    <string name="crash_clear" translatable="false">Delete crash logs</string>
     <string name="crash_close" translatable="false">Close</string>
-    <string name="crash_copy_logs" translatable="false">Copy logs</string>
+    <string name="crash_copy_logs" translatable="false">Copy log</string>
     <string name="crash_screenshot_title" translatable="false">Share the crash report</string>
     <string name="crash_screenshot_description" translatable="false">Screenshots do not include the details needed to fix a crash. Share the report link or crash log instead.</string>
     <string name="crash_screenshot_hint" translatable="false">Share the report link or log, not a screenshot.</string>
@@ -5771,9 +5825,6 @@
     <string name="crash_menu_reload" translatable="false">Reload</string>
     <string name="crash_retry" translatable="false">Retry</string>
     <string name="crash_updates_action" translatable="false">Update</string>
-    <string name="crash_updates_prompt_title" translatable="false">A newer build is available</string>
-    <string name="crash_updates_prompt_text" translatable="false">Lanfy %1$s may already fix this crash. Install it now?</string>
-    <string name="crash_updates_prompt_later" translatable="false">Not now</string>
     <string name="crash_updates_changelog" translatable="false">Changelog</string>
     <string name="crash_updates_check" translatable="false">Check for updates</string>
     <string name="crash_updates_checking" translatable="false">Checking for updates…</string>
@@ -5804,7 +5855,27 @@
     <string name="crash_updates_force_install" translatable="false">Install anyway</string>
     <string name="crash_updates_size" translatable="false">Update size</string>
     <string name="crash_updates_version" translatable="false">Lanfy version</string>
-    <string name="crash_upload" translatable="false">Upload</string>
+    <string name="crash_app_version" translatable="false">Lanfy %1$s</string>
+    <string name="crash_clear_description" translatable="false">This deletes every saved crash log on this device.</string>
+    <string name="crash_clear_title" translatable="false">Delete crash logs?</string>
+    <string name="crash_continue" translatable="false">Continue</string>
+    <string name="crash_copy_link" translatable="false">Copy link</string>
+    <string name="crash_delete" translatable="false">Delete</string>
+    <string name="crash_description_continue" translatable="false">Continue to keep listening. To help us fix this, share the log, not a screenshot.</string>
+    <string name="crash_description_save" translatable="false">Restart to keep listening. To help us fix this, save the log and share it, not a screenshot.</string>
+    <string name="crash_log" translatable="false">Crash log</string>
+    <string name="crash_logs_empty" translatable="false">No crash logs</string>
+    <string name="crash_logs_empty_description" translatable="false">If Lanfy crashes, its log is saved here.</string>
+    <string name="crash_save_log" translatable="false">Save log</string>
+    <string name="crash_share_link" translatable="false">Share link</string>
+    <string name="crash_today" translatable="false">Today, %1$s</string>
+    <string name="crash_updates_available" translatable="false">Update available</string>
+    <string name="crash_updates_nightly_hint" translatable="false">The nightly may fix this crash</string>
+    <string name="crash_updates_release_hint" translatable="false">Lanfy %1$s may fix this crash</string>
+    <string name="crash_upload_failed_hint" translatable="false">Tap to try again, or share the log instead.</string>
+    <string name="crash_uploaded" translatable="false">Log uploaded</string>
+    <string name="crash_yesterday" translatable="false">Yesterday, %1$s</string>
+    <string name="crash_upload" translatable="false">Upload log</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
@@ -5839,7 +5910,7 @@
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
     <string name="settings_about_overview">Contributors, community links and licenses</string>
-    <string name="settings_supported_links_overview">Choose which YouTube links open in Lanfy</string>
+    <string name="settings_supported_links_overview">Choose which YouTube, Spotify and Apple Music links open in Lanfy</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>
     <string name="settings_artwork_overview">Animated covers, artwork sources and video quality</string>

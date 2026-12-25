@@ -55,6 +55,7 @@ import com.metrolist.shared.model.filterForPlaylistSearch
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlbumHeader
+import com.metrolist.shared.ui.components.CollectionDownload
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.GroupedListItem
@@ -110,6 +111,7 @@ fun AlbumContent(
     onMoreOptions: (() -> Unit)? = null,
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
+    download: CollectionDownload? = null,
     onArtistClick: (String) -> Unit,
     onTrackClick: (SongItem, List<SongItem>, Int) -> Unit,
     onTrackMenuClick: (SongItem) -> Unit,
@@ -231,7 +233,7 @@ fun AlbumContent(
         var twoPane by remember { mutableStateOf<Boolean?>(null) }
         val hingeSplit = rememberHingeSplitState()
         CollectionHeaderNavigation(
-            if (isSearchOpen) toggleSearch else onBackClick,
+            onBackClick?.let { if (isSearchOpen) toggleSearch else it },
             onMoreOptions,
             title = {
                 Box(Modifier.fillMaxWidth()) {
@@ -289,6 +291,7 @@ fun AlbumContent(
                                 showPlayback = showPlayback,
                                 isFavorite = isFavorite,
                                 onFavorite = onFavorite,
+                                download = download,
                             )
                         }
                     } else {
@@ -296,6 +299,13 @@ fun AlbumContent(
                     }
 
                 if (isWide) {
+                    // Songs load in above the placeholder that opens this list, and the list would stay on the placeholder.
+                    val hasSongs = songs.isNotEmpty()
+                    var hadSongs by remember { mutableStateOf(hasSongs) }
+                    SideEffect {
+                        if (hasSongs && !hadSongs && listState.firstVisibleItemIndex == 0) listState.requestScrollToItem(0)
+                        hadSongs = hasSongs
+                    }
                     Box(
                         modifier =
                             Modifier

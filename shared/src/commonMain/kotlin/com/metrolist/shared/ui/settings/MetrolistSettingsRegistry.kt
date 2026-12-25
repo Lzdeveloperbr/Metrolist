@@ -64,6 +64,7 @@ fun rememberMetrolistSettingsRegistry(
                             if (host.platform == SettingsPlatform.ANDROID) {
                                 addAll(
                                     listOf(
+                                        Res.string.download_on_wifi_only,
                                         Res.string.song_cache_location,
                                         Res.string.song_cache_directory,
                                         Res.string.music_video_quality,

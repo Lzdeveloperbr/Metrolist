@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -82,6 +81,8 @@ import com.metrolist.shared.generated.resources.disable
 import com.metrolist.shared.generated.resources.download_folder_access_failed
 import com.metrolist.shared.generated.resources.download_location
 import com.metrolist.shared.generated.resources.download_migration_failed
+import com.metrolist.shared.generated.resources.download_on_wifi_only
+import com.metrolist.shared.generated.resources.download_on_wifi_only_desc
 import com.metrolist.shared.generated.resources.downloaded_songs
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error_title
@@ -124,6 +125,7 @@ import com.metrolist.shared.ui.settings.StorageSliderRow
 import com.metrolist.shared.ui.settings.StorageSummary
 import com.metrolist.shared.ui.settings.StorageUsageRow
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -602,7 +604,7 @@ fun StorageSettingsScreen(
         AlertDialog(
             onDismissRequest = { showCacheDirectory = false },
             title = { Text(stringResource(Res.string.song_cache_directory)) },
-            text = { SelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
+            text = { PointerSelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
             confirmButton = {
                 TextButton(
                     onClick = { showCacheDirectory = false },
@@ -692,6 +694,18 @@ fun StorageSettingsScreen(
                                 onClick = onNavigateToDownloads,
                             ),
                         isFirst = true,
+                        isLast = false,
+                    )
+                    SettingsSubScreenItemRow(
+                        item =
+                            switchSettingsItem(
+                                title = stringResource(Res.string.download_on_wifi_only),
+                                description = stringResource(Res.string.download_on_wifi_only_desc),
+                                checked = Settings.shared.downloadOnWifiOnly,
+                                currentChecked = { Settings.shared.downloadOnWifiOnly },
+                                onCheckedChange = songDownloadManager::setWifiOnly,
+                            ),
+                        isFirst = false,
                         isLast = false,
                     )
                     val isCustomLocation = downloadLocation == AudioCacheManager.LOCATION_CUSTOM

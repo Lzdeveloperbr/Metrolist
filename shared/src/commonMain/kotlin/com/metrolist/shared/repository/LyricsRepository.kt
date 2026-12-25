@@ -29,7 +29,9 @@ import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.model.MlxDocument
 import com.metrolist.shared.model.MlxSong
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.WordTimestamp
+import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.lyricsProviderLabel
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -72,6 +74,7 @@ import com.metrolist.shared.model.LyricsWithProvider as LyricsWithProviderModel
 
 internal const val LYRICS_PREVIEW_VIDEO_ID = "dQw4w9WgXcQ"
 internal const val LYRICS_PREVIEW_DURATION_MS = 213_000L
+private val YOUTUBE_LYRICS_PROVIDERS = setOf(LyricsProvider.YOUTUBESUBTITLE, LyricsProvider.YOUTUBE)
 private val VIDEO_SPECIFIC_LYRICS_PROVIDERS =
     setOf(LyricsProvider.YOUTUBESUBTITLE, LyricsProvider.YOUTUBE, LyricsProvider.SIMPMUSIC, LyricsProvider.LIMUSIC)
 
@@ -363,6 +366,22 @@ class LyricsRepository(
         }
     }
 
+    /** Stores lyrics for [song], so that they also show without a connection. Lyrics from an earlier lookup stay. */
+    suspend fun saveForOffline(song: SongItem) {
+        if (databaseDao?.cachedLyrics(song.id) != null) return
+        getLyrics(
+            videoId = song.id,
+            title = song.title,
+            artist = song.artists.joinToString { it.name },
+            duration = song.duration?.takeIf { it > 0L }?.times(1000L),
+            album = song.album?.name?.takeIf(String::isNotBlank),
+            // Downloads come in large numbers, and YouTube refuses the app after too many requests.
+            preferredProviders = Settings.shared.lyricsFetchProviders - YOUTUBE_LYRICS_PROVIDERS,
+            isVideoContext = song.isVideoSong,
+            preferWordSynced = false,
+        )
+    }
+
     suspend fun getCachedLyrics(
         videoId: String,
         preferredProviders: List<LyricsProvider> = Settings.shared.lyricsFetchProviders,
@@ -398,11 +417,11 @@ class LyricsRepository(
         skipCache: Boolean = false,
         isVideoContext: Boolean = false,
         ignoreVideoIdentity: Boolean = false,
+        preferWordSynced: Boolean = Settings.shared.preferWordSyncedLyrics,
         onLyricsAvailable: suspend (LyricsWithProviderModel) -> Unit = {},
     ): LyricsWithProviderModel? {
         getUserLyrics(videoId)?.let { return LyricsWithProviderModel(it, USER_LYRICS_PROVIDER, isUserSelected = true) }
         val lookupVideoId = videoId.takeUnless { ignoreVideoIdentity }
-        val preferWordSynced = Settings.shared.preferWordSyncedLyrics
         val preferredTiming = if (preferWordSynced) LyricsTimingKind.WORD_SYNCED else LyricsTimingKind.LINE_SYNCED
         val lookupKey =
             lyricsLookupKey(

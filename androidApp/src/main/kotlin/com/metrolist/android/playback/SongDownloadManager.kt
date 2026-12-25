@@ -14,6 +14,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.system.ErrnoException
 import android.system.OsConstants
+import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -40,6 +41,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.WebPoTokenHealth
+import com.metrolist.shared.youtube.playback.asksForYouTubeSignIn
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -50,6 +52,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,12 +68,16 @@ import timber.log.Timber
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration.Companion.minutes
 
 class SongDownloadManager(
     private val context: Context,
     private val audioCacheManager: AudioCacheManager,
     private val database: MusicDatabase,
+    private val onDownloaded: (SongItem) -> Unit = {},
 ) {
     private val activeDownloads = ConcurrentHashMap<String, DownloadTask>()
     private val queueLock = Any()
@@ -78,6 +85,16 @@ class SongDownloadManager(
 
     // Cached songs download without a connection, so each song gets one try before it waits for one.
     private val triedOffline = ConcurrentHashMap.newKeySet<String>()
+
+    // YouTube can refuse every download for a while, and songs that take turns to fail must not use up the whole queue.
+    private var failuresInRow = 0
+    private var refusingNetwork: PlaybackNetworkState? = null
+    private val refusalState = MutableStateFlow<DownloadRefusal?>(null)
+    private val notificationWaits = AtomicBoolean(false)
+
+    /** Set while the whole queue waits because YouTube refuses downloads. */
+    internal val refusal = refusalState.asStateFlow()
+
     private val json = Json { ignoreUnknownKeys = true }
 
     private val requestState = MutableStateFlow<List<DownloadRequest>>(emptyList())
@@ -110,15 +127,31 @@ class SongDownloadManager(
                 writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.PAUSED))
                 activeDownloads.values.filter { songId == null || it.songId == songId }.forEach { it.control.cancel() }
             }
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
         }
 
     internal fun onServiceUnavailable() {
         synchronized(queueLock) {
-            writeQueue(changeDownloadQueueState(readQueue(), null, DownloadQueueState.PAUSED))
+            writeQueue(changeDownloadQueueState(readQueue(), null, DownloadQueueState.PAUSED, interrupted = true))
             activeDownloads.values.forEach { it.control.cancel() }
         }
     }
+
+    /** Goes on with the downloads that Android or a full storage stopped. The ones that the user paused stay paused. */
+    fun resumeInterrupted() =
+        workerScope.launch {
+            queueRestored.await()
+            synchronized(queueLock) {
+                if (readQueue().any { it.interrupted }) {
+                    endRefusalLocked()
+                    writeQueue(readQueue().map { if (it.interrupted) it.queuedAgain() else it })
+                }
+            }
+            if (hasRunnableDownloads()) {
+                persistence.flush()
+                DownloadService.start(context)
+            }
+        }
 
     fun resumeAll() = resume(null)
 
@@ -126,9 +159,10 @@ class SongDownloadManager(
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
+                endRefusalLocked()
                 writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.QUEUED).allowMobileDataFor(songId))
             }
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
             persistence.flush()
             DownloadService.start(context)
         }
@@ -141,7 +175,7 @@ class SongDownloadManager(
                 writeQueue(cancelDownloadQueue(readQueue(), song))
                 activeDownloads[song.id]?.control?.cancel()
             }
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
         }
 
     suspend fun removeDownload(song: SongItem): Boolean {
@@ -159,7 +193,7 @@ class SongDownloadManager(
     suspend fun download(song: SongItem): Boolean =
         withContext(Dispatchers.IO) {
             if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@withContext false
-            val added = enqueue(listOf(song))
+            val added = enqueue(listOf(song), wifiOnly = Settings.shared.downloadOnWifiOnly)
             persistence.flush()
             if (added == 0) return@withContext false
             !hasRunnableDownloads() || DownloadService.start(context)
@@ -169,7 +203,7 @@ class SongDownloadManager(
     suspend fun downloadAll(
         songs: List<SongItem>,
         playlistId: String? = null,
-        wifiOnly: Boolean = false,
+        wifiOnly: Boolean = Settings.shared.downloadOnWifiOnly,
     ): Int =
         withContext(Dispatchers.IO) {
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
@@ -190,6 +224,15 @@ class SongDownloadManager(
     ): Int {
         val subscription = DownloadedPlaylists.subscription(playlistId) ?: return 0
         return enqueueMissingTracked(songs, subscription, synchronized(queueLock) { cancellationRevision })
+    }
+
+    /** Changes the setting and applies it to the songs that are still in the queue. */
+    fun setWifiOnly(enabled: Boolean) {
+        Settings.shared.downloadOnWifiOnly = enabled
+        workerScope.launch {
+            queueRestored.await()
+            synchronized(queueLock) { writeQueue(readQueue().map { if (it.retainsOwnership) it.copy(wifiOnly = enabled) else it }) }
+        }
     }
 
     fun observeTrackedPlaylists(scope: CoroutineScope) {
@@ -215,7 +258,7 @@ class SongDownloadManager(
                 writeQueue(remaining)
             }
             persistence.flush()
-            showAggregateNotification(force = true)
+            showAggregateNotification(important = true)
         }
 
     private fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
@@ -234,7 +277,8 @@ class SongDownloadManager(
         withContext(Dispatchers.IO) {
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
             val missing = pendingPlaylistDownloads(songs, downloadedIds)
-            val added = enqueue(missing, subscription = subscription, syncRevision = revision)
+            val added =
+                enqueue(missing, subscription = subscription, syncRevision = revision, wifiOnly = Settings.shared.downloadOnWifiOnly)
             if (added > 0) {
                 persistence.flush()
                 if (hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
@@ -271,12 +315,37 @@ class SongDownloadManager(
     private fun DownloadRequest.waitsFor(network: PlaybackNetworkState): Boolean =
         if (network.connected) needsWifi(network) else song.id in triedOffline
 
+    private fun List<DownloadRequest>.startableOn(network: PlaybackNetworkState): List<DownloadRequest> =
+        filter { it.state == DownloadQueueState.QUEUED && !it.waitsFor(network) }
+
+    /** When the next failed download may be tried again, or null when no song waits for that. */
+    internal fun nextRetryAt(): Long? {
+        val network = PlaybackNetworkStateStore.current
+        return queuedRequests().startableOn(network).minOfOrNull { it.nextTryAt(refusalState.value) }
+    }
+
+    /** Suspends until [nextTryAt], or until a new song, a tap on resume or another connection allows an earlier try. */
+    internal suspend fun awaitRetry(nextTryAt: Long) {
+        showAggregateNotification(important = true)
+        val canTryEarlier =
+            combine(PlaybackNetworkStateStore.state, requests, refusalState) { network, queue, refusal ->
+                val waiting = queue.startableOn(network)
+                waiting.isEmpty() || waiting.any { it.nextTryAt(refusal.takeIf { network === refusingNetwork }) < nextTryAt }
+            }
+        while (true) {
+            val remaining = nextTryAt - System.currentTimeMillis()
+            if (remaining <= 0L) return
+            // Timers stand still while the phone sleeps, so the clock is read again at short intervals.
+            withTimeoutOrNull(minOf(remaining, RETRY_CLOCK_INTERVAL_MS)) { canTryEarlier.first { it } }?.let { return }
+        }
+    }
+
     /** Suspends while every queued song waits for a connection or for Wi-Fi. Returns false when no song is queued. */
     internal suspend fun awaitNetwork(): Boolean {
         combine(PlaybackNetworkStateStore.state, requests) { network, queue ->
             val queued = queue.filter { it.state == DownloadQueueState.QUEUED }
             queued.isEmpty() || queued.any { !it.waitsFor(network) }
-        }.onEach { ready -> if (!ready) showAggregateNotification(force = true) }
+        }.onEach { ready -> if (!ready) showAggregateNotification(important = true) }
             .first { ready -> ready }
         return queuedRequests().any { it.state == DownloadQueueState.QUEUED }
     }
@@ -299,17 +368,22 @@ class SongDownloadManager(
             val (request, task, previousTask) =
                 synchronized(queueLock) {
                     if (network.connected) triedOffline.clear()
+                    // YouTube refuses the address of a connection, so another one can be tried at once.
+                    if (network !== refusingNetwork) refusalState.value = null
+                    val now = System.currentTimeMillis()
+                    // A song that failed before goes after the others.
                     val next =
                         readQueue()
-                            .filter { it.state == DownloadQueueState.QUEUED && !it.waitsFor(network) }
-                            .minByOrNull { it.enqueuedAt }
+                            .startableOn(network)
+                            .filter { it.nextTryAt(refusalState.value) <= now }
+                            .minWithOrNull(compareBy({ it.attemptCount }, { it.enqueuedAt }))
                             ?: return@withContext false
                     val task = DownloadTask(next.song.id, AudioDownloadControl())
                     val previousTask = activeDownloads.putIfAbsent(next.song.id, task)
                     if (previousTask != null) return@synchronized Triple(next, task, previousTask)
                     try {
                         updateRequestLocked(next.song.id) {
-                            it.copy(state = DownloadQueueState.RUNNING, updatedAt = System.currentTimeMillis(), lastError = null)
+                            it.copy(state = DownloadQueueState.RUNNING, updatedAt = now, lastError = null, retryAt = null)
                         }
                     } catch (e: Throwable) {
                         activeDownloads.remove(next.song.id, task)
@@ -333,7 +407,7 @@ class SongDownloadManager(
                     updateRequest(song.id) { it.copy(state = DownloadQueueState.COMPLETED, updatedAt = System.currentTimeMillis()) }
                     return@withContext true
                 }
-                showAggregateNotification(force = true)
+                showAggregateNotification(important = true)
                 PlaybackEventLog.info(PlaybackEventKind.OTHER, "Starting queued audio download.", videoId = song.id)
                 transferStarted = true
                 val onProgress: (Long, Long?) -> Unit = { downloadedBytes, totalBytes ->
@@ -370,46 +444,42 @@ class SongDownloadManager(
                             throw error
                         }
                     }
-                }
-                synchronized(queueLock) {
-                    if (!task.control.isCancelled) {
-                        updateRequestLocked(song.id) {
-                            it.copy(
-                                state = DownloadQueueState.COMPLETED,
-                                downloadedBytes = task.downloadedBytes,
-                                totalBytes = task.totalBytes,
-                                updatedAt = System.currentTimeMillis(),
-                            )
-                        }
+                    synchronized(queueLock) {
+                        failuresInRow = 0
+                        refusalState.value = null
                     }
-                    showAggregateNotification(force = true)
                 }
+                val completed =
+                    synchronized(queueLock) {
+                        val completed = !task.control.isCancelled
+                        if (completed) {
+                            updateRequestLocked(song.id) {
+                                it.copy(
+                                    state = DownloadQueueState.COMPLETED,
+                                    downloadedBytes = task.downloadedBytes,
+                                    totalBytes = task.totalBytes,
+                                    updatedAt = System.currentTimeMillis(),
+                                )
+                            }
+                        }
+                        showAggregateNotification(important = true)
+                        completed
+                    }
+                if (completed) onDownloaded(song)
             } catch (e: Exception) {
                 // A cancelled resolver flight must not cancel the queue worker while its own job is still active.
                 currentCoroutineContext().ensureActive()
                 val lostNetwork = lostNetwork(network, e)
                 synchronized(queueLock) {
                     if (!task.control.isCancelled) {
-                        if (lostNetwork) triedOffline += song.id
-                        updateRequestLocked(song.id) {
-                            if (lostNetwork) {
-                                it.copy(
-                                    state = DownloadQueueState.QUEUED,
-                                    updatedAt = System.currentTimeMillis(),
-                                    downloadedBytes = 0L,
-                                    totalBytes = null,
-                                )
-                            } else {
-                                it.copy(
-                                    state = DownloadQueueState.FAILED,
-                                    updatedAt = System.currentTimeMillis(),
-                                    attemptCount = it.attemptCount + 1,
-                                    lastError = downloadFailureCode(e).name,
-                                )
-                            }
+                        if (lostNetwork) triedOffline += song.id else noteFailureLocked(e, network)
+                        updateRequestLocked(song.id) { if (lostNetwork) it.queuedAgain() else it.afterFailure(e) }
+                        if (!lostNetwork && downloadFailureCode(e) == DownloadFailureCode.STORAGE_FULL) {
+                            // Every other song would fail for the same reason.
+                            writeQueue(changeDownloadQueueState(readQueue(), null, DownloadQueueState.PAUSED, interrupted = true))
                         }
                     }
-                    showAggregateNotification(force = true)
+                    showAggregateNotification(important = true)
                     Timber.tag(TAG).w(e, "download failed songId=%s", song.id)
                     if (!lostNetwork && !task.control.isCancelled) {
                         PlaybackEventLog.error(PlaybackEventKind.OTHER, "Queued audio download failed.", videoId = song.id, error = e)
@@ -440,12 +510,37 @@ class SongDownloadManager(
             true
         }
 
+    /** Makes the whole queue wait after several failures in a row that are not the fault of one song. */
+    private fun noteFailureLocked(
+        error: Throwable,
+        network: PlaybackNetworkState,
+    ) {
+        if (downloadAttempts(error) == 1) return
+        val waits = ++failuresInRow - FAILURES_BEFORE_WAITING
+        if (waits >= 0) {
+            val wait = REFUSAL_WAITS[waits.coerceAtMost(REFUSAL_WAITS.lastIndex)]
+            refusingNetwork = network
+            refusalState.value =
+                DownloadRefusal(
+                    until = System.currentTimeMillis() + wait.inWholeMilliseconds,
+                    signInHelps = Settings.shared.innerTubeCookie.isBlank() && error.asksForYouTubeSignIn(),
+                )
+        }
+    }
+
+    /** Lets the queue try again at once. A queue that had come to an end also forgets its failures. */
+    private fun endRefusalLocked() {
+        refusalState.value = null
+        if (readQueue().none { it.state.isRunnable }) failuresInRow = 0
+    }
+
     fun retryFailed() = retryFailed(null)
 
     fun retryFailed(songId: String?) =
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
+                endRefusalLocked()
                 writeQueue(retryDownloadQueue(readQueue(), songId).allowMobileDataFor(songId))
             }
             persistence.flush()
@@ -495,6 +590,7 @@ class SongDownloadManager(
             synchronized(queueLock) {
                 if (manualPlaylistId != null && manualPlaylistId !in readTrackedPlaylistIds()) return 0
                 if (subscription != null && (syncRevision != cancellationRevision || !subscription.isActive)) return 0
+                if (syncRevision == null || readQueue().none { it.state.isRunnable }) endRefusalLocked()
                 val trackedPlaylistId = subscription?.id ?: manualPlaylistId
                 val retained = prepareDownloadBatch(readQueue())
                 val merged =
@@ -613,13 +709,42 @@ class SongDownloadManager(
         val downloadingTitle = running?.song?.title?.takeIf { it.isNotBlank() }
         val network = PlaybackNetworkStateStore.current
         val queued = requests.filter { it.state == DownloadQueueState.QUEUED }
+        val nextTryAt = queued.filterNot { it.needsWifi(network) }.minOfOrNull { it.nextTryAt(refusalState.value) } ?: 0L
         val title =
             when {
-                paused -> R.string.download_notification_paused
-                running != null || queued.isEmpty() -> R.string.download_notification_title
-                !network.connected -> R.string.download_waiting_connection
-                queued.all { it.needsWifi(network) } -> R.string.download_waiting_wifi
-                else -> R.string.download_notification_title
+                paused && requests.any { it.interrupted && it.lastError == DownloadFailureCode.STORAGE_FULL.name } -> {
+                    context.getString(R.string.download_error_storage_full)
+                }
+
+                paused -> {
+                    context.getString(
+                        if (requests.any { it.interrupted }) {
+                            R.string.download_notification_interrupted
+                        } else {
+                            R.string.download_notification_paused
+                        },
+                    )
+                }
+
+                running != null || queued.isEmpty() -> {
+                    context.getString(R.string.download_notification_title)
+                }
+
+                !network.connected -> {
+                    context.getString(R.string.download_waiting_connection)
+                }
+
+                queued.all { it.needsWifi(network) } -> {
+                    context.getString(R.string.download_waiting_wifi)
+                }
+
+                nextTryAt > System.currentTimeMillis() -> {
+                    context.getString(R.string.download_retry_at, downloadRetryTime(context, nextTryAt))
+                }
+
+                else -> {
+                    context.getString(R.string.download_notification_title)
+                }
             }
         val action = if (paused) ACTION_RESUME_ALL else ACTION_PAUSE_ALL
         val actionText = if (paused) R.string.download_resume_all else R.string.download_pause_all
@@ -628,7 +753,7 @@ class SongDownloadManager(
         return NotificationCompat
             .Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(downloadingTitle ?: context.getString(title))
+            .setContentTitle(downloadingTitle ?: title)
             .setContentText(
                 context.resources.getQuantityString(
                     R.plurals.download_notification_progress,
@@ -655,9 +780,20 @@ class SongDownloadManager(
             ).build()
     }
 
-    private fun showAggregateNotification(force: Boolean = false) {
+    /** Android drops updates that come too fast. With [important], the update waits for its turn instead. */
+    private fun showAggregateNotification(important: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (!force && now - lastNotificationAt < NOTIFICATION_THROTTLE_MS) return
+        val sinceLast = now - lastNotificationAt
+        if (sinceLast in 0 until NOTIFICATION_THROTTLE_MS) {
+            if (important && notificationWaits.compareAndSet(false, true)) {
+                workerScope.launch {
+                    delay(NOTIFICATION_THROTTLE_MS - sinceLast)
+                    notificationWaits.set(false)
+                    showAggregateNotification(important = true)
+                }
+            }
+            return
+        }
         lastNotificationAt = now
         if (queuedRequests().any { it.state.isRunnable }) notify(NOTIFICATION_ID, aggregateNotification())
     }
@@ -752,6 +888,9 @@ class SongDownloadManager(
         private const val NOTIFICATION_THROTTLE_MS = 750L
         private const val PROGRESS_UPDATE_THROTTLE_MS = 1_000L
         private const val NETWORK_CHANGE_TIMEOUT_MS = 5_000L
+        private const val RETRY_CLOCK_INTERVAL_MS = 30_000L
+        private const val FAILURES_BEFORE_WAITING = 3
+        private val REFUSAL_WAITS = listOf(1.minutes, 2.minutes, 5.minutes, 10.minutes, 20.minutes, 30.minutes)
         private var lastNotificationAt = 0L
     }
 }
@@ -832,18 +971,20 @@ internal fun changeDownloadQueueState(
     queue: List<DownloadRequest>,
     songId: String?,
     target: DownloadQueueState,
+    interrupted: Boolean = false,
 ): List<DownloadRequest> =
     queue.map { request ->
-        val eligible = if (target == DownloadQueueState.PAUSED) request.state.isRunnable else request.state == DownloadQueueState.PAUSED
-        if ((songId == null || request.song.id == songId) && eligible) {
-            request.copy(
-                state = target,
-                updatedAt = System.currentTimeMillis(),
-                downloadedBytes = if (target == DownloadQueueState.QUEUED) 0L else request.downloadedBytes,
-                totalBytes = if (target == DownloadQueueState.QUEUED) null else request.totalBytes,
-            )
-        } else {
-            request
+        val pausing = target == DownloadQueueState.PAUSED
+        val eligible =
+            if (pausing) {
+                request.state.isRunnable || request.interrupted
+            } else {
+                request.state == DownloadQueueState.PAUSED || request.retryAt != null
+            }
+        when {
+            !eligible || (songId != null && request.song.id != songId) -> request
+            pausing -> request.copy(state = target, updatedAt = System.currentTimeMillis(), interrupted = interrupted)
+            else -> request.queuedAgain()
         }
     }
 
@@ -853,13 +994,7 @@ internal fun retryDownloadQueue(
 ): List<DownloadRequest> =
     queue.map { request ->
         if (request.state == DownloadQueueState.FAILED && (songId == null || request.song.id == songId)) {
-            request.copy(
-                state = DownloadQueueState.QUEUED,
-                updatedAt = System.currentTimeMillis(),
-                downloadedBytes = 0L,
-                totalBytes = null,
-                lastError = null,
-            )
+            request.queuedAgain().copy(attemptCount = 0)
         } else {
             request
         }
@@ -914,7 +1049,8 @@ internal fun mergeDownloadQueue(
             request.copy(
                 playlistIds = if (playlistId == null) owners else owners + playlistId,
                 requestedSeparately = playlistId == null || pending?.requestedSeparately == true,
-                wifiOnly = if (syncing) pending?.wifiOnly == true else wifiOnly && pending?.wifiOnly != false,
+                wifiOnly = if (syncing) pending?.wifiOnly ?: wifiOnly else wifiOnly && pending?.wifiOnly != false,
+                retryAt = if (syncing) request.retryAt else null,
             )
         if (index == null) {
             indexes[song.id] = requests.size
@@ -940,6 +1076,10 @@ internal data class DownloadRequest(
     // Older queues did not record ownership. Keep those requests when stopping one playlist.
     val requestedSeparately: Boolean = true,
     val wifiOnly: Boolean = false,
+    // A failed download waits until then for its next try.
+    val retryAt: Long? = null,
+    // Paused by Android or by a full storage, not by the user.
+    val interrupted: Boolean = false,
 ) {
     val inCurrentBatch: Boolean
         get() = state != DownloadQueueState.CANCELLED && state != DownloadQueueState.PREVIOUSLY_FAILED
@@ -952,6 +1092,38 @@ internal data class DownloadRequest(
 
     fun needsWifi(network: PlaybackNetworkState): Boolean = wifiOnly && network.isCellular
 
+    fun nextTryAt(refusal: DownloadRefusal?): Long = maxOf(retryAt ?: 0L, refusal?.until ?: 0L)
+
+    fun queuedAgain(): DownloadRequest =
+        copy(
+            state = DownloadQueueState.QUEUED,
+            updatedAt = System.currentTimeMillis(),
+            downloadedBytes = 0L,
+            totalBytes = null,
+            lastError = null,
+            retryAt = null,
+            interrupted = false,
+        )
+
+    fun afterFailure(error: Throwable): DownloadRequest {
+        val now = System.currentTimeMillis()
+        val code = downloadFailureCode(error)
+        val attempts = attemptCount + 1
+        return when {
+            code == DownloadFailureCode.STORAGE_FULL -> {
+                copy(state = DownloadQueueState.PAUSED, updatedAt = now, lastError = code.name, interrupted = true)
+            }
+
+            attempts < downloadAttempts(error) -> {
+                queuedAgain().copy(attemptCount = attempts, retryAt = now + RETRY_DELAYS[attempts - 1].inWholeMilliseconds)
+            }
+
+            else -> {
+                copy(state = DownloadQueueState.FAILED, updatedAt = now, attemptCount = attempts, lastError = code.name)
+            }
+        }
+    }
+
     fun withoutPlaylists(stopped: Set<String>): DownloadRequest? {
         if (!retainsOwnership || playlistIds.none { it in stopped }) return this
         val owners = playlistIds - stopped
@@ -959,6 +1131,12 @@ internal data class DownloadRequest(
         return copy(playlistIds = owners)
     }
 }
+
+/** YouTube rejects every download, so the queue only tries again at [until]. */
+internal data class DownloadRefusal(
+    val until: Long,
+    val signInHelps: Boolean,
+)
 
 @Serializable
 internal enum class DownloadQueueState {
@@ -988,6 +1166,30 @@ internal fun downloadCompletionSummary(queue: List<DownloadRequest>): Pair<Int, 
     val completed = requests.count { it.state == DownloadQueueState.COMPLETED }
     return completed to (requests.size - completed)
 }
+
+private val RETRY_DELAYS = listOf(2.minutes, 10.minutes)
+
+/** How often a download that ends with [error] is tried in all. Only 1 means that the reason is the song or the storage itself. */
+internal fun downloadAttempts(error: Throwable): Int {
+    val reason =
+        generateSequence(error) { it.cause }
+            .take(16)
+            .filterIsInstance<StreamResolveException>()
+            .firstOrNull()
+            ?.reason
+    // An unavailable song was mostly removed, but YouTube can also answer this way when it refuses an address.
+    return when {
+        downloadFailureCode(error) in setOf(DownloadFailureCode.STORAGE_FULL, DownloadFailureCode.STORAGE_ACCESS) -> 1
+        reason == StreamResolveException.Reason.AGE_RESTRICTED || reason == StreamResolveException.Reason.EXPLICIT_UNSUPPORTED -> 1
+        reason == StreamResolveException.Reason.UNAVAILABLE -> 2
+        else -> RETRY_DELAYS.size + 1
+    }
+}
+
+internal fun downloadRetryTime(
+    context: Context,
+    timestamp: Long,
+): String = DateFormat.getTimeFormat(context).format(Date(timestamp))
 
 internal enum class DownloadFailureCode { STORAGE_FULL, STORAGE_ACCESS, NETWORK, INCOMPLETE, OTHER }
 

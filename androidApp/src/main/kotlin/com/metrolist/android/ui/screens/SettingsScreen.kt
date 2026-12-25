@@ -44,6 +44,7 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.android.playback.AudioCacheManager
+import com.metrolist.android.playback.BackgroundPlayback
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
@@ -62,7 +63,6 @@ import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.utils.AppFontManager
-import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
@@ -87,6 +87,9 @@ import com.metrolist.shared.generated.resources.app_font_reset
 import com.metrolist.shared.generated.resources.app_font_reset_confirm
 import com.metrolist.shared.generated.resources.app_font_reset_description
 import com.metrolist.shared.generated.resources.app_language_system
+import com.metrolist.shared.generated.resources.background_playback_restricted
+import com.metrolist.shared.generated.resources.background_playback_setting
+import com.metrolist.shared.generated.resources.background_playback_unrestricted
 import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.device_language
 import com.metrolist.shared.generated.resources.search_history_removal_failed
@@ -97,6 +100,8 @@ import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.contentCountryCodes
+import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.ui.settings.PlayerLyricsSettingsPreview
 import com.metrolist.shared.ui.settings.SettingsChangeEffect
 import com.metrolist.shared.ui.settings.SettingsChoice
@@ -198,7 +203,7 @@ fun SettingsScreen(
         availableAppIcons.map { icon ->
             SettingsChoice(
                 id = icon.name,
-                label = stringResource(icon.labelRes),
+                label = stringResource(icon.label),
             )
         }
     val customFontFile = SharedPreferences.shared.androidCustomFontFile
@@ -308,6 +313,7 @@ fun SettingsScreen(
     var totalCacheSize by remember { mutableLongStateOf(0L) }
     var freeStorageSize by remember { mutableLongStateOf(0L) }
     var isCalculatingCacheSize by remember { mutableStateOf(true) }
+    var playsUnrestricted by remember(context) { mutableStateOf(BackgroundPlayback.isUnrestricted(context)) }
 
     fun updateStorageStats() {
         scope.launch {
@@ -338,6 +344,7 @@ fun SettingsScreen(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
                     updateStorageStats()
+                    playsUnrestricted = BackgroundPlayback.isUnrestricted(context)
                     availableAppIcons = getRegionFilteredAppIcons(context)
                 }
             }
@@ -409,7 +416,7 @@ fun SettingsScreen(
                     rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,
-                    homeSections = settingsHomeSections(homeState),
+                    homeSections = listOf(homeShortcutsSection()) + settingsHomeSections(homeState),
                     onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,
                     bottomContentPadding = miniPlayerInset,
                     storageSummary =
@@ -508,6 +515,20 @@ fun SettingsScreen(
                     },
                     fontPrimaryActions = fontPrimaryActions,
                     fontDownloadActions = fontDownloadActions,
+                    backgroundPlaybackAction =
+                        SettingsHostAction(
+                            id = "backgroundPlayback",
+                            title = stringResource(Res.string.background_playback_setting),
+                            description =
+                                stringResource(
+                                    if (playsUnrestricted) {
+                                        Res.string.background_playback_unrestricted
+                                    } else {
+                                        Res.string.background_playback_restricted
+                                    },
+                                ),
+                            onClick = { BackgroundPlayback.openSettings(context) },
+                        ).takeUnless { LocalIsTv.current },
                     onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
                     onOpenPage = { page ->
                         if (page == SettingsPageId.SUPPORTED_LINKS) openSupportedLinks()

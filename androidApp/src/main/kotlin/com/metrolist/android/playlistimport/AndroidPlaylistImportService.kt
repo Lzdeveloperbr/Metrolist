@@ -11,9 +11,12 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.metrolist.android.R
+import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
+import com.metrolist.shared.playlistimport.MissingImportTracks
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
@@ -171,18 +174,14 @@ object AndroidPlaylistImportTransfer {
             source = data.source,
             completed = { it },
         ) { update ->
-            UnifiedPlaylistImporter
-                .executeImport(
-                    manager = manager,
-                    title = title,
-                    tracks = data.tracks,
-                    destination = destination,
-                    onStateUpdate = update,
-                    provider = data.provider,
-                    sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
-                    coverUrl = data.coverUrl,
-                    onImported = { playlist, songs -> downloads?.queue(playlist, songs, destination) },
-                ).getOrThrow()
+            importAndNoteMissing(
+                manager = manager,
+                data = data,
+                title = title,
+                destination = destination,
+                onImported = { playlist, songs -> downloads?.queue(playlist, songs, destination) },
+                onStateUpdate = update,
+            ).getOrThrow()
         }
 
     internal suspend fun startBatch(
@@ -199,16 +198,24 @@ object AndroidPlaylistImportTransfer {
                 } else {
                     PlaylistImportManager.Destination.NewLocal
                 }
+            val usedPlaylistIds = mutableSetOf<String>()
             val result =
                 executePlaylistBatch(playlists, title, update) { data, onStateUpdate ->
-                    UnifiedPlaylistImporter.executeImport(
+                    val target =
+                        if (data.isLikedSongs) {
+                            PlaylistImportManager.Destination.Favorites
+                        } else {
+                            manager.earlierImport(data, usedPlaylistIds)?.let(PlaylistImportManager.Destination::EXISTING) ?: destination
+                        }
+                    importAndNoteMissing(
                         manager = manager,
+                        data = data,
                         title = data.title,
-                        tracks = data.tracks,
-                        destination = destination,
-                        provider = data.provider,
-                        coverUrl = data.coverUrl,
-                        onImported = { playlist, songs -> downloads?.queue(playlist, songs, destination) },
+                        destination = target,
+                        onImported = { playlist, songs ->
+                            usedPlaylistIds += playlist.id
+                            downloads?.queue(playlist, songs, target)
+                        },
                         onStateUpdate = onStateUpdate,
                     )
                 }
@@ -233,6 +240,35 @@ object AndroidPlaylistImportTransfer {
                 unresolvedTracks = result.completed.flatMap { it.unresolvedTracks },
             )
         }
+    }
+
+    /** Imports [data] and writes down the songs that were not found, so that the user can look for them. */
+    private suspend fun importAndNoteMissing(
+        manager: PlaylistImportManager,
+        data: ImportedPlaylistData,
+        title: String,
+        destination: PlaylistImportManager.Destination,
+        onImported: suspend (playlist: PlaylistEntity, songs: List<SongItem>) -> Unit,
+        onStateUpdate: (ImportProgressState) -> Unit,
+    ): Result<ImportProgressState.Completed> {
+        var playlistId: String? = null
+        return UnifiedPlaylistImporter
+            .executeImport(
+                manager = manager,
+                title = title,
+                tracks = data.tracks,
+                destination = destination,
+                provider = data.provider,
+                sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
+                coverUrl = data.coverUrl,
+                onImported = { playlist, songs ->
+                    playlistId = playlist.id.takeUnless { destination == PlaylistImportManager.Destination.Favorites }
+                    onImported(playlist, songs)
+                },
+                onStateUpdate = onStateUpdate,
+            ).onSuccess { completed ->
+                MissingImportTracks.record(playlistId, completed.destinationName, data.provider, completed.unresolvedTracks)
+            }
     }
 
     private fun <T> createRequest(

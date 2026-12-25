@@ -1736,6 +1736,7 @@ class MusicService :
         }
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->
+                BackgroundPlayback.notePlaying(this@MusicService, isPlaying)
                 if (isPlaying) {
                     playingAtStop = null
                     Settings.shared.pendingContinuePlayback = false
@@ -2139,8 +2140,6 @@ class MusicService :
                 )
             budget = decision.budget
             if (decision.action == PlaybackRecoveryAction.NONE) break
-            excludedProfiles +=
-                PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs, decision.action)
             PlaybackEventLog.info(
                 kind = PlaybackEventKind.RECOVERY,
                 message = "Trying Android playback recovery action ${decision.action}.",
@@ -2174,6 +2173,9 @@ class MusicService :
                         hints = hints,
                         category = failureCategory,
                     )
+                    if (failureCategory != PlaybackFailureCategory.URL_EXPIRED) {
+                        excludedProfiles += resource.profileId
+                    }
                 }
 
             // Music video streams fail in ways their audio does not, so the last request asks for the audio alone.
@@ -2883,14 +2885,17 @@ class MusicService :
                     ),
                 error = playbackFailure,
             )
-            if (Settings.shared.innerTubeCookie.isBlank() && playbackFailure?.asksForYouTubeSignIn() == true) {
+            // YouTube asks for the same sign-in for every other song, so moving on would not help.
+            val needsSignIn = Settings.shared.innerTubeCookie.isBlank() && playbackFailure?.asksForYouTubeSignIn() == true
+            if (needsSignIn) {
                 PlaybackSnackbarEvents.emitSignInRequired(getString(Res.string.playback_error_sign_in_required))
             } else {
                 showPlaybackErrorToast(
                     errorReason ?: getString(Res.string.playback_unable_to_play_queued_track),
                 )
             }
-            if (shouldAdvanceAfterPlaybackFailure(
+            if (!needsSignIn &&
+                shouldAdvanceAfterPlaybackFailure(
                     player.wantsPlayback,
                     PlaybackFailureClassifier.fromThrowable(playbackFailure),
                     PlaybackNetworkStateStore.current.connected,

@@ -66,6 +66,7 @@ import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.playlistTotalDuration
 import com.metrolist.shared.model.withLocalArtwork
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.CollectionDownload
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -211,6 +212,7 @@ fun PlaylistContent(
     onMoreOptions: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onAddSong: (() -> Unit)? = null,
+    download: CollectionDownload? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val currentQueueItemIdState = rememberUpdatedState(currentQueueItemId)
@@ -324,7 +326,7 @@ fun PlaylistContent(
         var twoPane by remember { mutableStateOf<Boolean?>(null) }
         val hingeSplit = rememberHingeSplitState()
         CollectionHeaderNavigation(
-            if (isSearchOpen) toggleSearch else onBackClick,
+            onBackClick?.let { if (isSearchOpen) toggleSearch else it },
             onMoreOptions,
             title = {
                 Box(Modifier.fillMaxWidth()) {
@@ -488,6 +490,7 @@ fun PlaylistContent(
                                                             showPlayback = showPlayback,
                                                             isFavorite = isFavorite,
                                                             onFavorite = onAddToLibrary,
+                                                            download = download,
                                                             buttonHeight = 48.dp,
                                                         )
                                                     }
@@ -695,6 +698,7 @@ fun PlaylistContent(
                                                             showPlayback = showPlayback,
                                                             isFavorite = isFavorite,
                                                             onFavorite = onAddToLibrary,
+                                                            download = download,
                                                             buttonHeight = 40.dp,
                                                         )
                                                     }
@@ -835,10 +839,12 @@ fun PlaylistContent(
             }
         }
         if (onAddSong != null) {
+            val fabState = rememberScrollingFabState(activeListState)
             ScrollingAddButton(
                 label = stringResource(Res.string.add_a_song),
                 onClick = onAddSong,
-                state = rememberScrollingFabState(activeListState),
+                // With its label, the button lies across the first songs and catches the taps on them.
+                state = if (songs.isEmpty()) fabState else fabState.collapsed(),
                 visible = !isSearchOpen && !selectionActive,
                 modifier =
                     Modifier

@@ -1,6 +1,14 @@
-- Novo: Transferir do Spotify. Na Biblioteca, toque em Nova playlist e em Transferir do Spotify para trazer curtidas, playlists e álbuns salvos e baixar as músicas para ouvir offline.
-- A importação de playlists acha bem mais músicas, principalmente as que têm participação de outros artistas ou a palavra Remastered no nome.
-- Se a internet ou o YouTube Music falharem no meio, a importação e os downloads esperam e continuam sozinhos, mesmo com a tela apagada.
-- As músicas de uma importação feita no Wi-Fi não gastam seus dados móveis: fora do Wi-Fi, elas esperam.
-- Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
-- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.
+- Suas playlists agora ficam no topo da tela inicial, como no Spotify. A última que você abriu vem primeiro.
+- Botão de baixar na página da playlist, do álbum e das Curtidas. Ele mostra quanto falta e, no fim, quando está tudo salvo no celular.
+- As Músicas Curtidas do Spotify entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem. Se você já transferiu, transfira de novo: as que já foram encontradas entram na hora.
+- Transferir uma playlist de novo só adiciona as músicas novas, sem criar outra cópia.
+- As músicas que a transferência não achou ficam em uma lista, em Importar playlist. Toque em uma para procurar e colocar na playlist.
+- Downloads que se resolvem sozinhos: a música que falha volta para a fila e o app tenta de novo depois. Se o Android interromper, eles continuam quando você abre o app.
+- A pesquisa mostra primeiro as suas playlists e músicas, até sem internet.
+- Sem internet, a tela inicial leva direto às músicas baixadas, a letra delas fica salva e as que não tocam ficam apagadas nas listas.
+- Nova opção Baixar só no Wi-Fi, em Configurações > Armazenamento.
+- Links do Spotify abrem no Lanfy: cole na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
+- A música para menos: o app pula a que não toca e avisa quando o celular fechou o Lanfy para economizar bateria.
+- Segure o ícone do Lanfy para abrir Pesquisar, Curtidas ou Baixados.
+- Compartilhar o Lanfy, no menu do perfil, manda o link para um amigo baixar.
+- App mais leve, e telas de erro em português.

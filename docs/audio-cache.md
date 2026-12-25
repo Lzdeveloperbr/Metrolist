@@ -22,13 +22,15 @@ Restore download queues before accepting mutations or draining work. Retain comp
 
 Android downloads allow up to three resource attempts. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop use playback's attestation-rejection handler and invalidate attestation before returning a rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
 
-Android retries cancellation from an individual stream request while the download worker remains active. Exhausted attempts mark the song failed and let the queue continue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
+Android retries cancellation from an individual stream request while the download worker remains active. Once these attempts are used up, the song goes behind the others and is tried again after 2 and 10 minutes before it is marked failed. An unavailable song gets one more try, an age-restricted or unsupported one none. When three downloads in a row fail, YouTube is most likely refusing the address: the whole queue then waits for 1 minute, and for up to 30 minutes when the next tries fail too. A successful download, another connection, or a tap on Resume, Retry or Download ends that wait. A full storage pauses the queue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
 
 Playlist download subscriptions and download queues stay on each device. Restoring an older backup ignores its subscriptions and keeps any already on the destination.
 
 The "Keep playlists downloaded" switch is off by default and stays on each device. Tapping Download queues the current songs. On Android and iOS, a manual download can use saved tracks when the remote playlist fails to load. Turning the switch on downloads missing songs from previously downloaded playlists and keeps up with later additions. If a playlist refresh fails, remote additions wait for the next successful refresh. Turning the switch off leaves downloaded files and queued requests in place. Auto download on like and Auto download saved albums and playlists work independently.
 
-On Android, queued downloads wait for a connection instead of failing. Songs of an import that was confirmed on Wi-Fi also wait while the phone is on mobile data, unless the user resumes or retries one of them. `DownloadService` keeps the phone awake while it downloads, but not while it waits.
+On Android, queued downloads wait for a connection instead of failing. With "Download over Wi-Fi only" in Storage settings, they also wait while the phone is on mobile data, unless the user resumes or retries one of them. Songs of an import that was confirmed on Wi-Fi do so without the setting. `DownloadService` keeps the phone awake while it downloads and for up to 3 minutes before the next try. During a longer wait, or without a connection, the phone may sleep, so that try can start late.
+
+Android can stop `DownloadService` or refuse to start it in the background. The queue is then paused, and it goes on by itself when the app opens. Downloads that the user paused stay paused.
 
 On Android, Cancel all in the notification or download queue stops pending downloads and their playlist subscriptions. The queue asks for confirmation first. Dismissing the dialog leaves the queue running. Stop downloading in a partially downloaded playlist keeps completed files and requests shared with other playlists or queued separately. Requests saved before the app recorded their source are treated as separate downloads.
 
@@ -39,6 +41,10 @@ Desktop saves audio before fetching optional artwork. If saving the artwork path
 Download queues stay on the device and are excluded from portable settings backups. Android stores the queue separately from the main settings file and migrates an existing queue on first use.
 
 Android repairs missing downloaded artwork at startup and when connectivity returns. A full database or disk defers that optional repair until the next connected startup or reconnect, logs a warning and preserves existing downloads and retained covers. Cancellation and other database failures still propagate.
+
+Android looks up the lyrics of a song after its download, one song at a time, and stores them like the lyrics of a played song. The first synced lyrics are enough, and the lookup skips the YouTube sources, because YouTube refuses the app after too many requests. Songs that already have a lyrics row are left alone. Once a day, on a connection that is not cellular, `DownloadedLyrics` catches up with up to 150 downloads that have no lyrics yet.
+
+Without a connection, song lists on Android dim the songs that are neither downloaded nor in the song cache. Playback skips them in the queue.
 
 Desktop saves pending song requests before starting transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
 

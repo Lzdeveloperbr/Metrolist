@@ -30,6 +30,7 @@ import com.metrolist.shared.constants.AndroidAutoTargetPlaylistKey
 import com.metrolist.shared.constants.AndroidAutoVoiceSearchNameConflictKey
 import com.metrolist.shared.constants.AndroidCustomFontFileKey
 import com.metrolist.shared.constants.AndroidCustomFontNameKey
+import com.metrolist.shared.constants.AndroidLastLyricsCatchUpKey
 import com.metrolist.shared.constants.AndroidLastStorageAuditKey
 import com.metrolist.shared.constants.AndroidLastTrackedPlaylistSyncKey
 import com.metrolist.shared.constants.AndroidRefreshRateModeKey
@@ -54,6 +55,7 @@ import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
 import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
+import com.metrolist.shared.constants.BackgroundPlaybackHintDismissedKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
 import com.metrolist.shared.constants.BlockedArtistsUndoHintShownKey
 import com.metrolist.shared.constants.BlockedSongsUndoHintShownKey
@@ -97,6 +99,7 @@ import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DownloadOnWifiOnlyKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -169,6 +172,7 @@ import com.metrolist.shared.constants.LyricsYoutubeMusicEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
+import com.metrolist.shared.constants.MissingImportTracksJsonKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
@@ -201,6 +205,7 @@ import com.metrolist.shared.constants.PreferWordSyncedLyricsKey
 import com.metrolist.shared.constants.PromptContinuePlaybackKey
 import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
+import com.metrolist.shared.constants.RecentPlaylistIdsKey
 import com.metrolist.shared.constants.RemoteApiAllowNetworkKey
 import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.constants.RemoteApiEnabledKey
@@ -564,7 +569,7 @@ class Settings(
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
     var playAlongsideOtherApps by preference(PlayAlongsideOtherAppsKey, false)
-    var autoSkipNextOnError by preference(false)
+    var autoSkipNextOnError by preference(true)
     var seekExtraSeconds by preference(false)
     var seekDurationSeconds by preference(SeekDurationSecondsKey, 10)
     var podcastSeekOnSkip by preference(PodcastSeekOnSkipKey, false)
@@ -809,11 +814,15 @@ class Settings(
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
     var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
+
+    /** Android only: change it through the download manager, so that queued songs follow it. */
+    var downloadOnWifiOnly by preference(DownloadOnWifiOnlyKey, false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
     var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
+    var androidLastLyricsCatchUp by preference(AndroidLastLyricsCatchUpKey, 0L)
 
     var checkForUpdates by preference(true)
     var updateNotifications by preference(true)
@@ -1161,6 +1170,13 @@ class Settings(
         runCatching { Json.decodeFromString<Map<String, LibrarySorting>>(librarySortingByFilterJson) }
             .getOrDefault(emptyMap())
 
+    var backgroundPlaybackHintDismissed by preference(BackgroundPlaybackHintDismissedKey, false)
+
+    /** Comma-separated, the last opened playlist first. */
+    var recentPlaylistIds by preference(RecentPlaylistIdsKey, "")
+
+    /** The songs that imports did not find, as MissingImportTracks writes them. */
+    var missingImportTracksJson by preference(MissingImportTracksJsonKey, "")
     var hiddenLibraryUndoHintShown by preference(HiddenLibraryUndoHintShownKey, false)
     var hiddenHomeUndoHintShown by preference(HiddenHomeUndoHintShownKey, false)
     var blockedArtistsUndoHintShown by preference(BlockedArtistsUndoHintShownKey, false)

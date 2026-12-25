@@ -33,7 +33,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,12 +50,15 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.android.R
 import com.metrolist.android.playlistimport.ImportDownloadOption
 import com.metrolist.android.ui.component.TaskBottomSheet
+import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.clear
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.import_action_start
+import com.metrolist.shared.generated.resources.import_liked_songs_destination
+import com.metrolist.shared.generated.resources.import_playlist_already_transferred
 import com.metrolist.shared.generated.resources.import_provider_spotify
 import com.metrolist.shared.generated.resources.import_review_playlists
 import com.metrolist.shared.generated.resources.select_all
@@ -65,6 +70,7 @@ import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.generated.resources.spotify_preview_summary
 import com.metrolist.shared.generated.resources.spotify_selected_playlist_count
 import com.metrolist.shared.generated.resources.spotify_track_limit_warning
+import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -73,12 +79,14 @@ import meow.nyx.spotlib.PlaylistMeta
 import meow.nyx.spotlib.PlaylistSource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import androidx.compose.ui.res.stringResource as androidStringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SpotifyPlaylistPickerSheet(
     title: String = stringResource(Res.string.spotify_import_picker_title),
+    provider: ImportSourceType,
     playlists: List<PlaylistMeta>,
     selectedUris: Set<String>,
     onSelectionChange: (Set<String>) -> Unit,
@@ -86,6 +94,10 @@ internal fun SpotifyPlaylistPickerSheet(
     onDismiss: () -> Unit,
 ) {
     val resources = LocalResources.current
+    val database: MusicDatabase = koinInject()
+    val importedNames by produceState(emptySet<String>(), provider) {
+        value = database.importTrackMatchDao().importedPlaylistNames(provider.name).mapTo(mutableSetOf()) { it.trim().lowercase() }
+    }
     val allSelected = playlists.isNotEmpty() && selectedUris.size == playlists.size
     TaskBottomSheet(
         title = title,
@@ -176,6 +188,19 @@ internal fun SpotifyPlaylistPickerSheet(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            val note =
+                                when {
+                                    playlist.source == PlaylistSource.LIKED_SONGS -> Res.string.import_liked_songs_destination
+                                    playlist.name.trim().lowercase() in importedNames -> Res.string.import_playlist_already_transferred
+                                    else -> null
+                                }
+                            if (note != null) {
+                                Text(
+                                    stringResource(note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                         Checkbox(checked = selected, onCheckedChange = null)
                     }
@@ -198,6 +223,10 @@ internal fun SpotifyPlaylistPickerSheet(
         }
     }
 }
+
+/** A single playlist still has to choose its destination, unless it holds the liked songs. */
+internal val List<SpotifyImportManager.LoadedPlaylist>.startImportAtOnce: Boolean
+    get() = size > 1 || any { it.isLikedSongs }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -336,8 +365,7 @@ internal fun SpotifyPlaylistPreviewSheet(
             }
         }
         HorizontalDivider()
-        // A single playlist still has to choose its destination, so only several playlists start importing from here.
-        val startsImport = playlists.size > 1
+        val startsImport = playlists.startImportAtOnce
         if (startsImport) ImportDownloadOption(checked = downloadSongs, onCheckedChange = onDownloadSongsChange)
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

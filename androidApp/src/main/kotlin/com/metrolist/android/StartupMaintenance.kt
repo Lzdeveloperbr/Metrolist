@@ -4,6 +4,8 @@ import kotlinx.coroutines.CancellationException
 
 internal const val STORAGE_AUDIT_INTERVAL_MS = 24 * 60 * 60 * 1000L
 internal const val TRACKED_PLAYLIST_SYNC_INTERVAL_MS = 60 * 60 * 1000L
+internal const val LYRICS_CATCH_UP_INTERVAL_MS = 24 * 60 * 60 * 1000L
+internal const val LYRICS_CATCH_UP_DELAY_MS = 20_000L
 
 internal fun startupMaintenanceDue(
     lastSuccessMs: Long,

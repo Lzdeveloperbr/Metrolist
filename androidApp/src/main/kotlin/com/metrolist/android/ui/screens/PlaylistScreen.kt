@@ -38,6 +38,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -79,6 +80,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.menu.rememberCollectionDownload
 import com.metrolist.android.ui.utils.downloadAllWithToast
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
@@ -152,6 +154,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.isLikedAsState
+import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -191,6 +194,7 @@ fun PlaylistScreen(
     onBackClick: () -> Unit = {},
     onArtistClick: (String) -> Unit = {},
     onAlbumClick: (String) -> Unit = {},
+    onOpenDownloadQueue: () -> Unit = {},
 ) {
     val sharePlaylistText = stringResource(Res.string.share_playlist)
 
@@ -675,6 +679,30 @@ fun PlaylistScreen(
         }
     }
 
+    fun downloadPlaylist() =
+        viewModel.withAllSongs { all ->
+            downloadSongs(
+                all
+                    .sortedForPlaylist(
+                        sortType,
+                        sortDirection,
+                        playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
+                    ).filterForPlaylistSearch(searchQuery),
+                trackedPlaylistId = playlistInfo?.id,
+            )
+        }
+
+    val collectionDownload =
+        playlistInfo?.let { playlist ->
+            rememberCollectionDownload(
+                item = playlist,
+                songs = songs,
+                downloadedSongIds = downloadedSongIds,
+                onOpenQueue = onOpenDownloadQueue,
+                onDownload = ::downloadPlaylist,
+            )
+        }
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val isTopBarCollapsed by remember(scrollBehavior) { derivedStateOf { scrollBehavior.state.overlappedFraction > 0.5f } }
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
@@ -920,6 +948,7 @@ fun PlaylistScreen(
                         },
                     onMoreOptions = { showMenu = true },
                     onAddSong = if (isEditablePlaylist) ({ showAddSongSheet = true }) else null,
+                    download = collectionDownload,
                     orderControls = {
                         PlaylistOrderControls(
                             text = playlistOrderControlsText(),
@@ -1042,19 +1071,7 @@ fun PlaylistScreen(
                         shuffleAll()
                         showMenu = false
                     },
-                    onDownload = {
-                        viewModel.withAllSongs {
-                            downloadSongs(
-                                it
-                                    .sortedForPlaylist(
-                                        sortType,
-                                        sortDirection,
-                                        playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
-                                    ).filterForPlaylistSearch(searchQuery),
-                                trackedPlaylistId = playlist.id,
-                            )
-                        }
-                    },
+                    onDownload = ::downloadPlaylist,
                     onShare = {
                         context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },
@@ -1322,7 +1339,11 @@ private fun AddSongSheet(
     onAddSong: (SongItem, Boolean) -> Unit,
 ) {
     val database = koinInject<MusicDatabase>()
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
+    AdaptiveModalBottomSheet(
+        onDismissRequest = onDismiss,
+        // At half the height, a small screen would hide the results.
+        sheetState = rememberModalSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+    ) {
         AddSongSheetContent(
             database = database,
             isLocalPlaylist = isLocalPlaylist,

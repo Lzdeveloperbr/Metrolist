@@ -180,7 +180,6 @@ import com.metrolist.android.playback.ListenTogetherPlaybackRequest
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
 import com.metrolist.android.ui.component.FloatingTopAppBar
@@ -208,12 +207,14 @@ import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
+import com.metrolist.android.ui.screens.MissingImportSongsScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
 import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
+import com.metrolist.android.ui.screens.noteOpenedPlaylist
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
 import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
@@ -297,6 +298,7 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
@@ -322,6 +324,7 @@ import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
+import com.metrolist.shared.ui.components.LocalOfflineSongIds
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
@@ -329,6 +332,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.components.rememberOfflineSongIds
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -419,7 +423,9 @@ fun MetrolistApp(
 ) {
     val hasDynamicColorSdk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
-    val directionToNavigationRail = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Left else FocusDirection.Right
+    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val directionToNavigationRail = if (isLtr) FocusDirection.Left else FocusDirection.Right
+    val directionFromNavigationRail = if (isLtr) FocusDirection.Right else FocusDirection.Left
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val authManager = remember { AuthManager() }
@@ -759,6 +765,7 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
+        val offlineSongIds = rememberOfflineSongIds(database)
         RemoteApiHost(database, playbackController)
         val downloadedSongIds by
             remember(database) {
@@ -839,9 +846,13 @@ fun MetrolistApp(
         val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
         val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
         val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
+        // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
         val shouldShowNavigationBar =
-            (useDesktopUi || currentRoute in topLevelRoutes) &&
-                !(currentRoute == Screen.Search && searchResultsVisible)
+            isAndroidTv ||
+                (
+                    (useDesktopUi || currentRoute in topLevelRoutes) &&
+                        !(currentRoute == Screen.Search && searchResultsVisible)
+                )
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
@@ -863,6 +874,7 @@ fun MetrolistApp(
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
+        val railFocusGate = remember { TvRailFocusGate() }
 
         LaunchedEffect(usesDirectionalNavigation, useNavigationRail, shouldShowNavigationBar) {
             if (usesDirectionalNavigation && useNavigationRail && shouldShowNavigationBar) {
@@ -982,9 +994,11 @@ fun MetrolistApp(
         val overscrollFactory = LocalOverscrollFactory.current
 
         var tvAppHasFocus by remember { mutableStateOf(false) }
+        var tvFocusDrops by remember { mutableIntStateOf(0) }
         NavigationContentProvider(
             miniPlayerContentInset,
             LocalTvAppHasFocus provides { tvAppHasFocus },
+            LocalTvFocusDrops provides { tvFocusDrops },
             LocalTvNavigationFocusFallback provides {
                 shouldShowNavigationBar && useNavigationRail &&
                     runCatching { selectedRailFocusRequester.requestFocus() }.getOrDefault(false)
@@ -1361,7 +1375,7 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.PlaylistImport -> {
-                                navigator.navigate(Screen.PlaylistImport())
+                                navigator.navigate(Screen.PlaylistImport(destination.openSpotify))
                                 destination.resultMessage?.let { message ->
                                     coroutineScope.launch { snackbarHostState.showSnackbar(message) }
                                 }
@@ -1438,6 +1452,7 @@ fun MetrolistApp(
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
                             LocalImmersiveContent provides immersiveContent,
+                            LocalOfflineSongIds provides offlineSongIds,
                         ) {
                             MetrolistNavigationScaffold(
                                 navigator = navigator,
@@ -1459,13 +1474,21 @@ fun MetrolistApp(
                                         FocusRequester.Cancel
                                     },
                                 contentFocusRequester = contentFocusRequester,
+                                acceptsFocus = { !railFocusGate.closed },
                                 onScrollToTop = ::requestScrollToTop,
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
                                         .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                         .focusProperties {
-                                            onEnter = { if (isPlayerExpandedOrExpanding) cancelFocusChange() }
+                                            onEnter = {
+                                                if (isPlayerExpandedOrExpanding) {
+                                                    cancelFocusChange()
+                                                } else if (isAndroidTv && requestedFocusDirection == FocusDirection.Down) {
+                                                    // The focused item disappeared, so Android restarts from the first one, which is in the rail.
+                                                    tvFocusDrops++
+                                                }
+                                            }
                                         }.focusGroup()
                                         .graphicsLayer {
                                             // Cache the static content as a texture during sheet motion to avoid redrawing it each frame.
@@ -1523,6 +1546,26 @@ fun MetrolistApp(
                                         topBar = {
                                             AnimatedVisibility(
                                                 visible = shouldShowTopBar,
+                                                modifier =
+                                                    if (usesDirectionalNavigation) {
+                                                        Modifier
+                                                            .onFocusChanged {
+                                                                if (it.hasFocus) {
+                                                                    coroutineScope.launch {
+                                                                        topAppBarScrollBehavior.state.resetHeightOffset()
+                                                                    }
+                                                                }
+                                                            }.focusProperties {
+                                                                // The rail's first item is closer to the bar than the page's restored item.
+                                                                onExit = {
+                                                                    if (requestedFocusDirection == FocusDirection.Down) {
+                                                                        contentFocusRequester.requestFocus()
+                                                                    }
+                                                                }
+                                                            }.focusGroup()
+                                                    } else {
+                                                        Modifier
+                                                    },
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
@@ -1595,7 +1638,7 @@ fun MetrolistApp(
                                                         }
                                                     }
                                                     if (displayedTopBarRoute == Screen.Library &&
-                                                        downloadRequests.any { it.state.isRunnable }
+                                                        downloadRequests.any { it.isPending }
                                                     ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,
@@ -1710,23 +1753,33 @@ fun MetrolistApp(
                                                                         .focusProperties { canFocus = !isPlayerExpanded }
                                                                         .focusGroup()
                                                                 } else {
-                                                                    Modifier
+                                                                    Modifier.tvSkipRailVertically(railFocusGate)
                                                                 },
-                                                            ).focusRequester(contentFocusRequester)
-                                                            .focusRestorer()
-                                                            .then(
+                                                            ).then(
                                                                 if (useNavigationRail && shouldShowNavigationBar) {
                                                                     Modifier.focusProperties {
                                                                         onExit = {
-                                                                            if (requestedFocusDirection == directionToNavigationRail) {
-                                                                                selectedRailFocusRequester.requestFocus()
+                                                                            when (requestedFocusDirection) {
+                                                                                directionToNavigationRail -> {
+                                                                                    selectedRailFocusRequester.requestFocus()
+                                                                                }
+
+                                                                                // Nothing sits past this edge, so the search would pick the top bar.
+                                                                                directionFromNavigationRail -> {
+                                                                                    if (isAndroidTv) cancelFocusChange()
+                                                                                }
                                                                             }
                                                                         }
                                                                     }
                                                                 } else {
                                                                     Modifier
                                                                 },
-                                                            ).focusGroup(),
+                                                            )
+                                                            // A separate group, because the restorer replaces an exit rule set on its own group.
+                                                            .focusGroup()
+                                                            .focusRequester(contentFocusRequester)
+                                                            .focusRestorer()
+                                                            .focusGroup(),
                                                 ) {
                                                     val navEntryProvider =
                                                         remember(
@@ -2340,6 +2393,7 @@ sealed class IncomingDestination {
 
     data class PlaylistImport(
         val resultMessage: String?,
+        val openSpotify: Boolean,
     ) : IncomingDestination()
 
     object ListenTogetherRoom : IncomingDestination()
@@ -2441,7 +2495,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
 
         MainActivity.ACTION_PLAYLIST_IMPORT -> {
-            IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
+            IncomingDestination.PlaylistImport(
+                resultMessage = getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE),
+                openSpotify = getBooleanExtra(MainActivity.EXTRA_IMPORT_OPEN_SPOTIFY, false),
+            )
         }
 
         MainActivity.ACTION_DOWNLOADS -> {
@@ -2512,6 +2569,7 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
 
         null -> {}
     }
+    if (parseExternalMusicLink(rawUri) != null) return IncomingDestination.Search(rawUri)
     val uri = rawUri.toUri()
     val host = uri.host?.lowercase()
     if ((uri.scheme == "https" || uri.scheme == "http") &&
@@ -2614,6 +2672,7 @@ fun getEntryProvider(
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
                 },
+                onNavigateToDownloaded = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToBrowse = { browseId, params, title ->
                     navigator.navigate(Screen.Browse(browseId, params, title))
                 },
@@ -2743,6 +2802,7 @@ fun getEntryProvider(
                     onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                     onAlbumClick = { newAlbumId -> navigator.navigate(Screen.Album(newAlbumId)) },
                     onAlbumArtworkClick = { id, token -> navigator.navigate(Screen.Album(id, artworkSource = token)) },
+                    onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
                 )
             }
         }
@@ -2803,6 +2863,7 @@ fun getEntryProvider(
         }
 
         entry<Screen.Playlist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
+            LaunchedEffect(playlist.id) { noteOpenedPlaylist(playlist.id) }
             val builtin = BuiltinPlaylist.fromId(playlist.id)
             val collectionType = builtin?.collectionType
             when {
@@ -2827,6 +2888,7 @@ fun getEntryProvider(
                         onBackClick = { navigator.goBack() },
                         onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                         onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                        onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
                     )
                 }
             }
@@ -2841,6 +2903,7 @@ fun getEntryProvider(
         }
 
         entry<Screen.AutoPlaylist>(metadata = navTabMetadata) { autoPlaylist ->
+            LaunchedEffect(autoPlaylist.type) { noteOpenedPlaylist(autoPlaylist.type) }
             AutoPlaylistScreen(
                 type = autoPlaylist.type,
                 onBackClick = { navigator.goBack() },
@@ -2918,7 +2981,15 @@ fun getEntryProvider(
         }
 
         entry<Screen.PlaylistImport>(metadata = navTabMetadata) { screen ->
-            PlaylistImportScreen(openSpotify = screen.openSpotify, onNavigateBack = { navigator.goBack() })
+            PlaylistImportScreen(
+                openSpotify = screen.openSpotify,
+                onNavigateBack = { navigator.goBack() },
+                onOpenMissingSongs = { navigator.navigate(Screen.MissingImportSongs) },
+            )
+        }
+
+        entry<Screen.MissingImportSongs>(metadata = navTabMetadata) {
+            MissingImportSongsScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.AndroidAuto>(metadata = navTabMetadata) {
@@ -2997,6 +3068,7 @@ fun getEntryProvider(
         entry<Screen.Downloads>(metadata = navTabMetadata) {
             DownloadsScreen(
                 onNavigateBack = { navigator.goBack() },
+                onSignIn = { navigator.navigate(Screen.Login) },
                 requestCancelAllConfirmation = pendingCancelAllDownloads(),
                 onCancelAllConfirmationShown = onCancelAllDownloadsPromptShown,
             )

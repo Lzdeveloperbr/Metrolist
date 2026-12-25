@@ -36,7 +36,7 @@ private const val CHECK_INTERVAL_MS = 60 * 60 * 1_000L
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun IosUpdateNotice() {
-    var release by remember { mutableStateOf<LatestRelease?>(null) }
+    var release by remember { mutableStateOf<IphoneRelease?>(null) }
     LaunchedEffect(Unit) {
         val settings = Settings.shared
         val now = Clock.System.now().toEpochMilliseconds()
@@ -47,8 +47,8 @@ internal fun IosUpdateNotice() {
         val client = HttpClient(Darwin)
         val found =
             try {
-                val response = client.get(LATEST_RELEASE_URL) { header(HttpHeaders.Accept, "application/vnd.github+json") }
-                newerLatestRelease(response.bodyAsText(), BuildConfig.APP_VERSION)
+                val response = client.get(IPHONE_RELEASE_URL) { header(HttpHeaders.Accept, "application/vnd.github+json") }
+                newerIphoneRelease(response.bodyAsText(), BuildConfig.APP_VERSION)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

@@ -81,6 +81,7 @@ import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPickerSheet
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPreviewSheet
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
+import com.metrolist.android.spotifyimport.startImportAtOnce
 import com.metrolist.android.ui.component.TaskBottomSheet
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.utils.displayName
@@ -130,12 +131,15 @@ import com.metrolist.shared.generated.resources.import_connect_deezer_account
 import com.metrolist.shared.generated.resources.import_connect_spotify_account
 import com.metrolist.shared.generated.resources.import_connect_tidal_account
 import com.metrolist.shared.generated.resources.import_destination_favorites
+import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_new
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
+import com.metrolist.shared.generated.resources.import_missing_songs
+import com.metrolist.shared.generated.resources.import_missing_songs_count
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -200,6 +204,7 @@ import com.metrolist.shared.generated.resources.restore_stage_verifying_database
 import com.metrolist.shared.generated.resources.spotify_import_skipped_playlists
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportErrorKey
@@ -207,6 +212,7 @@ import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
+import com.metrolist.shared.playlistimport.MissingImportTracks
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
@@ -280,6 +286,7 @@ fun BackupRestoreScreen(
     onNavigateBack: () -> Unit,
     importOnly: Boolean = false,
     openSpotify: Boolean = false,
+    onOpenMissingSongs: (() -> Unit)? = null,
 ) {
     val importedPlaylistText = stringResource(Res.string.imported_playlist)
     val playlistText = stringResource(Res.string.playlist)
@@ -365,13 +372,14 @@ fun BackupRestoreScreen(
     val requireDownloadNotifications = rememberDownloadPermissionGate()
     val network by PlaybackNetworkStateStore.state.collectAsState()
     var downloadSongsChoice by remember { mutableStateOf<Boolean?>(null) }
+    val downloadsUseMobileData = network.isCellular && !appSettings.downloadOnWifiOnly
 
     // Songs downloaded in Spotify have to be downloaded again here, so that import offers it unless it would use mobile data.
     fun downloadsSongsFrom(provider: ImportSourceType?): Boolean =
-        downloadSongsChoice ?: (provider == ImportSourceType.SPOTIFY && !network.isCellular)
+        downloadSongsChoice ?: (provider == ImportSourceType.SPOTIFY && !downloadsUseMobileData)
 
     fun songDownloadsFor(provider: ImportSourceType?): ImportedSongDownloads? =
-        if (downloadsSongsFrom(provider)) ImportedSongDownloads(downloadManager, wifiOnly = !network.isCellular) else null
+        if (downloadsSongsFrom(provider)) ImportedSongDownloads(downloadManager, wifiOnly = !downloadsUseMobileData) else null
 
     fun confirmImport(
         provider: ImportSourceType?,
@@ -732,6 +740,11 @@ fun BackupRestoreScreen(
                     }.getOrThrow()
             },
         )
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    LaunchedEffect(pendingPlaylistLink, controlsEnabled) {
+        if (pendingPlaylistLink != null && controlsEnabled) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
     }
 
     LaunchedEffect(Unit) {
@@ -1398,17 +1411,22 @@ fun BackupRestoreScreen(
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        val dest = pendingDuplicateDestination ?: return@TextButton
-                        val data = pendingImportData ?: return@TextButton
-                        duplicateWarning = null
-                        pendingDuplicateDestination = null
-                        startUnifiedImport(data, dest, ignoreDuplicate = true)
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
+                if (dup.isEditable) {
+                    TextButton(
+                        onClick = {
+                            val data = pendingImportData ?: return@TextButton
+                            duplicateWarning = null
+                            pendingDuplicateDestination = null
+                            scope.launch {
+                                database.dao().findPlaylistEntity(dup.existingPlaylistId)?.let { playlist ->
+                                    startUnifiedImport(data, PlaylistImportManager.Destination.EXISTING(playlist))
+                                }
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.import_duplicate_playlist_add_new))
+                    }
                 }
             },
             dismissButton = {
@@ -1422,6 +1440,18 @@ fun BackupRestoreScreen(
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.import_duplicate_playlist_skip))
+                }
+                TextButton(
+                    onClick = {
+                        val dest = pendingDuplicateDestination ?: return@TextButton
+                        val data = pendingImportData ?: return@TextButton
+                        duplicateWarning = null
+                        pendingDuplicateDestination = null
+                        startUnifiedImport(data, dest, ignoreDuplicate = true)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
                 }
             },
         )
@@ -1464,6 +1494,7 @@ fun BackupRestoreScreen(
     spotifyPlaylistMetas?.let { metas ->
         if (showSpotifyPlaylistPicker) {
             SpotifyPlaylistPickerSheet(
+                provider = ImportSourceType.SPOTIFY,
                 playlists = metas,
                 selectedUris = selectedSpotifyPlaylistUris,
                 onSelectionChange = { selectedSpotifyPlaylistUris = it },
@@ -1523,7 +1554,7 @@ fun BackupRestoreScreen(
                 },
                 onContinue = continueImport@{
                     showSpotifyPreviewSheet = false
-                    if (loaded.size > 1) {
+                    if (loaded.startImportAtOnce) {
                         confirmImport(ImportSourceType.SPOTIFY) { startBatchImport(loaded, spotifySource, ImportSourceType.SPOTIFY) }
                         return@continueImport
                     }
@@ -1559,6 +1590,7 @@ fun BackupRestoreScreen(
         if (showAppleMusicPlaylistPicker) {
             SpotifyPlaylistPickerSheet(
                 title = stringResource(Res.string.import_provider_apple_music),
+                provider = ImportSourceType.APPLE_MUSIC,
                 playlists = metas,
                 selectedUris = selectedAppleMusicPlaylistUris,
                 onSelectionChange = { selectedAppleMusicPlaylistUris = it },
@@ -1621,7 +1653,7 @@ fun BackupRestoreScreen(
                 },
                 onContinue = continueImport@{
                     showAppleMusicPreviewSheet = false
-                    if (loaded.size > 1) {
+                    if (loaded.startImportAtOnce) {
                         confirmImport(ImportSourceType.APPLE_MUSIC) {
                             startBatchImport(loaded, appleMusicSource, ImportSourceType.APPLE_MUSIC)
                         }
@@ -2017,6 +2049,21 @@ fun BackupRestoreScreen(
                                     arrayOf("application/zip", "application/octet-stream", "*/*"),
                                 )
                             },
+                        ),
+                    ),
+            )
+        }
+
+        val missingSongCount =
+            remember(appSettings.missingImportTracksJson) { MissingImportTracks.decode(appSettings.missingImportTracksJson).size }
+        if (onOpenMissingSongs != null && missingSongCount > 0) {
+            SettingsSubScreenGroup(
+                items =
+                    listOf(
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.import_missing_songs),
+                            description = pluralStringResource(Res.plurals.import_missing_songs_count, missingSongCount, missingSongCount),
+                            onClick = onOpenMissingSongs,
                         ),
                     ),
             )

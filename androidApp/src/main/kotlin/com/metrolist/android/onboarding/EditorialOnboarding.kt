@@ -43,6 +43,7 @@ import com.metrolist.android.ui.component.Material3SettingsItem
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
+import com.metrolist.shared.generated.resources.import_transfer_spotify
 import com.metrolist.shared.generated.resources.migrated
 import com.metrolist.shared.generated.resources.onboarding_account_picture
 import com.metrolist.shared.generated.resources.onboarding_no_saved_accounts
@@ -66,6 +67,7 @@ internal fun OnboardingContent(
     content: OnboardingPageContent,
     preferences: @Composable (OnboardingPage) -> Unit,
     accounts: List<OnboardingAccount>,
+    onTransferSpotify: () -> Unit,
     onLogin: () -> Unit,
     onRestore: () -> Unit,
     previousContent: OnboardingPageContent? = null,
@@ -102,7 +104,7 @@ internal fun OnboardingContent(
         },
         featureContent = { page ->
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK) preferences(page)
-            EditorialFeature(page, accounts, onLogin, onRestore)
+            EditorialFeature(page, accounts, onTransferSpotify, onLogin, onRestore)
             if (content.isWorking) {
                 ContainedLoadingIndicator(Modifier.padding(top = 28.dp).size(48.dp))
             }
@@ -114,6 +116,7 @@ internal fun OnboardingContent(
 private fun EditorialFeature(
     page: OnboardingPage,
     accounts: List<OnboardingAccount>,
+    onTransferSpotify: () -> Unit,
     onLogin: () -> Unit,
     onRestore: () -> Unit,
 ) {
@@ -125,7 +128,7 @@ private fun EditorialFeature(
         }
 
         OnboardingPage.FINISH -> {
-            FinishActions(onLogin, onRestore)
+            FinishActions(onTransferSpotify, onLogin, onRestore)
         }
 
         OnboardingPage.LANGUAGE_LYRICS,
@@ -140,6 +143,7 @@ private fun EditorialFeature(
 
 @Composable
 private fun FinishActions(
+    onTransferSpotify: () -> Unit,
     onLogin: () -> Unit,
     onRestore: () -> Unit,
 ) {
@@ -148,6 +152,14 @@ private fun FinishActions(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         FilledTonalButton(
+            onClick = onTransferSpotify,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) {
+            Icon(MetrolistIcons.Outlined.LibraryMusic, contentDescription = null)
+            Text(stringResource(Res.string.import_transfer_spotify), modifier = Modifier.padding(start = 10.dp))
+        }
+        OutlinedButton(
             onClick = onLogin,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shapes = ButtonDefaults.shapes(),

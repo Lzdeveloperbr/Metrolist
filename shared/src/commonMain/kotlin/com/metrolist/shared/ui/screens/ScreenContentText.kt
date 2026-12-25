@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.forgotten_favorites
 import com.metrolist.shared.generated.resources.grid_view
 import com.metrolist.shared.generated.resources.history_sort_listening_time
 import com.metrolist.shared.generated.resources.home_unavailable
+import com.metrolist.shared.generated.resources.in_your_library
 import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.library_cached_songs
 import com.metrolist.shared.generated.resources.library_empty
@@ -84,6 +85,7 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_library
 import com.metrolist.shared.generated.resources.search_no_results
+import com.metrolist.shared.generated.resources.search_offline_hint
 import com.metrolist.shared.generated.resources.search_songs_artists_podcasts
 import com.metrolist.shared.generated.resources.show_less
 import com.metrolist.shared.generated.resources.show_more
@@ -355,6 +357,8 @@ fun searchContentText() =
         search = stringResource(Res.string.search),
         suggestions = stringResource(Res.string.suggestions),
         recommended = stringResource(Res.string.recommended),
+        inYourLibrary = stringResource(Res.string.in_your_library),
+        offlineHint = stringResource(Res.string.search_offline_hint),
         recentSearches = stringResource(Res.string.recent_searches),
         recentFromSearches = stringResource(Res.string.recent_from_searches),
         clear = stringResource(Res.string.clear),

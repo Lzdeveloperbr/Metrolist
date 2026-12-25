@@ -19,7 +19,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -97,6 +97,7 @@ import com.metrolist.shared.generated.resources.clearing_search_history_progress
 import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.more_options
+import com.metrolist.shared.generated.resources.music_link_failed
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.search_load_more_failed
@@ -132,6 +133,8 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
+import com.metrolist.shared.ui.components.LocalOfflineSongIds
+import com.metrolist.shared.ui.components.LocalPlaylistArtwork
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -144,6 +147,7 @@ import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.components.visibleRecommendations
+import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
@@ -160,6 +164,7 @@ import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.artworkBlur
@@ -182,6 +187,8 @@ data class SearchContentText(
     val search: String,
     val suggestions: String,
     val recommended: String,
+    val inYourLibrary: String,
+    val offlineHint: String,
     val recentSearches: String,
     val recentFromSearches: String,
     val clear: String,
@@ -282,6 +289,7 @@ fun SearchContent(
                     SearchPresentation.SUGGESTIONS -> {
                         SearchSuggestionsList(
                             query = query,
+                            libraryMatches = uiState.libraryMatches,
                             suggestions = searchSuggestions,
                             onSuggestionClick = onHistoryItemClick,
                             onSuggestionInsert = onHistoryItemInsert,
@@ -462,7 +470,7 @@ private fun SearchEmptyState(
                                 menuActionLabel = text.removeRecentSearchItemAction,
                                 isWide = isWide,
                                 contentPadding = PaddingValues(horizontal = 16.dp),
-                                modifier = Modifier.focusGroup().focusRestorer(),
+                                modifier = Modifier.focusRestorer(),
                             )
                         } else {
                             val recentSearchState = rememberLazyListState()
@@ -470,7 +478,7 @@ private fun SearchEmptyState(
                             LazyRow(
                                 state = recentSearchState,
                                 flingBehavior = recentSearchFling.forLazyRow(),
-                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
+                                modifier = Modifier.focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                             ) {
@@ -519,7 +527,9 @@ private fun SearchEmptyState(
                                         Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 60.dp)
+                                            .focusOutline(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
                                             .clip(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
+                                            .tvRowActions()
                                             .combinedClickable(
                                                 onClick = { onHistoryItemClick(historyItem) },
                                                 onLongClickLabel = text.removeRecentSearchAction,
@@ -719,6 +729,7 @@ private fun RecentSearchItemCard(
 @Composable
 private fun SearchSuggestionsList(
     query: String,
+    libraryMatches: List<YTItem>,
     suggestions: SearchSuggestions?,
     onSuggestionClick: (String) -> Unit,
     onSuggestionInsert: (String) -> Unit,
@@ -730,12 +741,17 @@ private fun SearchSuggestionsList(
     modifier: Modifier = Modifier,
 ) {
     val querySuggestions =
+        remember(suggestions, query) {
+            suggestions?.queriesOtherThan(query).orEmpty().take(5)
+        }
+    val libraryItems = libraryMatches.withoutAiLabeled()
+    val offline = LocalOfflineSongIds.current.value != null
+    val recommendedItems =
         suggestions
-            ?.queries
+            ?.visibleRecommendations()
             .orEmpty()
-            .ifEmpty { listOf(query) }
-            .take(5)
-    val recommendedItems = suggestions?.visibleRecommendations().orEmpty().take(6)
+            .filterNot { item -> libraryItems.any { it.id == item.id } }
+            .take(6)
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
@@ -744,27 +760,25 @@ private fun SearchSuggestionsList(
             modifier
                 .fillMaxWidth()
                 .desktopArrowScroll(listState)
-                .focusGroup()
                 .focusRestorer(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        searchItemSection(
+            title = text.inYourLibrary,
+            items = libraryItems,
+            keyPrefix = "library",
+            text = text,
+            topPadding = 8.dp,
+            onItemClick = onItemClick,
+            onItemLongClick = onItemLongClick,
+        )
+        if (offline) {
+            item(key = "offline") { SearchOfflineHint(text.offlineHint) }
+        }
         if (querySuggestions.isNotEmpty()) {
             item {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = text.suggestions,
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    max = ContentMaxWidth,
-                                ).fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
-                    )
-                }
+                SearchSectionTitle(text.suggestions, topPadding = if (libraryItems.isEmpty()) 8.dp else 20.dp)
             }
             itemsIndexed(querySuggestions, key = { index, suggestion -> "${suggestion}_$index" }) { index, suggestion ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -780,40 +794,75 @@ private fun SearchSuggestionsList(
                 }
             }
         }
+        searchItemSection(
+            title = text.recommended,
+            items = recommendedItems,
+            keyPrefix = "recommended",
+            text = text,
+            topPadding = 20.dp,
+            onItemClick = onItemClick,
+            onItemLongClick = onItemLongClick,
+        )
+    }
+}
 
-        if (recommendedItems.isNotEmpty()) {
-            item {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = text.recommended,
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    max = ContentMaxWidth,
-                                ).fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
-                    )
-                }
-            }
-            itemsIndexed(recommendedItems, key = { index, item -> "${item.id}_$index" }) { index, item ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SearchRecommendationRow(
-                            item = item,
-                            index = index,
-                            text = text,
-                            shape = searchListItemShape(index, recommendedItems.size),
-                            onClick = { onItemClick(item) },
-                            onLongClick = { onItemLongClick(item) },
-                            onMenuClick = if (isDesktop && item is SongItem) ({ onItemLongClick(item) }) else null,
-                        )
-                    }
-                }
+private fun LazyListScope.searchItemSection(
+    title: String,
+    items: List<YTItem>,
+    keyPrefix: String,
+    text: SearchContentText,
+    topPadding: Dp,
+    onItemClick: (YTItem) -> Unit,
+    onItemLongClick: (YTItem) -> Unit,
+) {
+    if (items.isEmpty()) return
+    item { SearchSectionTitle(title, topPadding) }
+    itemsIndexed(items, key = { index, item -> "${keyPrefix}_${item.id}_$index" }) { index, item ->
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                SearchRecommendationRow(
+                    item = item,
+                    index = index,
+                    text = text,
+                    shape = searchListItemShape(index, items.size),
+                    onClick = { onItemClick(item) },
+                    onLongClick = { onItemLongClick(item) },
+                    onMenuClick = if (isDesktop && item is SongItem) ({ onItemLongClick(item) }) else null,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun SearchSectionTitle(
+    title: String,
+    topPadding: Dp,
+) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier =
+                Modifier
+                    .widthIn(max = ContentMaxWidth)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun SearchOfflineHint(hint: String) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Text(
+            text = hint,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(16.dp),
+        )
     }
 }
 
@@ -839,6 +888,7 @@ private fun SearchSuggestionRow(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .focusOutline(shape)
+                    .tvRowActions()
                     .onPreviewKeyEvent { event ->
                         if (isFocused &&
                             event.type == KeyEventType.KeyUp &&
@@ -938,7 +988,9 @@ private fun SearchRecommendationRow(
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                if (item is PlaylistItem) {
+                if (item is PlaylistItem && item.artworkThumbnails.isNotEmpty() && item.customThumbnail.isNullOrBlank()) {
+                    LocalPlaylistArtwork(item.artworkThumbnails, Modifier.fillMaxSize())
+                } else if (item is PlaylistItem) {
                     PlaylistCoverImage(item, Modifier.fillMaxSize())
                 } else if (item.thumbnail != null) {
                     AsyncImage(
@@ -1067,7 +1119,6 @@ private fun SearchResultsList(
             modifier
                 .fillMaxWidth()
                 .focusRequester(resultsFocusRequester)
-                .focusGroup()
                 .focusRestorer()
                 .desktopArrowScroll(listState),
         contentPadding = PaddingValues(bottom = 24.dp + bottomContentPadding),
@@ -1125,8 +1176,13 @@ private fun SearchResultsList(
                     val searchError =
                         if (selectedFilter == null) uiState.searchSummary?.onlineSearchError else uiState.filteredResults?.onlineSearchError
                     Text(
-                        searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
-                            ?: stringResource(Res.string.youtube_request_failed),
+                        if (uiState.musicLinkFailed) {
+                            stringResource(Res.string.music_link_failed)
+                        } else {
+                            searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
+                                ?: stringResource(Res.string.youtube_request_failed)
+                        },
+                        textAlign = TextAlign.Center,
                     )
                     TextButton(onClick = { onFilterSelected(selectedFilter) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.retry))
@@ -1489,6 +1545,7 @@ private fun TopResultCard(
                                         .fillMaxWidth()
                                         .heightIn(min = 72.dp)
                                         .clip(RoundedCornerShape(12.dp))
+                                        .tvRowActions()
                                         .clickable {
                                             CollectionPreviews.record(mainItem)
                                             onItemClick(mainItem)
@@ -1573,6 +1630,7 @@ private fun TopResultCard(
                                         Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
+                                            .tvRowActions()
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
                                             .padding(horizontal = 8.dp, vertical = 16.dp),
@@ -1827,6 +1885,7 @@ private fun TopResultItem(
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(12.dp))
+                .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 8.dp),

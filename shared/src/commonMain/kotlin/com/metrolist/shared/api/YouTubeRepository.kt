@@ -55,6 +55,7 @@ import com.metrolist.shared.db.loadOfflineAlbum
 import com.metrolist.shared.db.loadOfflineArtist
 import com.metrolist.shared.db.loadOfflinePlaylist
 import com.metrolist.shared.db.removeUnavailableRemotePlaylist
+import com.metrolist.shared.db.searchLibrary
 import com.metrolist.shared.db.searchOfflineMedia
 import com.metrolist.shared.db.storeAlbumPage
 import com.metrolist.shared.db.syncYouTubeHistory
@@ -115,6 +116,8 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.cancel
@@ -355,6 +358,9 @@ class YouTubeRepository(
         innerTube.cookie = cookie
     }
 
+    /** Google sends a web page to an address that it refuses, which says nothing about the session. */
+    private fun HttpResponse.isApiAnswer(): Boolean = contentType()?.match(ContentType.Application.Json) == true
+
     suspend fun getAccountInfo(publishExpiredSessionNotice: Boolean = true): AccountInfo? {
         val requestSession = innerTube.sessionSnapshot()
 
@@ -371,7 +377,7 @@ class YouTubeRepository(
             if (isExpiredYouTubeSessionResponse(
                     httpResponse.status.value,
                     innerTube.hasSapCookieAuth(requestSession),
-                    forbiddenExpiresSession = true,
+                    forbiddenExpiresSession = httpResponse.isApiAnswer(),
                 )
             ) {
                 httpResponse.bodyAsChannel().cancel()
@@ -382,7 +388,7 @@ class YouTubeRepository(
                 if (isExpiredYouTubeSessionResponse(
                         httpResponse.status.value,
                         innerTube.hasSapCookieAuth(requestSession),
-                        forbiddenExpiresSession = true,
+                        forbiddenExpiresSession = httpResponse.isApiAnswer(),
                     )
                 ) {
                     invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
@@ -1847,6 +1853,12 @@ class YouTubeRepository(
             ),
         )
     }
+
+    /** The playlists and songs that the user keeps, for [query]. */
+    suspend fun searchLibrary(
+        query: String,
+        withAccountPlaylists: Boolean,
+    ): List<YTItem> = BlockedContent.filterItems(databaseProvider()?.searchLibrary(query, withAccountPlaylists).orEmpty())
 
     suspend fun getSearchSummary(
         query: String,

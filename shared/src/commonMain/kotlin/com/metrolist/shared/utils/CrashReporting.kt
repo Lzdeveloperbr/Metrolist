@@ -1,5 +1,4 @@
 package com.metrolist.shared.utils
 
-import com.metrolist.shared.BuildConfig
-
-fun isCrashReportingAvailable(appVersion: String = BuildConfig.APP_VERSION): Boolean = '+' !in appVersion
+/** The reports would go to the original project, which does not support this modified version. */
+fun isCrashReportingAvailable(): Boolean = false
