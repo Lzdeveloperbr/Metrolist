@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           source ios/publish.env
           gh run download "$IPA_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Lanfy-IPA --dir dist
-          gh api "repos/$GITHUB_REPOSITORY/contents/IPHONE.md?ref=$SHA" --jq .content | base64 --decode > IPHONE.md
+          gh api "repos/$GITHUB_REPOSITORY/contents/IPHONE.md?ref=${GUIDE_SHA:-$SHA}" --jq .content | base64 --decode > IPHONE.md
           printf '\n---\n\nCódigo-fonte deste arquivo: https://github.com/%s/tree/%s\n' "$GITHUB_REPOSITORY" "$SHA" >> IPHONE.md
           sed -i "s#/Metrolist/iphone/iosApp/#/Metrolist/$SHA/iosApp/#g" dist/lanfy-altstore.json
           python3 -m json.tool dist/lanfy-altstore.json > /dev/null
