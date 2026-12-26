@@ -3417,4 +3417,11 @@
     <string name="car_mode">Modo carro</string>
     <string name="car_mode_description">Botões grandes e a tela não apaga</string>
     <string name="car_mode_play_liked">Tocar curtidas</string>
+    <string name="repeated_songs">Remover repetidas</string>
+    <plurals name="repeated_songs_message">
+        <item quantity="one">%1$d música está repetida. A primeira continua na playlist, e esta sai:</item>
+        <item quantity="many">%1$d de músicas estão repetidas. A primeira de cada uma continua na playlist, e estas saem:</item>
+        <item quantity="other">%1$d músicas estão repetidas. A primeira de cada uma continua na playlist, e estas saem:</item>
+    </plurals>
+    <string name="repeated_songs_none">Esta playlist não tem músicas repetidas.</string>
 </resources>

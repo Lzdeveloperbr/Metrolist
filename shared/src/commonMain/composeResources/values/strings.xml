@@ -6469,4 +6469,12 @@
     <string name="car_mode">Car mode</string>
     <string name="car_mode_description">Large buttons and the screen stays on</string>
     <string name="car_mode_play_liked">Play liked songs</string>
+    <!-- Translators: Menu entry of a playlist and the title of its dialog, which finds songs that appear more than once and removes the later copies. -->
+    <string name="repeated_songs">Remove repeated songs</string>
+    <!-- Translators: %1$d is the number of copies. -->
+    <plurals name="repeated_songs_message">
+        <item quantity="one">%1$d song appears more than once. The first copy stays in the playlist, and this one goes:</item>
+        <item quantity="other">%1$d songs appear more than once. The first copy of each stays in the playlist, and these go:</item>
+    </plurals>
+    <string name="repeated_songs_none">This playlist has no repeated songs.</string>
 </resources>

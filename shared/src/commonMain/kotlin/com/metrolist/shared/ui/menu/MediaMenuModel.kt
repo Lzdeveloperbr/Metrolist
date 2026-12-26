@@ -54,6 +54,7 @@ import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.remove_from_saved_podcasts
+import com.metrolist.shared.generated.resources.repeated_songs
 import com.metrolist.shared.generated.resources.save_podcast
 import com.metrolist.shared.generated.resources.select_songs
 import com.metrolist.shared.generated.resources.share
@@ -80,6 +81,7 @@ import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playlist.PlaylistCollaboration
+import com.metrolist.shared.playlist.RepeatedSongs
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenHomeItems
 import com.metrolist.shared.settings.displayName
@@ -592,6 +594,7 @@ fun playlistMediaMenuModel(
     val syncPlaylistAction = rememberPlaylistSyncAction(playlist, onDismiss)
     val collaborateLabel = stringResource(Res.string.collaborate)
     val canCollaborate = !playlist.isLocal && playlist.canEdit && GlobalYouTubeRepository.instance.canManagePlaylists()
+    val repeatedSongsLabel = stringResource(Res.string.repeated_songs)
     val selectSongsLabel = stringResource(Res.string.select_songs)
     val editPlaylistLabel = stringResource(Res.string.edit_playlist)
     val deletePlaylistLabel = stringResource(Res.string.delete_playlist)
@@ -634,6 +637,11 @@ fun playlistMediaMenuModel(
                     },
                     onEdit?.let {
                         action(MetrolistIcons.Outlined.Edit, editPlaylistLabel, onDismiss, it)
+                    },
+                    if (playlist.isLocal && onEdit != null) {
+                        action(MetrolistIcons.Outlined.ContentCopy, repeatedSongsLabel, onDismiss, { RepeatedSongs.find(playlist) })
+                    } else {
+                        null
                     },
                     if (canCollaborate) {
                         action(MetrolistIcons.Outlined.Group, collaborateLabel, onDismiss, { PlaylistCollaboration.manage(playlist) })
