@@ -85,6 +85,7 @@ import com.metrolist.shared.generated.resources.quiz_title
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
+import com.metrolist.shared.generated.resources.taste_title
 import com.metrolist.shared.settings.OfflineMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
@@ -118,6 +119,7 @@ fun AccountMenu(
     onLogout: (onSuccess: () -> Unit) -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     onNavigateToQuiz: (() -> Unit)? = null,
+    onNavigateToTasteMatch: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
     showIntegrations: Boolean = true,
@@ -196,6 +198,7 @@ fun AccountMenu(
                 onNavigateToSettings = onNavigateToSettings,
                 onNavigateToHistory = onNavigateToHistory,
                 onNavigateToQuiz = onNavigateToQuiz,
+                onNavigateToTasteMatch = onNavigateToTasteMatch,
                 onLogout = { onLogout(animateDismiss) },
                 isLoggingOut = isLoggingOut,
                 showStatistics = showStatistics,
@@ -236,6 +239,7 @@ internal fun AccountMenuContent(
     onLogout: () -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     onNavigateToQuiz: (() -> Unit)? = null,
+    onNavigateToTasteMatch: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
     showIntegrations: Boolean = true,
@@ -326,7 +330,7 @@ internal fun AccountMenuContent(
             )
         }
 
-        if (showHistory || statisticsVisible || onNavigateToQuiz != null) {
+        if (showHistory || statisticsVisible) {
             AccountMenuGroup(Modifier.expressiveEntrance(2)) {
                 if (showHistory) {
                     SettingsNavigationRow(
@@ -336,7 +340,7 @@ internal fun AccountMenuContent(
                         iconTint = colorScheme.primary,
                         trailingContent = null,
                         first = true,
-                        last = !statisticsVisible && onNavigateToQuiz == null,
+                        last = !statisticsVisible,
                         onClick = {
                             onDismiss(onNavigateToHistory)
                         },
@@ -351,26 +355,40 @@ internal fun AccountMenuContent(
                         iconTint = colorScheme.primary,
                         trailingContent = null,
                         first = !showHistory,
-                        last = onNavigateToQuiz == null,
+                        last = true,
                         onClick = {
                             onDismiss(onNavigateToStatistics)
                         },
                         focusModifier = focusModifier,
                     )
                 }
-                if (onNavigateToQuiz != null) {
-                    SettingsNavigationRow(
-                        title = stringResource(Res.string.quiz_title),
-                        icon = MetrolistIcons.Filled.QuestionMark,
-                        iconSize = 28.dp,
-                        iconTint = colorScheme.primary,
-                        trailingContent = null,
-                        first = !showHistory && !statisticsVisible,
-                        last = true,
-                        onClick = { onDismiss(onNavigateToQuiz) },
-                        focusModifier = focusModifier,
-                    )
-                }
+            }
+        }
+
+        if (onNavigateToQuiz != null && onNavigateToTasteMatch != null) {
+            AccountMenuGroup(Modifier.expressiveEntrance(3)) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.quiz_title),
+                    icon = MetrolistIcons.Filled.QuestionMark,
+                    iconSize = 28.dp,
+                    iconTint = colorScheme.primary,
+                    trailingContent = null,
+                    first = true,
+                    last = false,
+                    onClick = { onDismiss(onNavigateToQuiz) },
+                    focusModifier = focusModifier,
+                )
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.taste_title),
+                    icon = MetrolistIcons.Filled.Groups,
+                    iconSize = 28.dp,
+                    iconTint = colorScheme.primary,
+                    trailingContent = null,
+                    first = false,
+                    last = true,
+                    onClick = { onDismiss(onNavigateToTasteMatch) },
+                    focusModifier = focusModifier,
+                )
             }
         }
 

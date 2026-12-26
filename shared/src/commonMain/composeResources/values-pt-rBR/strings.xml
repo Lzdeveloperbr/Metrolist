@@ -3387,4 +3387,28 @@
         <item quantity="many">%1$d compassos</item>
         <item quantity="other">%1$d compassos</item>
     </plurals>
+    <string name="taste_title">Combinação</string>
+    <string name="taste_description">Veja quanto o seu gosto combina com o de outra pessoa e ganhe uma playlist com músicas dos dois.</string>
+    <string name="taste_name">Seu nome</string>
+    <string name="taste_you">Você</string>
+    <string name="taste_someone">Alguém</string>
+    <string name="taste_send">Enviar meu convite</string>
+    <string name="taste_paste">Colar o convite que recebi</string>
+    <string name="taste_privacy">Os dois precisam ter o Lanfy. O convite leva o seu nome e até %1$d músicas suas.</string>
+    <string name="taste_too_few_songs">Curta ou ouça pelo menos %1$d músicas primeiro.</string>
+    <string name="taste_invite_message">%1$s quer ver quanto o gosto musical de vocês combina. Copie esta mensagem inteira, abra o Lanfy, toque na sua foto lá em cima e em Combinação, e cole o convite.\n\n%2$s\n\nAinda não tem o Lanfy? %3$s</string>
+    <string name="taste_not_an_invite">Não achei um convite. Copie a mensagem inteira que você recebeu e tente de novo.</string>
+    <string name="taste_own_invite">Este é o seu próprio convite. Mande para a outra pessoa.</string>
+    <string name="taste_failed">Não deu para carregar as músicas do convite. Confira a internet e tente de novo.</string>
+    <string name="taste_percent">%1$d%</string>
+    <string name="taste_level_same">Almas gêmeas na música</string>
+    <string name="taste_level_great">Vocês combinam muito</string>
+    <string name="taste_level_good">Uma boa mistura</string>
+    <string name="taste_level_different">Gostos bem diferentes</string>
+    <string name="taste_common">Artistas em comum: %1$d • Músicas em comum: %2$d</string>
+    <string name="taste_artists">Vocês dois gostam de %1$s</string>
+    <string name="taste_listen">Ouvir a mistura</string>
+    <string name="taste_save">Salvar playlist</string>
+    <string name="taste_saved">%1$s está na sua biblioteca</string>
+    <string name="taste_reply">Agora mande o seu convite, para %1$s ver também.</string>
 </resources>

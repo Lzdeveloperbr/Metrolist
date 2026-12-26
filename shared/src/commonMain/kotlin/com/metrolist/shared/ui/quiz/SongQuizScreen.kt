@@ -4,7 +4,6 @@ package com.metrolist.shared.ui.quiz
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -117,16 +115,13 @@ import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.NowPlayingBars
+import com.metrolist.shared.ui.components.TurningBadge
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.theme.morphSafe
-import com.metrolist.shared.ui.theme.rememberReducedMotion
-import com.metrolist.shared.ui.utils.toPolygonShape
-import com.metrolist.shared.ui.utils.turn
 import org.jetbrains.compose.resources.stringResource
 
 /** "Name that song": recognize the user's own songs by their beginning, alone or against someone else. */
@@ -214,7 +209,7 @@ private fun SetupPage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        QuizBadge(150.dp) {
+        TurningBadge(150.dp) {
             Icon(MetrolistIcons.Default.QuestionMark, contentDescription = null, modifier = Modifier.size(72.dp))
         }
         Text(
@@ -594,7 +589,7 @@ private fun ResultPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                QuizBadge(168.dp) {
+                TurningBadge(168.dp) {
                     Text(
                         text = game.scores.max().toString(),
                         style = MaterialTheme.typography.displayMediumEmphasized,
@@ -678,30 +673,6 @@ private fun ResultPage(
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
-    }
-}
-
-/** A slowly turning burst behind [content]. */
-@Composable
-internal fun QuizBadge(
-    size: Dp,
-    content: @Composable () -> Unit,
-) {
-    val turn = rememberArtworkShapeRotation(spinning = true, motionEnabled = !rememberReducedMotion())
-    Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.size(size),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .turn { turn.value }
-                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.SoftBurst.toPolygonShape()),
-            )
-            content()
-        }
     }
 }
 

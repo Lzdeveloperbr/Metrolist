@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.songName
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -54,18 +55,6 @@ internal enum class SongQuizPhase {
     RESULT,
 }
 
-/** The title without additions such as "(Ao Vivo)" or "- Remastered", which would let two versions of a song meet. */
-private fun quizTitle(title: String): String {
-    val name =
-        title
-            .substringBefore(" - ")
-            .substringBefore(" (")
-            .substringBefore(" [")
-            .lowercase()
-            .filter(Char::isLetterOrDigit)
-    return name.ifEmpty { title }
-}
-
 /** Songs that the user knows: the liked ones and those played most. Without a connection only the downloaded ones play. */
 internal suspend fun MusicDatabase.songQuizSongs(): List<SongItem> {
     val dao = dao()
@@ -79,7 +68,7 @@ internal suspend fun MusicDatabase.songQuizSongs(): List<SongItem> {
         .filterItems(songs.map { it.toSongItem() })
         .filterIsInstance<SongItem>()
         .filter { !it.isUnavailable && it.podcastId == null && it.artists.isNotEmpty() && (it.duration ?: MIN_SECONDS) in SONG_SECONDS }
-        .distinctBy { quizTitle(it.title) }
+        .distinctBy { songName(it.title) }
 }
 
 internal fun songQuizRounds(

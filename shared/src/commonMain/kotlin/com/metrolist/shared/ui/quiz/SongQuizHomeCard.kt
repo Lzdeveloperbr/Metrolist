@@ -32,6 +32,7 @@ import com.metrolist.shared.generated.resources.quiz_card_dismissed
 import com.metrolist.shared.generated.resources.quiz_card_text
 import com.metrolist.shared.generated.resources.quiz_title
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.TurningBadge
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -78,7 +79,7 @@ fun SongQuizHomeCard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                QuizBadge(56.dp) {
+                TurningBadge(56.dp) {
                     Icon(MetrolistIcons.Default.QuestionMark, contentDescription = null, modifier = Modifier.size(28.dp))
                 }
                 Column(Modifier.weight(1f)) {

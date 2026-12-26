@@ -307,6 +307,7 @@ import com.metrolist.shared.ui.settings.rememberIosAppIconActions
 import com.metrolist.shared.ui.settings.rememberIosFontActions
 import com.metrolist.shared.ui.settings.rememberIosLogExportAction
 import com.metrolist.shared.ui.settings.settingsHomeSections
+import com.metrolist.shared.ui.tastematch.TasteMatchScreen
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
@@ -349,6 +350,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+
+/** The newest iPhone version, for people who get an invite and do not have the app. */
+private const val IPHONE_APP_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/tag/iphone"
 
 private data class MobileMenuSelection(
     val item: YTItem,
@@ -1055,6 +1059,7 @@ fun MobileApp(
                                                 onNavigateToHistory = { open(MobileRoute.History) },
                                                 onNavigateToStatistics = { open(MobileRoute.Statistics) },
                                                 onNavigateToQuiz = { open(MobileRoute.SongQuiz) },
+                                                onNavigateToTasteMatch = { open(MobileRoute.TasteMatch) },
                                                 onNavigateToIntegrations = { open(MobileRoute.Integrations) },
                                                 onNavigateToSettings = { open(MobileRoute.Settings()) },
                                                 onLogout = { complete ->
@@ -1488,6 +1493,18 @@ fun MobileApp(
                                     bottomContentPadding = playerContentPadding,
                                     showBackButton = true,
                                     onHomeCardRetired = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                )
+                            }
+
+                            MobileRoute.TasteMatch -> {
+                                TasteMatchScreen(
+                                    database = database,
+                                    playbackController = playbackController,
+                                    appUrl = IPHONE_APP_URL,
+                                    onBack = ::back,
+                                    onShare = playerServices::shareText,
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
+                                    bottomContentPadding = playerContentPadding,
                                 )
                             }
 

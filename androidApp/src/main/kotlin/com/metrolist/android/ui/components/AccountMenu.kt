@@ -23,7 +23,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 /** Always downloads the newest version. */
-private const val LATEST_APK_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/latest/download/Lanfy.apk"
+internal const val LATEST_APK_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/latest/download/Lanfy.apk"
 
 @Composable
 fun AccountMenu(
@@ -33,6 +33,7 @@ fun AccountMenu(
     onNavigateToSwitchChannel: () -> Unit,
     onNavigateToStatistics: () -> Unit,
     onNavigateToQuiz: () -> Unit,
+    onNavigateToTasteMatch: () -> Unit,
     onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
@@ -60,6 +61,7 @@ fun AccountMenu(
         onSwitchChannel = onNavigateToSwitchChannel,
         onNavigateToStatistics = onNavigateToStatistics,
         onNavigateToQuiz = onNavigateToQuiz,
+        onNavigateToTasteMatch = onNavigateToTasteMatch,
         onNavigateToIntegrations = onNavigateToIntegrations,
         onNavigateToSettings = onNavigateToSettings,
         onLogout = { onSuccess ->

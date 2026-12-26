@@ -50,6 +50,9 @@ sealed class Screen : NavKey {
     data object SongQuiz : Screen()
 
     @Serializable
+    data object TasteMatch : Screen()
+
+    @Serializable
     data class StatisticsDetail(
         val detail: String,
         val period: String,

@@ -199,6 +199,7 @@ import com.metrolist.android.ui.player.AndroidPlayerPlatform
 import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.android.ui.screens.AndroidSongQuizScreen
+import com.metrolist.android.ui.screens.AndroidTasteMatchScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
 import com.metrolist.android.ui.screens.AutoPlaylistScreen
 import com.metrolist.android.ui.screens.BrowseScreen
@@ -1090,6 +1091,7 @@ fun MetrolistApp(
                             },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
                             onNavigateToQuiz = { navigator.navigate(Screen.SongQuiz) },
+                            onNavigateToTasteMatch = { navigator.navigate(Screen.TasteMatch) },
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {
@@ -3051,6 +3053,10 @@ fun getEntryProvider(
 
         entry<Screen.SongQuiz>(metadata = navTabMetadata) {
             AndroidSongQuizScreen(onBack = { navigator.goBack() })
+        }
+
+        entry<Screen.TasteMatch>(metadata = navTabMetadata) {
+            AndroidTasteMatchScreen(onBack = { navigator.goBack() })
         }
 
         entry<Screen.StatisticsDetail>(metadata = navTabMetadata) { detail ->

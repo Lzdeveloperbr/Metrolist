@@ -264,6 +264,8 @@ import com.metrolist.shared.constants.SupportPromptLaunchesKey
 import com.metrolist.shared.constants.SwipeToRemoveFromQueueKey
 import com.metrolist.shared.constants.SwipeToRemoveSongKey
 import com.metrolist.shared.constants.SwipeToSongKey
+import com.metrolist.shared.constants.TasteInviteKey
+import com.metrolist.shared.constants.TasteNameKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.constants.TealDidKey
 import com.metrolist.shared.constants.TealEnabledKey
@@ -1117,6 +1119,12 @@ class Settings(
     /** The names of both players of the song quiz, one per line. */
     var songQuizPlayers by preference(SongQuizPlayersKey, "")
     var songQuizCardDismissed by preference(SongQuizCardDismissedKey, false)
+
+    /** The name in the user's own taste match invite. */
+    var tasteName by preference(TasteNameKey, "")
+
+    /** The last taste match invite from someone else. */
+    var tasteInvite by preference(TasteInviteKey, "")
     private var storedLibraryGridColumns by preference(LibraryGridColumnsKey, 3)
     var libraryGridColumns: Int
         get() = storedLibraryGridColumns.coerceIn(LibraryGridColumnsRange)

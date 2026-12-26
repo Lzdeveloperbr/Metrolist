@@ -6423,4 +6423,41 @@
     <string name="quiz_listen">Play the songs</string>
     <!-- Translators: Message that the user shares. %1$d is the number of correct answers; %2$d is the number of questions; %3$d is the number of points. -->
     <string name="quiz_share_message">I recognized %1$d of %2$d songs in Lanfy by their beginning and got %3$d points. Can you beat that?</string>
+    <!-- Translators: Name of the feature that compares the taste of two people and mixes their songs. -->
+    <string name="taste_title">Music match</string>
+    <string name="taste_description">See how well your taste matches someone else\u0027s, and get a playlist with songs from both of you.</string>
+    <string name="taste_name">Your name</string>
+    <!-- Translators: Takes the place of the user\u0027s name when the user gave none. -->
+    <string name="taste_you">You</string>
+    <!-- Translators: Takes the place of the other person\u0027s name when the invite has none. -->
+    <string name="taste_someone">Someone</string>
+    <string name="taste_send">Send my invite</string>
+    <string name="taste_paste">Paste the invite I got</string>
+    <!-- Translators: %1$d is the largest number of songs in an invite. -->
+    <string name="taste_privacy">Both of you need Lanfy. The invite holds your name and up to %1$d of your songs.</string>
+    <!-- Translators: %1$d is the smallest number of songs that an invite needs. -->
+    <string name="taste_too_few_songs">Like or play at least %1$d songs first.</string>
+    <!-- Translators: Message that the user sends to another person. %1$s is the name of the user; %2$s is a long code; %3$s is a link to the app. -->
+    <string name="taste_invite_message">%1$s wants to see how well your music taste matches. Copy this whole message, open Lanfy, tap your picture at the top and then Music match, and paste the invite.\n\n%2$s\n\nNo Lanfy yet? %3$s</string>
+    <string name="taste_not_an_invite">No invite found. Copy the whole message that you got and try again.</string>
+    <string name="taste_own_invite">This is your own invite. Send it to the other person.</string>
+    <string name="taste_failed">The songs of the invite could not be loaded. Check your connection and try again.</string>
+    <!-- Translators: How well two tastes match. %1$d is a number from 0 to 100. -->
+    <string name="taste_percent">%1$d%</string>
+    <!-- Translators: Shown when the tastes match almost completely. -->
+    <string name="taste_level_same">Musical soulmates</string>
+    <string name="taste_level_great">You match very well</string>
+    <string name="taste_level_good">A good mix</string>
+    <string name="taste_level_different">Very different tastes</string>
+    <!-- Translators: %1$d is a number of artists; %2$d is a number of songs. -->
+    <string name="taste_common">Artists in common: %1$d • Songs in common: %2$d</string>
+    <!-- Translators: %1$s is a list of artist names. -->
+    <string name="taste_artists">You both like %1$s</string>
+    <!-- Translators: Button that plays the mix of both people\u0027s songs. -->
+    <string name="taste_listen">Play the mix</string>
+    <string name="taste_save">Save playlist</string>
+    <!-- Translators: %1$s is the name of a playlist. -->
+    <string name="taste_saved">%1$s is in your library</string>
+    <!-- Translators: %1$s is the name of the other person. -->
+    <string name="taste_reply">Now send your invite, so that %1$s sees it too.</string>
 </resources>

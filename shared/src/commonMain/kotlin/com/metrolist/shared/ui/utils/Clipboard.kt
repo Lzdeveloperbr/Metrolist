@@ -8,3 +8,5 @@ internal expect fun textClipEntry(text: String): ClipEntry
 suspend fun Clipboard.setText(text: String) {
     setClipEntry(textClipEntry(text))
 }
+
+internal expect suspend fun Clipboard.getText(): String?
