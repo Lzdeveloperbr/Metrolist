@@ -6465,4 +6465,8 @@
     <string name="announce_songs_description">Your phone\u0027s voice says the name of each new song</string>
     <!-- Translators: Spoken by the voice of the phone. %1$s is the title of the song; %2$s is a list of artist names. -->
     <string name="announce_songs_text">Now playing: %1$s, by %2$s.</string>
+    <!-- Translators: Name of a page with large player buttons, for a phone in a car mount. -->
+    <string name="car_mode">Car mode</string>
+    <string name="car_mode_description">Large buttons and the screen stays on</string>
+    <string name="car_mode_play_liked">Play liked songs</string>
 </resources>

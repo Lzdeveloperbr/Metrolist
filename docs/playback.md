@@ -40,6 +40,10 @@ Linux desktop prefers native PipeWire output. An unavailable library or daemon, 
 
 With **Radio host** on in the player settings, `SongAnnouncer` says each new song's title and artists 1.5 seconds after it starts, through the device's text-to-speech engine and in the app's language. The voice requests transient audio focus with ducking, so the player lowers itself for as long as the voice speaks. A song resumed later than 20 seconds in, podcasts and songs played on a cast device are not announced. Without a voice for the app's language, nothing is said.
 
+## Car mode
+
+**Car mode** in the player menu opens `CarModeScreen`, a black page with large playback buttons for a phone in a car mount. It keeps the screen on, hides the mini player and offers the radio host switch on Android. It is hidden on TV and desktop.
+
 ## SoundProof on Android
 
 Turn on **Skip AI music with SoundProof** in Content settings to check the queue against the [SoundProof artist database](https://github.com/NuclearBlox/SoundProof-Dumps). The switch starts off. Metrolist downloads the list from GitHub once a day and keeps the last successful list in the device cache for offline use. It sends no song or artist names to SoundProof or GitHub.

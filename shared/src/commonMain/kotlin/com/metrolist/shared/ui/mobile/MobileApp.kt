@@ -216,6 +216,7 @@ import com.metrolist.shared.storage.isAvailableCachedAudio
 import com.metrolist.shared.storage.isAvailableDownload
 import com.metrolist.shared.ui.TokenLoginScreen
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
+import com.metrolist.shared.ui.car.CarModeScreen
 import com.metrolist.shared.ui.components.AccountPopupDialog
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
@@ -289,6 +290,7 @@ import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
 import com.metrolist.shared.ui.settings.DevtoolsEnabledSwitch
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
+import com.metrolist.shared.ui.settings.IosKeepScreenOnEffect
 import com.metrolist.shared.ui.settings.IosPlayerVisibilityEffect
 import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.metrolist.shared.ui.settings.PlaybackEventLogSection
@@ -1496,6 +1498,16 @@ fun MobileApp(
                                 )
                             }
 
+                            MobileRoute.CarMode -> {
+                                IosKeepScreenOnEffect(enabled = true)
+                                CarModeScreen(
+                                    database = database,
+                                    playbackController = playbackController,
+                                    canAnnounceSongs = false,
+                                    onBack = ::back,
+                                )
+                            }
+
                             MobileRoute.TasteMatch -> {
                                 TasteMatchScreen(
                                     database = database,
@@ -2425,6 +2437,10 @@ fun MobileApp(
                                 onNavigateToIntegrations = {
                                     showPlayer = false
                                     open(MobileRoute.Integrations)
+                                },
+                                onNavigateToCarMode = {
+                                    showPlayer = false
+                                    open(MobileRoute.CarMode)
                                 },
                                 onNavigateToArtist = { artistId ->
                                     showPlayer = false

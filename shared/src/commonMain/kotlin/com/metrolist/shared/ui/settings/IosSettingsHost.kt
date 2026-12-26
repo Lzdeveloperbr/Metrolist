@@ -14,6 +14,9 @@ expect fun IosPlayerVisibilityEffect(
 )
 
 @Composable
+internal expect fun IosKeepScreenOnEffect(enabled: Boolean)
+
+@Composable
 expect fun rememberIosFontActions(
     chooseTitle: String,
     chooseDescription: String,

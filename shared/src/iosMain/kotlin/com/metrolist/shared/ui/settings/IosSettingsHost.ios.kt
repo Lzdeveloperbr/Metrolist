@@ -161,7 +161,7 @@ private object IosScreenAwake {
 }
 
 @Composable
-internal fun IosKeepScreenOnEffect(enabled: Boolean) {
+internal actual fun IosKeepScreenOnEffect(enabled: Boolean) {
     DisposableEffect(enabled) {
         if (enabled) IosScreenAwake.acquire()
         onDispose { if (enabled) IosScreenAwake.release() }

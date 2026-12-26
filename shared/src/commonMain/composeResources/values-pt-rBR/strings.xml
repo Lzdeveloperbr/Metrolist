@@ -3414,4 +3414,7 @@
     <string name="announce_songs">Locutor de rádio</string>
     <string name="announce_songs_description">A voz do celular fala o nome de cada música nova</string>
     <string name="announce_songs_text">Agora: %1$s, com %2$s.</string>
+    <string name="car_mode">Modo carro</string>
+    <string name="car_mode_description">Botões grandes e a tela não apaga</string>
+    <string name="car_mode_play_liked">Tocar curtidas</string>
 </resources>

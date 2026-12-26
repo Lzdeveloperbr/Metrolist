@@ -180,6 +180,8 @@ import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.album_art
+import com.metrolist.shared.generated.resources.car_mode
+import com.metrolist.shared.generated.resources.car_mode_description
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.expand
@@ -1103,6 +1105,7 @@ fun PlayerScreen(
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToListenTogether: () -> Unit = {},
     onNavigateToIntegrations: () -> Unit = {},
+    onNavigateToCarMode: (() -> Unit)? = null,
     onOpenLyricsSettings: (SettingsPageId) -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,
@@ -1753,6 +1756,18 @@ fun PlayerScreen(
                     }
                 } else {
                     emptyList()
+                }
+            val carModeAction =
+                onNavigateToCarMode?.takeUnless { isTv }?.let { openCarMode ->
+                    PlayerMenuAction(
+                        icon = MetrolistIcons.Outlined.DirectionsCar,
+                        title = stringResource(Res.string.car_mode),
+                        description = stringResource(Res.string.car_mode_description),
+                        onClick = {
+                            showPlayerMenu = false
+                            openCarMode()
+                        },
+                    )
                 }
             val queuePanelWidth = minOf(480.dp, screenWidth / 2)
             val queuePanelSlidePx = with(LocalDensity.current) { queuePanelWidth.toPx() } / 2f
@@ -3645,7 +3660,7 @@ fun PlayerScreen(
                                         showPlayerMenu = false
                                         showSongDetails = true
                                     },
-                                    extraActions = landscapeMenuActions,
+                                    extraActions = landscapeMenuActions + listOfNotNull(carModeAction),
                                 )
                             }
 

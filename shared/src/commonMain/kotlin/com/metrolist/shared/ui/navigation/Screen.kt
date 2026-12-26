@@ -53,6 +53,9 @@ sealed class Screen : NavKey {
     data object TasteMatch : Screen()
 
     @Serializable
+    data object CarMode : Screen()
+
+    @Serializable
     data class StatisticsDetail(
         val detail: String,
         val period: String,

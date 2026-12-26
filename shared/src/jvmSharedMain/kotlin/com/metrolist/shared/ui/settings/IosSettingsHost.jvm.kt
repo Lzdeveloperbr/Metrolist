@@ -13,6 +13,9 @@ actual fun IosPlayerVisibilityEffect(
     isPlaying: Boolean,
 ) = Unit
 
+@Composable
+internal actual fun IosKeepScreenOnEffect(enabled: Boolean) = Unit
+
 @Suppress("UNUSED_PARAMETER")
 @Composable
 actual fun rememberIosFontActions(

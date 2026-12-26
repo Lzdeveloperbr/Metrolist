@@ -198,6 +198,7 @@ import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.player.AndroidPlayerPlatform
 import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
+import com.metrolist.android.ui.screens.AndroidCarModeScreen
 import com.metrolist.android.ui.screens.AndroidSongQuizScreen
 import com.metrolist.android.ui.screens.AndroidTasteMatchScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
@@ -1252,6 +1253,7 @@ fun MetrolistApp(
                         isPlaying = isPlaying,
                         lyricsVisible = lyricsVisible,
                         isImportRoute = currentRoute is Screen.PlaylistImport || currentRoute == Screen.BackupRestore,
+                        isCarModeRoute = currentRoute == Screen.CarMode,
                     )
                     LaunchedEffect(isPlayerExpanded, isLandscape) {
                         if (isPlayerExpanded) {
@@ -2103,6 +2105,10 @@ fun MetrolistApp(
                                 onNavigateToIntegrations = {
                                     playerBottomSheetState.collapseSoft()
                                     navigator.navigate(Screen.Integrations)
+                                },
+                                onNavigateToCarMode = {
+                                    playerBottomSheetState.collapseSoft()
+                                    navigator.navigate(Screen.CarMode)
                                 },
                             )
                         }
@@ -3055,6 +3061,10 @@ fun getEntryProvider(
             AndroidSongQuizScreen(onBack = { navigator.goBack() })
         }
 
+        entry<Screen.CarMode>(metadata = navTabMetadata) {
+            AndroidCarModeScreen(onBack = { navigator.goBack() })
+        }
+
         entry<Screen.TasteMatch>(metadata = navTabMetadata) {
             AndroidTasteMatchScreen(onBack = { navigator.goBack() })
         }
@@ -3132,6 +3142,7 @@ private fun MetrolistKeepScreenOnEffect(
     isPlaying: Boolean,
     lyricsVisible: Boolean,
     isImportRoute: Boolean,
+    isCarModeRoute: Boolean,
 ) {
     val hostView = LocalView.current
     val importRunning by remember(isImportRoute) {
@@ -3145,7 +3156,7 @@ private fun MetrolistKeepScreenOnEffect(
     }.collectAsState(initial = false)
     val keepScreenOn =
         (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
-            importRunning
+            importRunning || isCarModeRoute
     DisposableEffect(hostView, keepScreenOn) {
         hostView.keepScreenOn = keepScreenOn
         onDispose { hostView.keepScreenOn = false }
