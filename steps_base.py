@@ -164,7 +164,7 @@ def playing(name):
     return any("PLAYING" in l for l in states)
 
 
-def plant(playlist):
+def plant(playlist, sound_file=None, liked=False):
     """Stands in for finished downloads, because YouTube gives no audio to this address."""
     home = f"/data/data/{PKG}"
     sh(f"am force-stop {PKG}"); time.sleep(2)
@@ -177,14 +177,15 @@ def plant(playlist):
     sh(f"mkdir -p {home}/files/downloads")
     now = int(time.time() * 1000)
     for i, (song, title, cover, album, date) in enumerate(rows):
-        sound = "som/curta.opus" if i == 0 else "som/longa.m4a"
+        sound = sound_file or ("som/curta.opus" if i == 0 else "som/longa.m4a")
         target = f"{home}/files/downloads/teste{i}{os.path.splitext(sound)[1]}"
         adb("push", sound, target)
         artist = db.execute("SELECT a.name FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.songId = ? ORDER BY m.position", (song,)).fetchone()
         db.execute("INSERT OR REPLACE INTO cached_audio (songId, title, artist, album, thumbnailUrl, filePath, mimeType, fileSize, cachedAt, lastAccessedAt, cacheLocation, kind) "
                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'DOWNLOAD_INTERNAL', 'DOWNLOAD')",
-                   (song, title, artist[0] if artist else "", album, cover, target, "audio/ogg" if i == 0 else "audio/mp4", os.path.getsize(sound), now + i, now + i))
+                   (song, title, artist[0] if artist else "", album, cover, target, "audio/ogg" if sound.endswith("opus") else "audio/mp4", os.path.getsize(sound), now + i, now + i))
         db.execute("UPDATE song SET isDownloaded = 1, dateDownload = ? WHERE id = ?", (date, song))
+        if liked: db.execute("UPDATE song SET liked = 1, likedDate = ? WHERE id = ?", (date, song))
     db.commit(); db.execute("PRAGMA wal_checkpoint(TRUNCATE)"); db.close()
     log("plantadas", len(rows), adb("push", "db/song.db", f"{home}/databases/song.db").strip()[-80:])
     sh(f"rm -f {home}/databases/song.db-wal {home}/databases/song.db-shm; chown -R $(stat -c %u:%g {home}/databases) {home}/databases {home}/files/downloads; restorecon -R {home}")
