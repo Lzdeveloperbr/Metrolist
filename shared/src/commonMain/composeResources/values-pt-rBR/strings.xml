@@ -3215,6 +3215,7 @@
     <string name="linux_audio_legacy_fallback">O Lanfy usa o PipeWire para o som no Linux. O PipeWire não está disponível, então o som sai pelo modo antigo. Quem usa PulseAudio pode continuar ouvindo ou mudar para o PipeWire.</string>
     <plurals name="import_unresolved_songs">
         <item quantity="one">%1$d música não foi carregada ou encontrada.</item>
+        <item quantity="many">%1$d músicas não foram carregadas ou encontradas.</item>
         <item quantity="other">%1$d músicas não foram carregadas ou encontradas.</item>
     </plurals>
     <string name="quiz_title">Qual é a música?</string>
