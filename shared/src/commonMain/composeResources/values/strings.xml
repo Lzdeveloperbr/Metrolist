@@ -6460,4 +6460,9 @@
     <string name="taste_saved">%1$s is in your library</string>
     <!-- Translators: %1$s is the name of the other person. -->
     <string name="taste_reply">Now send your invite, so that %1$s sees it too.</string>
+    <!-- Translators: Name of a setting. While it is on, a voice says the name of each new song, like on the radio. -->
+    <string name="announce_songs">Radio host</string>
+    <string name="announce_songs_description">Your phone\u0027s voice says the name of each new song</string>
+    <!-- Translators: Spoken by the voice of the phone. %1$s is the title of the song; %2$s is a list of artist names. -->
+    <string name="announce_songs_text">Now playing: %1$s, by %2$s.</string>
 </resources>

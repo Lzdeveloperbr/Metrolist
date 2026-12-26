@@ -107,6 +107,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.sponsorblock_podcasts_description),
                 checked = settings.sponsorBlockEnabled,
             ) { settings.sponsorBlockEnabled = it }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "announceSongs",
+                    title = stringResource(Res.string.announce_songs),
+                    description = stringResource(Res.string.announce_songs_description),
+                    checked = settings.announceSongs,
+                ) { settings.announceSongs = it }
+            }
             switch(
                 id = "skipSilence",
                 title = stringResource(Res.string.skip_silence),

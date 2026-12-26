@@ -886,6 +886,7 @@ class MusicService :
         observePlaybackEvents()
         observeCastState()
         listeningHistory.start()
+        SongAnnouncer(this, player, castManager.state, serviceScope).start()
 
         playbackRestoreJob =
             serviceScope.launch {

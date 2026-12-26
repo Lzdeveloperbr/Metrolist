@@ -3411,4 +3411,7 @@
     <string name="taste_save">Salvar playlist</string>
     <string name="taste_saved">%1$s está na sua biblioteca</string>
     <string name="taste_reply">Agora mande o seu convite, para %1$s ver também.</string>
+    <string name="announce_songs">Locutor de rádio</string>
+    <string name="announce_songs_description">A voz do celular fala o nome de cada música nova</string>
+    <string name="announce_songs_text">Agora: %1$s, com %2$s.</string>
 </resources>
