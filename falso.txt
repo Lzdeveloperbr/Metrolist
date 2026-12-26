@@ -1,0 +1,11 @@
+ready
+accounts.spotify.com GET /login
+accounts.spotify.com GET /favicon.ico
+open.spotify.com GET /api/token
+clienttoken.spotify.com POST /v1/clienttoken
+api-partner.spotify.com POST libraryV3 {"filters": [], "order": null, "textFilter": "", "features": ["LIKED_SONGS", "YOUR_EPISODES_V2", "PRERELEASES", "PRERELE
+api-partner.spotify.com POST fetchLibraryTracks {"offset": 0, "limit": 50}
+api-partner.spotify.com POST fetchPlaylistContents {"uri": "spotify:playlist:festa", "offset": 0, "limit": 50, "includeEpisodeContentRatingsV2": true}
+api-partner.spotify.com POST fetchPlaylistContents {"uri": "spotify:playlist:treino", "offset": 0, "limit": 50, "includeEpisodeContentRatingsV2": true}
+api-partner.spotify.com POST fetchPlaylistContents {"uri": "spotify:playlist:anos2000", "offset": 0, "limit": 50, "includeEpisodeContentRatingsV2": true}
+api-partner.spotify.com POST getAlbum {"uri": "spotify:album:thriller", "locale": "", "offset": 0, "limit": 50}

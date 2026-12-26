@@ -1,0 +1,342 @@
+== configuracao_fim
+Passo 5 de 5
+Tudo pronto
+Configuração concluída. Comece a ouvir, ou traga sua conta e dados primeiro.
+Transferir do Spotify
+Entrar
+Restaurar do backup
+Abra as Configurações no menu do canto superior direito para deixar o Lanfy do seu jeito.
+Voltar
+Finalizar
+== primeira_menu
+Criar playlist
+Importar playlist
+Transferir do Spotify
+== inicio
+Podcasts, chip
+Energia, chip
+Festa, chip
+Positividade, chip
+Curtidas
+Baixados
+Thriller
+Anos 2000
+Treino
+Festa
+Qual é a música?
+Adivinhe suas músicas pelos primeiros segundos
+Acesso rápido
+Christian Rock Christmas
+Natal Country
+Hits atuais do hip-hop
+Reconhecer música
+Aleatório
+Boa tarde
+Histórico
+Ouvir em Conjunto
+Perfil
+Início
+Pesquisar
+Biblioteca
+== conta
+Usuário
+Entrar
+Entrar com um token
+Modo offline
+Estatísticas
+Qual é a música?
+Integrações
+Configurações
+Compartilhar o Lanfy
+Lanfy (14.2.33)
+== conta_2
+Usuário
+Entrar
+Entrar com um token
+Modo offline
+Estatísticas
+Qual é a música?
+Integrações
+Configurações
+Compartilhar o Lanfy
+Lanfy (14.2.33)
+GPL-3.0 MetrolistGroup
+== quiz
+Qual é a música?
+Ouça o começo e escolha o nome certo. Quanto mais rápido você responder, mais pontos ganha.
+Sozinho
+Em dupla
+As músicas são as que você curtiu e mais ouviu.
+Jogar
+Voltar
+== quiz_sozinho_pergunta
+1 de 10
+0 pts
+Que música é esta?
+Viva La Vida
+Coldplay
+Ai Bebê (part. ARIA VEGA)
+Zé Felipe, Felipe Amorim
+Starman
+David Bowie
+Evidências
+Chitãozinho & Xororó
+Voltar
+== quiz_sozinho_resposta_0
+1 de 10
+0 pts
+O tempo acabou
+Starman · David Bowie
+Viva La Vida
+Coldplay
+Ai Bebê (part. ARIA VEGA)
+Zé Felipe, Felipe Amorim
+Starman
+David Bowie
+Evidências
+Chitãozinho & Xororó
+Próxima
+Voltar
+== quiz_sozinho_resposta_1
+2 de 10
+56 pts
+Acertou! +56
+Ai Bebê (part. ARIA VEGA) · Zé Felipe, Felipe Amorim
+Ai Bebê (part. ARIA VEGA)
+Zé Felipe, Felipe Amorim
+Shape of You
+Ed Sheeran
+Umbrella (part. JAŸ-Z)
+Rihanna
+Blinding Lights
+The Weeknd
+Próxima
+Voltar
+== quiz_sozinho_parou_3
+Qual é a música?
+Ouça o começo e escolha o nome certo. Quanto mais rápido você responder, mais pontos ganha.
+Sozinho
+Em dupla
+Não deu para tocar as músicas. Confira a internet e tente de novo.
+Jogar
+Voltar
+== quiz_fim
+Qual é a música?
+Ouça o começo e escolha o nome certo. Quanto mais rápido você responder, mais pontos ganha.
+Sozinho
+Em dupla
+Não deu para tocar as músicas. Confira a internet e tente de novo.
+Jogar
+Voltar
+== quiz_dupla
+Qual é a música?
+Ouça o começo e escolha o nome certo. Quanto mais rápido você responder, mais pontos ganha.
+Sozinho
+Em dupla
+Jogador 1
+Jogador 2
+As músicas são as que você curtiu e mais ouviu.
+Jogar
+Voltar
+== quiz_dupla_pergunta
+Jogador 1
+0 pts
+1 de 10
+Jogador 2
+Que música é esta?
+Vez de Jogador 1
+Umbrella (part. JAŸ-Z)
+Rihanna
+Pau Pra Toda Obra (part. Mc Lele JP)
+Mc Jacaré, MC Ryan SP, Mc IG
+Ai Bebê (part. ARIA VEGA)
+Zé Felipe, Felipe Amorim
+Blinding Lights
+The Weeknd
+Voltar
+== quiz_dupla_resposta_0
+Jogador 1
+0 pts
+1 de 10
+Jogador 2
+O tempo acabou
+Umbrella (part. JAŸ-Z) · Rihanna
+Umbrella (part. JAŸ-Z)
+Rihanna
+Pau Pra Toda Obra (part. Mc Lele JP)
+Mc Jacaré, MC Ryan SP, Mc IG
+Ai Bebê (part. ARIA VEGA)
+Zé Felipe, Felipe Amorim
+Blinding Lights
+The Weeknd
+Próxima
+Voltar
+== quiz_dupla_parou_1
+Qual é a música?
+Ouça o começo e escolha o nome certo. Quanto mais rápido você responder, mais pontos ganha.
+Sozinho
+Em dupla
+Jogador 1
+Jogador 2
+Não deu para tocar as músicas. Confira a internet e tente de novo.
+Jogar
+Voltar
+== festa
+Festa
+Você
+5 músicas • 19 minutos
+Mix [BETA]
+Aleatório
+Tocar tudo
+Remover dos baixados
+Opções de ordenação
+Ordem da playlist
+Ordem: decrescente
+Reordenar
+Pau Pra Toda Obra (part. Mc Lele JP)
+Baixado
+Explícito
+Mc Jacaré, MC Ryan SP, Mc IG
+• 3:49
+Mais
+Adicionar uma música
+Voltar
+== player
+Música
+Vídeo
+Recolher
+Ouvir na TV e em caixas de som
+Arte do álbum
+Pau Pra Toda Obra (part. Mc Lele JP)
+Explícito
+MC Ryan SP
+,
+Mc IG
+Compartilhar
+Curtir
+Posição da reprodução
+0:14
+1:40
+Anterior
+Pausar
+Próximo
+Fila
+Temporizador para dormir
+Aleatório
+Letras
+Repetir: Desligado
+Mais opções
+== letra
+Sempre que tiver na solidão
+Eu vou tá aqui pra te comer
+A aliança eu não vou dar, não
+Capa de álbum pequena
+Pau Pra Toda Obra (part. Mc Lele JP)
+Explícito
+MC Ryan SP
+,
+Mc IG
+Expandir
+Karaokê
+Mais opções de letras
+Posição da reprodução
+0:29
+1:40
+Anterior
+Pausar
+Próximo
+Fila
+Temporizador para dormir
+Aleatório
+Letras
+Repetir: Desligado
+Mais opções
+== karaoke
+Muita areia pro caminhão, mas eu dou duas viagens
+Não fico sem te comer não, essa bebela ela é sacanagem
+Sempre que nós dois se vê, é vuco sem massagem
+Capa de álbum pequena
+Pau Pra Toda Obra (part. Mc Lele JP)
+Explícito
+Mc Jacaré
+Expandir
+Karaokê
+Mais opções de letras
+Posição da reprodução
+0:46
+1:40
+Anterior
+Pausar
+Próximo
+Fila
+Temporizador para dormir
+Aleatório
+Letras
+Repetir: Desligado
+Mais opções
+== offline
+Modo offline
+Desligado
+Só no Wi-Fi
+O Lanfy fica offline enquanto o aparelho usa dados móveis.
+Sem internet
+Toca só as músicas baixadas e as guardadas no cache. Aparelhos da sua rede local continuam disponíveis.
+Salve as letras das músicas baixadas e do cache antes de ficar offline.
+Baixar letras
+Fechar
+== offline_ligado
+Modo offline
+Desligado
+Só no Wi-Fi
+O Lanfy fica offline enquanto o aparelho usa dados móveis.
+Sem internet
+Toca só as músicas baixadas e as guardadas no cache. Aparelhos da sua rede local continuam disponíveis.
+Salve as letras das músicas baixadas e do cache antes de ficar offline.
+Baixar letras
+Fechar
+== offline_inicio
+Você está sem internet
+Ouça as músicas que você baixou
+Festa
+Curtidas
+Baixados
+Thriller
+Anos 2000
+Treino
+Qual é a música?
+Adivinhe suas músicas pelos primeiros segundos
+Escolhas rápidas
+Starman
+Mais opções
+Reconhecer música
+Aleatório
+Boa tarde
+Modo offline
+Histórico
+Ouvir em Conjunto
+Perfil
+Início
+Pesquisar
+Biblioteca
+Ai Bebê (part. ARIA VEGA)
+Zé Felipe, Felipe Amorim
+Anterior
+Pausar
+Próximo
+== nova_playlist
+se
+Pesquisar
+Limpar
+Faixa · Kings Of Leon · 3:24
+Lose Yourself
+Faixa · Eminem · 5:21
+Maneater
+Faixa · Nelly Furtado · 4:19
+Você está sem internet, então a pesquisa só mostra a sua biblioteca.
+Início
+Biblioteca
+Dilemma (part. Kelly Rowland)
+Nelly
+Anterior
+Pausar
+Próximo
