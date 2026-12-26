@@ -1,0 +1,151 @@
+diff --git a/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
+new file mode 100644
+index 0000000..4094bfe
+--- /dev/null
++++ b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
+@@ -0,0 +1,145 @@
++package com.metrolist.android.playback
++
++import androidx.media3.common.C
++import androidx.media3.common.audio.AudioProcessingPipeline
++import androidx.media3.common.audio.AudioProcessor
++import com.google.common.collect.ImmutableList
++import com.metrolist.shared.playback.KaraokeMode
++import org.junit.After
++import org.junit.Assert.assertArrayEquals
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.nio.ByteBuffer
++import java.nio.ByteOrder
++import kotlin.math.PI
++import kotlin.math.abs
++import kotlin.math.log10
++import kotlin.math.sin
++import kotlin.random.Random
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = android.app.Application::class)
++class KaraokeAudioProcessorTest {
++    private val rate = 48_000
++
++    @After
++    fun off() = KaraokeMode.setEnabled(false)
++
++    private fun song(seconds: Double): ShortArray {
++        val frames = (seconds * rate).toInt()
++        return ShortArray(frames * 2) { i ->
++            val t = (i / 2) / rate.toDouble()
++            val voice = (1..8).sumOf { sin(2 * PI * 330 * it * t + 0.6 * sin(2 * PI * 5 * t)) / it } * 4000
++            val side = sin(2 * PI * (if (i % 2 == 0) 523.0 else 659.0) * t) * 2000
++            (voice + side).toInt().coerceIn(-32768, 32767).toShort()
++        }
++    }
++
++    private fun play(
++        input: ShortArray,
++        channels: Int = 2,
++        seed: Int = 1,
++        enabledAt: (Int) -> Boolean,
++    ): ShortArray {
++        val random = Random(seed)
++        val pipeline = AudioProcessingPipeline(ImmutableList.of<AudioProcessor>(KaraokeAudioProcessor(), EqualizerAudioProcessor()))
++        KaraokeMode.setEnabled(enabledAt(0))
++        pipeline.configure(AudioProcessor.AudioFormat(rate, channels, C.ENCODING_PCM_16BIT))
++        pipeline.flush(AudioProcessor.StreamMetadata.DEFAULT)
++        val out = ArrayList<Short>(input.size)
++
++        fun read() {
++            val output = pipeline.getOutput()
++            val shorts = output.asShortBuffer()
++            var count = shorts.remaining()
++            if (random.nextInt(3) == 0) count = random.nextInt(count + 1) / channels * channels
++            repeat(count) { out += shorts.get() }
++            output.position(output.position() + count * 2)
++        }
++
++        var position = 0
++        while (position < input.size) {
++            val frames = minOf((input.size - position) / channels, 100 + random.nextInt(4000))
++            KaraokeMode.setEnabled(enabledAt(position / channels))
++            val buffer = ByteBuffer.allocateDirect(frames * channels * 2).order(ByteOrder.nativeOrder())
++            buffer.asShortBuffer().put(input, position, frames * channels)
++            while (buffer.hasRemaining()) {
++                pipeline.queueInput(buffer)
++                read()
++            }
++            position += frames * channels
++        }
++        pipeline.queueEndOfStream()
++        var turns = 0
++        while (!pipeline.isEnded && turns++ < 10_000) read()
++        assertTrue("ended", pipeline.isEnded)
++        return out.toShortArray()
++    }
++
++    private fun db(
++        samples: ShortArray,
++        from: Int,
++        to: Int,
++        part: (Int, Int) -> Double,
++    ): Double {
++        var sum = 0.0
++        for (f in from until to) {
++            sum +=
++                part(samples[2 * f].toInt(), samples[2 * f + 1].toInt()).let { it * it }
++        }
++        return 10 * log10(sum / (to - from) + 1e-9)
++    }
++
++    @Test
++    fun leavesTheMusicAloneWhenOff() {
++        val input = song(3.0)
++        assertArrayEquals(input, play(input) { false })
++    }
++
++    @Test
++    fun takesTheVoiceOut() {
++        val input = song(4.0)
++        val output = play(input) { true }
++        assertEquals(input.size, output.size)
++        val from = rate / 2
++        val to = rate * 3
++        val voice = db(input, from, to) { l, r -> (l + r) / 2.0 } to db(output, from, to) { l, r -> (l + r) / 2.0 }
++        val sides = db(input, from, to) { l, r -> (l - r) / 2.0 } to db(output, from, to) { l, r -> (l - r) / 2.0 }
++        println("KARAOKE centro $voice lados $sides")
++        assertTrue("$voice", voice.first - voice.second > 6)
++        assertTrue("$sides", abs(sides.first - sides.second) < 1.5)
++    }
++
++    @Test
++    fun comesAndGoesWithoutLosingFrames() {
++        val input = song(6.0)
++        repeat(6) { seed ->
++            val output = play(input, seed = seed) { it in rate * 2 until rate * 4 }
++            assertEquals(input.size, output.size)
++            for (i in 0 until rate * 2 * 2 - 20_000) assertEquals("before $i", input[i], output[i])
++            for (i in rate * 5 * 2 until input.size) assertEquals("after $i", input[i], output[i])
++            var jump = 0
++            var normal = 0
++            for (i in 2 until output.size) {
++                jump = maxOf(jump, abs(output[i] - output[i - 2]))
++                normal = maxOf(normal, abs(input[i] - input[i - 2]))
++            }
++            println("KARAOKE salto $jump original $normal")
++            assertTrue("$jump > $normal", jump <= normal * 1.3)
++        }
++    }
++
++    @Test
++    fun keepsShortStreamsAndMono() {
++        for (frames in listOf(1, 100, 1023, 1024, 3072, 4095, 4096, 5000)) {
++            val input = song(1.0).copyOf(frames * 2)
++            assertEquals(frames * 2, play(input) { true }.size)
++        }
++        val mono = song(1.0)
++        assertArrayEquals(mono, play(mono, channels = 1) { true })
++    }
++}
