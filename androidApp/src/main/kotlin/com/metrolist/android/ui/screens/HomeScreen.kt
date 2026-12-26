@@ -83,7 +83,6 @@ import com.metrolist.shared.generated.resources.background_playback_interrupted
 import com.metrolist.shared.generated.resources.background_playback_interrupted_description
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.home_offline_downloads
-import com.metrolist.shared.generated.resources.home_offline_empty
 import com.metrolist.shared.generated.resources.home_offline_title
 import com.metrolist.shared.generated.resources.no_playable_items
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
@@ -115,7 +114,9 @@ import com.metrolist.shared.ui.quiz.SongQuizHomeCard
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
+import com.metrolist.shared.ui.screens.forOfflineMode
 import com.metrolist.shared.ui.screens.homeContentText
+import com.metrolist.shared.ui.screens.offlineHomeEmptyText
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
@@ -165,9 +166,10 @@ fun HomeScreen(
 
     val rootActive = LocalRootContentActive.current
     val context = LocalContext.current
-    val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val loadedState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val uiState = loadedState.forOfflineMode()
     val startupPresentation = LocalStartupPresentation.current
-    SideEffect { startupPresentation?.homeCacheReady = !uiState.isRestoringCache }
+    SideEffect { startupPresentation?.homeCacheReady = !loadedState.isRestoringCache }
     val playerConnection = LocalPlayerConnection.current
     val currentSong = playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
@@ -433,8 +435,8 @@ fun HomeScreen(
 
                     isOffline && uiState.hasNoHomeContent() -> {
                         shortcutsItem()
-                        item {
-                            Text(stringResource(Res.string.home_offline_empty), modifier = Modifier.padding(24.dp))
+                        item(key = "home_offline") {
+                            Text(offlineHomeEmptyText(), modifier = Modifier.padding(24.dp))
                         }
                     }
 

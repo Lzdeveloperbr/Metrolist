@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- BeatWeave needs API 26; automixPlatform() keeps its code from loading below that. -->
+    <uses-sdk tools:overrideLibrary="org.metrolist.beatweave.analysis,org.metrolist.beatweave.learned" />
+
     <uses-feature
         android:name="android.software.leanback"
         android:required="false" />
@@ -346,6 +349,17 @@
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
                 <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Only the system binds this, and it may bind services that are not exported. -->
+        <service
+            android:name="com.metrolist.android.deviceconnect.DeviceConnectMediaRouteService"
+            android:exported="false"
+            tools:targetApi="r">
+            <intent-filter>
+                <action android:name="android.media.MediaRoute2ProviderService" />
+                <category android:name="android.media.MediaRoute2ProviderService.SELF_SCAN_ONLY" />
             </intent-filter>
         </service>
 

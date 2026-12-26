@@ -143,7 +143,8 @@ class AndroidPlayerPlatform(
                 if (transition.progress >= 1f) {
                     null
                 } else if (transition.nextSong.id == currentSongId) {
-                    transition.outgoingSong?.thumbnail
+                    // A blend ends on the incoming cover, so nothing is left to fade out.
+                    transition.outgoingSong?.thumbnail.takeUnless { transition.isMix }
                 } else {
                     transition.nextSong.thumbnail
                 }
@@ -152,6 +153,7 @@ class AndroidPlayerPlatform(
         return remember(nextArtwork, crossfade) {
             PlayerArtworkCrossfade(
                 nextArtworkUrl = nextArtwork,
+                isMix = nextArtwork != null && crossfade.value?.isMix == true,
                 progressProvider = {
                     val transition = crossfade.value
                     transition?.let {

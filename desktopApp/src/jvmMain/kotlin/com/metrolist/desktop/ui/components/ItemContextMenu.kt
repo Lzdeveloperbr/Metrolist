@@ -179,6 +179,7 @@ import com.metrolist.shared.ui.menu.MediaContextMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuModel
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -295,6 +296,7 @@ fun SongContextMenu(
     if (showEditDialog) {
         SongMetadataEditorDialog(
             song = song,
+            database = remember { GlobalContext.get().get<MusicDatabase>() },
             onSaved = {
                 showEditDialog = false
                 onDismiss()
@@ -501,6 +503,7 @@ fun PlaylistContextMenu(
     fallbackIcon: ImageVector? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
     downloadSongs: List<SongItem> = songs,
+    onPlay: (() -> Unit)? = null,
     pendingPlayState: PendingCollectionPlayState? = null,
     onPlaybackAction: () -> Unit = {},
 ) {
@@ -571,7 +574,14 @@ fun PlaylistContextMenu(
             fallbackIcon = fallbackIcon,
             downloadState = downloadState,
             downloadProgress = downloadProgress,
-            onPlay = {
+            onPlay = play@{
+                if (onPlay != null) {
+                    onPlaybackAction()
+                    sharedMenuPlayState.cancel()
+                    sharedMenuQueueAdditions.cancel()
+                    pendingPlayState?.cancel()
+                    return@play onPlay()
+                }
                 launchTrackedMenuPlayback(
                     playlist,
                     songs,
