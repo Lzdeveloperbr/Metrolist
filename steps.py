@@ -72,65 +72,59 @@ def crash(name):
 
 assert invite("Alan", ["dQw4w9WgXcQ", "_-aZ09_-bYk", "kJQP7kiw5Fk"]) == "LANFYAECEC3DBNYBXKDBYYPK2AXOE77TJTU677ZWYTEEUB7XERMHELEGSA"
 
-# 1. A library with songs that play
-server = fake(); time.sleep(3); sh(f"am force-stop {PKG}"); launch(12); leave(); shot("inicio_vazio")
-transfer("primeira"); server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
-plant("Festa", "som/voz.m4a", liked=True)
-db = sqlite3.connect("db/song.db"); known = {t for (t,) in db.execute("SELECT s.title FROM playlist_song_map m JOIN song s ON s.id = m.songId JOIN playlist p ON p.id = m.playlistId WHERE p.name = 'Festa'")}; db.close(); log("tocam", known)
-motion(False); launch(14); leave(); nav("Início"); time.sleep(3); shot("inicio"); note("inicio"); crash("biblioteca")
 
-# 2. The page about the New Year
+
+def plant_songs(titles, sound_file):
+    """Like plant, for songs that are in no playlist."""
+    home = f"/data/data/{PKG}"; sh(f"am force-stop {PKG}"); time.sleep(2); os.makedirs("db", exist_ok=True)
+    for f in sh(f"ls {home}/databases").split():
+        if f.startswith("song.db"): adb("pull", f"{home}/databases/{f}", f"db/{f}")
+    db = sqlite3.connect("db/song.db"); sh(f"mkdir -p {home}/files/downloads"); now = int(time.time() * 1000); n = 0
+    for i, title in enumerate(titles):
+        for song, cover, album in db.execute("SELECT id, thumbnailUrl, albumName FROM song WHERE title = ?", (title,)).fetchall():
+            target = f"{home}/files/downloads/curtida{i}.m4a"; adb("push", sound_file, target); n += 1
+            artist = db.execute("SELECT a.name FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.songId = ? ORDER BY m.position", (song,)).fetchone()
+            db.execute("INSERT OR REPLACE INTO cached_audio (songId, title, artist, album, thumbnailUrl, filePath, mimeType, fileSize, cachedAt, lastAccessedAt, cacheLocation, kind) "
+                       "VALUES (?, ?, ?, ?, ?, ?, 'audio/mp4', ?, ?, ?, 'DOWNLOAD_INTERNAL', 'DOWNLOAD')", (song, title, artist[0] if artist else "", album, cover, target, os.path.getsize(sound_file), now + i, now + i))
+            db.execute("UPDATE song SET isDownloaded = 1, dateDownload = ? WHERE id = ?", (now + i, song))
+    db.commit(); db.execute("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); adb("push", "db/song.db", f"{home}/databases/song.db"); log("curtidas plantadas", n)
+    sh(f"rm -f {home}/databases/song.db-wal {home}/databases/song.db-shm; chown -R $(stat -c %u:%g {home}/databases) {home}/databases {home}/files/downloads; restorecon -R {home}")
+
+
+def title():
+    return [l.strip()[:120] for l in sh("dumpsys media_session").splitlines() if "description=" in l][:2]
+
+
+# 1. The party playlists, before this address asks YouTube for anything else
+motion(False); leave(); nav("Início"); time.sleep(4); shot("inicio")
 if not tap("Contagem para 2027", wait=4): swipe_up(); tap("Contagem para 2027", wait=4)
-shot("virada"); note("virada")
-if tap("Mandar cartão de Ano Novo", wait=6):
-    shot("cartao"); note("cartao"); f = field()
-    if f is not None: tap_xy(*center(f), wait=1); sh("input text Alan"); time.sleep(3); sh("input keyevent 111"); time.sleep(3); shot("cartao_nome")
-    if tap("Compartilhar", wait=6): shot("cartao_mandar"); note("cartao_mandar"); back(wait=3)
-    shot("cartao_depois"); tap("Cancelar", wait=2)
+wait_for("Playlists para a festa", limit=25); time.sleep(4); shot("festa_playlists"); note("festa_playlists")
+row = find("Playlists para a festa")
+if row is not None:
+    y = center(row)[1]; swipe(0.5, 0.75, 0.5, 0.5); time.sleep(1.5); shot("festa_playlists_abaixo"); row = find("Playlists para a festa"); y = center(row)[1] if row is not None else y
+    cards = [n for n in nodes() if (n.get("text") or "") and y < center(n)[1] < y + H * 0.24]; log("cartoes", [n.get("text") for n in cards][:8])
+    sh(f"input swipe {int(W * 0.85)} {y + 200} {int(W * 0.15)} {y + 200} 400"); time.sleep(2); shot("festa_playlists_lado")
+    tap_xy(int(W * 0.4), y + 200, wait=10); shot("festa_playlist_aberta"); note("festa_playlist_aberta"); back(wait=4); shot("festa_playlists_volta")
+crash("playlists")
+
+# 2. A library, whose liked songs play
+server = fake(); time.sleep(3); sh(f"am force-stop {PKG}"); launch(12); leave(); transfer("primeira"); server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
+plant("Festa", "som/voz.m4a"); plant_songs(["Evidências", "Blinding Lights"], "som/longa.m4a"); launch(14); leave(); nav("Início"); time.sleep(3)
+if not tap("Contagem para 2027", wait=4): swipe_up(); tap("Contagem para 2027", wait=4)
 if tap("Escolher a música da virada", wait=4):
-    shot("virada_escolher"); note("virada_escolher"); tap("Pesquisar", wait=3); shot("virada_pesquisar"); tap("Curtidas", wait=4); shot("virada_curtidas")
-    for _ in range(4):
-        songs = [n for n in nodes() if (n.get("text") or "").strip() in known and H * 0.35 < center(n)[1] < H * 0.95]
-        log("musicas", [n.get("text") for n in songs])
-        if songs: tap_xy(*center(songs[0]), wait=4); break
-        swipe(0.5, 0.85, 0.5, 0.6); time.sleep(1)
-    shot("virada_musica"); note("virada_musica")
-    if tap("Ouvir esta parte", wait=6): playing("ouvir esta parte"); position("ouvir esta parte"); shot("virada_ouvindo")
+    tap("Evidências", wait=4); shot("musica"); note("musica")
+    if tap("Ouvir esta parte", wait=8): playing("ouvir esta parte"); position("ouvir esta parte"); shot("musica_ouvindo"); note("musica_ouvindo")
     sh("input keyevent 127"); time.sleep(2); playing("pausada")
-swipe_up(); shot("virada_playlists"); note("virada_playlists"); swipe(0.8, 0.62, 0.3, 0.62); time.sleep(1); shot("virada_playlists_lado")
-crash("virada")
+crash("musica")
 
-# 3. Midnight on that page
-motion(True); clock("123123582026.20"); time.sleep(4); shot("virada_fogos"); position("antes da hora")
-until(-52); playing("comecou sozinha"); position("comecou"); shot("virada_tocando")
-until(-30); position("meio")
-for second in (-9.4, -6.4, -3.4, -0.8): until(second); shot(f"virada_{abs(int(second))}")
-until(0.6); shot("virada_zero"); until(3); shot("virada_mais3"); until(7); shot("virada_mais7"); position("depois"); until(20); shot("virada_mais20")
-motion(False); time.sleep(2); swipe(0.5, 0.4, 0.5, 0.8); time.sleep(1)
-crash("meia-noite na pagina"); time.sleep(2); note("virada_feliz"); leave(); nav("Início"); time.sleep(3); shot("inicio_2027"); note("inicio_2027")
+# 3. Midnight on the page, with that song paused in the player
+motion(True); clock("123123582026.30"); time.sleep(3); shot("antes"); position("antes da hora")
+until(-54); position("comecou"); log("titulo", title()); until(-20); position("meio"); shot("tocando"); until(-3.5); shot("quase"); until(1); shot("zero"); position("virou"); until(6); shot("mais6"); position("depois")
+motion(False); time.sleep(3); note("feliz"); crash("meia-noite na pagina"); sh("input keyevent 127")
 
-# 4. Midnight on another page, with the app opened only half a minute before
-sh(f"am force-stop {PKG}"); motion(True); clock("123123592026.05"); launch(10); shot("aberto_antes"); until(-28); position("aberto tarde")
-for second in (-2, 0.8, 3.5, 9, 13, 17): until(second); shot(f"tela_{'menos' if second < 0 else 'mais'}{abs(int(second))}")
-position("outra pagina"); crash("meia-noite em outra pagina")
+# 4. Midnight on another page, while a playlist plays
+sh(f"am force-stop {PKG}"); clock("123123572026.40"); launch(12); leave(); nav("Início"); tap("Festa", wait=5); tap("Tocar tudo", wait=6); log("titulo", title()); position("festa"); motion(True); shot("festa_tocando")
+until(-54); position("trocou"); log("titulo", title()); shot("trocou"); until(-10); position("quase"); until(1.5); shot("outra_pagina"); position("virou em outra pagina"); until(18); shot("outra_pagina_depois")
+crash("meia-noite em outra pagina"); motion(False); until(44); position("ultima"); log("titulo", title()); player = tap_xy(int(W * 0.30), int(H * 0.835), wait=4); tap("Fila", wait=4); shot("fila"); note("fila")
 sh("input keyevent 127"); sh("date -u " + time.strftime("%m%d%H%M%Y.%S", time.gmtime())); sh("settings put global auto_time 1"); log("relogio", sh("date").strip())
-
-# 5. The taste of two people
-motion(False); sh(f"am force-stop {PKG}"); launch(12); leave(); nav("Início"); tap("Perfil", wait=3); shot("conta"); note("conta"); swipe_up(); shot("conta_2"); note("conta_2")
-if tap("Combinação", wait=4):
-    shot("combinacao"); note("combinacao")
-    if tap("Enviar meu convite", wait=5): shot("combinacao_enviar"); note("combinacao_enviar"); back(wait=3)
-    shot("combinacao_depois")
-leave(); mine = [i for i, _ in rows() if len(i) == 11 and i[-1] in "AEIMQUYcgkosw048"]
-code = invite("Ana", mine[:4] + ["dQw4w9WgXcQ", "kJQP7kiw5Fk", "9bZkp7q19f0", "fJ9rUzIMcZQ", "JGwWNGJdvx8", "hTWKbfoikeg"]); log("convite", len(code), code)
-nav("Pesquisar"); tap("Pesquisar", exact=False, wait=3); f = field()
-if f is not None:
-    log("digitado", type_link(code)); sh("input keycombination 113 29"); time.sleep(1); sh("input keycombination 113 31"); time.sleep(1); shot("convite_copiado")
-back(); leave(); nav("Início"); tap("Perfil", wait=3)
-if find("Combinação") is None: swipe_up()
-if tap("Combinação", wait=4) and tap("Colar o convite que recebi", wait=8):
-    wait_for("Artistas em comum", limit=40, exact=False); time.sleep(3); shot("combinacao_resultado"); note("combinacao_resultado"); swipe_up(); shot("combinacao_resultado_2"); note("combinacao_resultado_2")
-    if tap("Ouvir a mistura", wait=8): playing("mistura"); shot("combinacao_tocando")
-    if tap("Salvar playlist", wait=4): shot("combinacao_salva"); note("combinacao_salva")
-leave(); nav("Biblioteca"); shot("biblioteca"); saved("fim"); crash("combinacao")
-finish(); log("done")
+saved("fim"); crash("fim"); finish(); log("done")
