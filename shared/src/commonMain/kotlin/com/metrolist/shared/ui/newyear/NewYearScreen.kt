@@ -36,6 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,6 +91,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AddSongSheetContent
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -197,7 +199,11 @@ fun NewYearScreen(
         }
     }
     if (isPicking) {
-        ModalBottomSheet(onDismissRequest = { isPicking = false }) {
+        ModalBottomSheet(
+            onDismissRequest = { isPicking = false },
+            // At half the height, a small screen would hide the results.
+            sheetState = rememberModalSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        ) {
             AddSongSheetContent(
                 database = database,
                 isLocalPlaylist = true,

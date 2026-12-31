@@ -463,7 +463,7 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        if (!Settings.shared.hideHomeGenreChips || selectedChip != null) {
+                        if (uiState.chips.isNotEmpty() && (!Settings.shared.hideHomeGenreChips || selectedChip != null)) {
                             item {
                                 ChipShelf(
                                     options = uiState.chips,
