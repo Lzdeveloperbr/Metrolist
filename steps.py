@@ -95,36 +95,32 @@ def title():
     return [l.strip()[:120] for l in sh("dumpsys media_session").splitlines() if "description=" in l][:2]
 
 
-# 1. The party playlists, before this address asks YouTube for anything else
+# 1. The party playlists
 motion(False); leave(); nav("Início"); time.sleep(4); shot("inicio")
 if not tap("Contagem para 2027", wait=4): swipe_up(); tap("Contagem para 2027", wait=4)
 wait_for("Playlists para a festa", limit=25); time.sleep(4); shot("festa_playlists"); note("festa_playlists")
-row = find("Playlists para a festa")
-if row is not None:
-    y = center(row)[1]; swipe(0.5, 0.75, 0.5, 0.5); time.sleep(1.5); shot("festa_playlists_abaixo"); row = find("Playlists para a festa"); y = center(row)[1] if row is not None else y
-    cards = [n for n in nodes() if (n.get("text") or "") and y < center(n)[1] < y + H * 0.24]; log("cartoes", [n.get("text") for n in cards][:8])
-    sh(f"input swipe {int(W * 0.85)} {y + 200} {int(W * 0.15)} {y + 200} 400"); time.sleep(2); shot("festa_playlists_lado")
-    tap_xy(int(W * 0.4), y + 200, wait=10); shot("festa_playlist_aberta"); note("festa_playlist_aberta"); back(wait=4); shot("festa_playlists_volta")
+row = find("Playlists para a festa"); y = center(row)[1]
+cards = [n for n in nodes() if (n.get("text") or "") and y + 20 < center(n)[1] < y + H * 0.24 and "•" not in n.get("text")]; log("cartoes", [(n.get("text"), n.get("bounds")) for n in cards][:8])
+sh(f"input swipe {int(W * 0.85)} {y + 200} {int(W * 0.15)} {y + 200} 400"); time.sleep(2); shot("festa_playlists_lado")
+cards = [n for n in nodes() if (n.get("text") or "") and y + 20 < center(n)[1] < y + H * 0.24 and "•" not in n.get("text") and W * 0.2 < center(n)[0] < W * 0.8]
+if cards:
+    name = cards[0].get("text"); tap_xy(center(cards[0])[0], y + 180, wait=10); shot("festa_playlist_aberta"); note("festa_playlist_aberta"); log("abriu", name, find(name) is not None); back(wait=4); shot("festa_playlists_volta"); note("festa_playlists_volta")
 crash("playlists")
 
-# 2. A library, whose liked songs play
-server = fake(); time.sleep(3); sh(f"am force-stop {PKG}"); launch(12); leave(); transfer("primeira"); server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
-plant("Festa", "som/voz.m4a"); plant_songs(["Evidências", "Blinding Lights"], "som/longa.m4a"); launch(14); leave(); nav("Início"); time.sleep(3)
-if not tap("Contagem para 2027", wait=4): swipe_up(); tap("Contagem para 2027", wait=4)
+# 2. A song from the search
 if tap("Escolher a música da virada", wait=4):
-    tap("Evidências", wait=4); shot("musica"); note("musica")
-    if tap("Ouvir esta parte", wait=8): playing("ouvir esta parte"); position("ouvir esta parte"); shot("musica_ouvindo"); note("musica_ouvindo")
-    sh("input keyevent 127"); time.sleep(2); playing("pausada")
-crash("musica")
-
-# 3. Midnight on the page, with that song paused in the player
-motion(True); clock("123123582026.30"); time.sleep(3); shot("antes"); position("antes da hora")
-until(-54); position("comecou"); log("titulo", title()); until(-20); position("meio"); shot("tocando"); until(-3.5); shot("quase"); until(1); shot("zero"); position("virou"); until(6); shot("mais6"); position("depois")
-motion(False); time.sleep(3); note("feliz"); crash("meia-noite na pagina"); sh("input keyevent 127")
-
-# 4. Midnight on another page, while a playlist plays
-sh(f"am force-stop {PKG}"); clock("123123572026.40"); launch(12); leave(); nav("Início"); tap("Festa", wait=5); tap("Tocar tudo", wait=6); log("titulo", title()); position("festa"); motion(True); shot("festa_tocando")
-until(-54); position("trocou"); log("titulo", title()); shot("trocou"); until(-10); position("quase"); until(1.5); shot("outra_pagina"); position("virou em outra pagina"); until(18); shot("outra_pagina_depois")
-crash("meia-noite em outra pagina"); motion(False); until(44); position("ultima"); log("titulo", title()); player = tap_xy(int(W * 0.30), int(H * 0.835), wait=4); tap("Fila", wait=4); shot("fila"); note("fila")
-sh("input keyevent 127"); sh("date -u " + time.strftime("%m%d%H%M%Y.%S", time.gmtime())); sh("settings put global auto_time 1"); log("relogio", sh("date").strip())
-saved("fim"); crash("fim"); finish(); log("done")
+    shot("escolher"); note("escolher"); f = field()
+    if f is not None:
+        tap_xy(*center(f), wait=2); shot("escolher_teclado"); sh("input text 'happy new year abba'"); time.sleep(2); sh("input keyevent 66"); wait_for("ABBA", limit=30, exact=False); time.sleep(2); shot("escolher_resultados"); note("escolher_resultados")
+        n = next((n for n in nodes() if (n.get("text") or "") == "Happy New Year" and center(n)[1] > H * 0.3), None)
+        if n is not None: tap_xy(*center(n), wait=4)
+    shot("escolhida"); note("escolhida")
+    bar_ = next((n for n in nodes() if "SeekBar" in (n.get("class") or "")), None)
+    if bar_ is not None: tap_xy(int(W * 0.6), center(bar_)[1], wait=2); shot("escolhida_outra_parte"); note("escolhida_outra_parte")
+crash("busca")
+sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5); shot("deitado"); sh("settings put system user_rotation 0"); time.sleep(4)
+leave(); nav("Início"); time.sleep(3); shot("inicio_escolhida"); note("inicio_escolhida")
+if tap("Contagem para 2027", wait=4):
+    sh("settings put system user_rotation 1"); motion(True); clock("123123592026.52"); time.sleep(1); shot("deitado_contagem"); until(3); shot("deitado_feliz"); sh("settings put system user_rotation 0"); time.sleep(4); shot("em_pe_feliz")
+crash("deitado"); motion(False)
+sh("date -u " + time.strftime("%m%d%H%M%Y.%S", time.gmtime())); sh("settings put global auto_time 1"); finish(); log("done")
