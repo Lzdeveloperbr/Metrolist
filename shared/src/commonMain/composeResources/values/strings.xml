@@ -4112,7 +4112,7 @@
     <!-- Translators: Heading for menu in the account menu. %1$s is the app version. -->
     <string name="account_menu_title" translatable="false">Lanfy (%1$s)</string>
     <string name="share_app">Share Lanfy</string>
-    <string name="share_app_message">I listen to music with Lanfy. Download it for Android: %1$s</string>
+    <string name="share_app_message">I listen to music with Lanfy. Download it for Android: %1$s\n\nOn an iPhone: %2$s</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
@@ -6617,8 +6617,8 @@
     <string name="taste_privacy">Both of you need Lanfy. The invite holds your name and up to %1$d of your songs.</string>
     <!-- Translators: %1$d is the smallest number of songs that an invite needs. -->
     <string name="taste_too_few_songs">Like or play at least %1$d songs first.</string>
-    <!-- Translators: Message that the user sends to another person. %1$s is the name of the user; %2$s is a long code; %3$s is a link to the app. -->
-    <string name="taste_invite_message">%1$s wants to see how well your music taste matches. Copy this whole message, open Lanfy, tap your picture at the top and then Music match, and paste the invite.\n\n%2$s\n\nNo Lanfy yet? %3$s</string>
+    <!-- Translators: Message that the user sends to another person. %1$s is the name of the user; %2$s is a long code; %3$s and %4$s are links to the app for Android and for the iPhone. -->
+    <string name="taste_invite_message">%1$s wants to see how well your music taste matches. Copy this whole message, open Lanfy, tap your picture at the top and then Music match, and paste the invite.\n\n%2$s\n\nNo Lanfy yet? For Android: %3$s\n\nOn an iPhone: %4$s</string>
     <string name="taste_not_an_invite">No invite found. Copy the whole message that you got and try again.</string>
     <string name="taste_own_invite">This is your own invite. Send it to the other person.</string>
     <string name="taste_failed">The songs of the invite could not be loaded. Check your connection and try again.</string>

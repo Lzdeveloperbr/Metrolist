@@ -8,7 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
-import com.metrolist.android.ui.components.LATEST_APK_URL
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.utils.shareText
 import com.metrolist.shared.db.MusicDatabase
@@ -27,7 +26,6 @@ fun AndroidTasteMatchScreen(onBack: () -> Unit) {
     TasteMatchScreen(
         database = koinInject<MusicDatabase>(),
         playbackController = LocalPlaybackController.current,
-        appUrl = LATEST_APK_URL,
         onBack = onBack,
         onShare = { context.shareText(it) },
         onSongMenu = { menuSong = it },

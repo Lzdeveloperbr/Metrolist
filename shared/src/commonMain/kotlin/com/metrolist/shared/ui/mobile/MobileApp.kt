@@ -367,9 +367,6 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-/** The newest iPhone version, for people who get an invite and do not have the app. */
-private const val IPHONE_APP_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/tag/iphone"
-
 private data class MobileMenuSelection(
     val item: YTItem,
     val removeFromPlaylist: (() -> Unit)? = null,
@@ -1554,7 +1551,6 @@ fun MobileApp(
                                 TasteMatchScreen(
                                     database = database,
                                     playbackController = playbackController,
-                                    appUrl = IPHONE_APP_URL,
                                     onBack = ::back,
                                     onShare = playerServices::shareText,
                                     onSongMenu = { menuItem = MobileMenuSelection(it) },

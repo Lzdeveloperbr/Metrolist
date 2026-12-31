@@ -94,6 +94,8 @@ import com.metrolist.shared.ui.components.TurningBadge
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.utils.getText
+import com.metrolist.shared.utils.ANDROID_APP_URL
+import com.metrolist.shared.utils.IPHONE_APP_URL
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -110,7 +112,6 @@ private const val MAX_NAME_LENGTH = 24
 fun TasteMatchScreen(
     database: MusicDatabase,
     playbackController: PlaybackController,
-    appUrl: String,
     onBack: () -> Unit,
     onShare: (String) -> Unit,
     onSongMenu: (SongItem) -> Unit,
@@ -155,7 +156,8 @@ fun TasteMatchScreen(
                     Res.string.taste_invite_message,
                     name.ifBlank { getString(Res.string.taste_someone) },
                     TasteInvite(name, songs.map { it.id }).encode(),
-                    appUrl,
+                    ANDROID_APP_URL,
+                    IPHONE_APP_URL,
                 ),
             )
         }

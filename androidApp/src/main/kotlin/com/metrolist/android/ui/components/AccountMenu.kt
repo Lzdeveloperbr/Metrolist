@@ -20,10 +20,9 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.utils.ANDROID_APP_URL
+import com.metrolist.shared.utils.IPHONE_APP_URL
 import org.jetbrains.compose.resources.stringResource
-
-/** Always downloads the newest version. */
-internal const val LATEST_APK_URL = "https://github.com/Lzdeveloperbr/Metrolist/releases/latest/download/Lanfy.apk"
 
 @Composable
 fun AccountMenu(
@@ -71,7 +70,7 @@ fun AccountMenu(
         initialFocusRequester = initialFocusRequester,
         focusModifier = { shape -> Modifier.tvFocusHighlight(shape, outlined = true) },
         afterMenuContent = { dismiss ->
-            val message = stringResource(Res.string.share_app_message, LATEST_APK_URL)
+            val message = stringResource(Res.string.share_app_message, ANDROID_APP_URL, IPHONE_APP_URL)
             SettingsNavigationRow(
                 title = stringResource(Res.string.share_app),
                 icon = MetrolistIcons.Outlined.Share,
