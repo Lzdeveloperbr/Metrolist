@@ -6477,4 +6477,22 @@
         <item quantity="other">%1$d songs appear more than once. The first copy of each stays in the playlist, and these go:</item>
     </plurals>
     <string name="repeated_songs_none">This playlist has no repeated songs.</string>
+    <!-- Translators: Menu entry of the player and title of its page with ready-made sounds, such as slowed or bass. -->
+    <string name="sound_effects">Sound effects</string>
+    <string name="sound_effects_description">Slowed, 8D, bass and more</string>
+    <!-- Translators: The music without any effect. -->
+    <string name="sound_effect_none">Original</string>
+    <string name="sound_effect_none_description">As it was recorded</string>
+    <!-- Translators: Name of a popular kind of remix. Many languages keep the English words. -->
+    <string name="sound_effect_slowed">Slowed + reverb</string>
+    <string name="sound_effect_slowed_description">Slower and deeper, with an echo</string>
+    <!-- Translators: Name of a popular kind of remix. Many languages keep the English words. -->
+    <string name="sound_effect_sped_up">Sped up</string>
+    <string name="sound_effect_sped_up_description">Faster and higher</string>
+    <string name="sound_effect_orbit">8D audio</string>
+    <string name="sound_effect_orbit_description">The music moves around you. Use headphones</string>
+    <string name="sound_effect_bass">Bass boost</string>
+    <string name="sound_effect_bass_description">A stronger beat</string>
+    <string name="sound_effect_concert">Concert hall</string>
+    <string name="sound_effect_concert_description">As if you were at the show</string>
 </resources>

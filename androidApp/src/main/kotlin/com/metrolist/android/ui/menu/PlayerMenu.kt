@@ -90,6 +90,8 @@ import com.metrolist.shared.generated.resources.removed_dislike
 import com.metrolist.shared.generated.resources.removed_download
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.song_details
+import com.metrolist.shared.generated.resources.sound_effects
+import com.metrolist.shared.generated.resources.sound_effects_description
 import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.generated.resources.system_equalizer_unavailable
 import com.metrolist.shared.generated.resources.tempo_and_pitch
@@ -100,6 +102,8 @@ import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.playback.effects.SoundEffect
+import com.metrolist.shared.playback.effects.selectSoundEffect
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -113,9 +117,11 @@ import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
+import com.metrolist.shared.ui.components.SoundEffectsPage
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
+import com.metrolist.shared.ui.components.title
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -203,7 +209,7 @@ fun PlayerMenu(
     val addToPlaylist = LocalPlaylistAdder.current
     val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
-    var showPlaybackSpeed by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(PlayerMenuPage.MAIN) }
     var showEqualizer by remember { mutableStateOf(false) }
     val playerSession = LocalPlayerSession.current
     var showSleepTimer by remember { mutableStateOf(false) }
@@ -298,14 +304,20 @@ fun PlayerMenu(
             )
         } else {
             val motion = rememberNavigationMotion()
-            NavigationBackHandler(enabled = showPlaybackSpeed && !isTv) { showPlaybackSpeed = false }
+            NavigationBackHandler(enabled = page != PlayerMenuPage.MAIN && !isTv) { page = PlayerMenuPage.MAIN }
             AnimatedContent(
-                targetState = showPlaybackSpeed,
-                transitionSpec = { motion.transition(isPop = !targetState) },
-                label = "playerMenuTempoPitch",
-            ) { playbackSpeedPage ->
+                targetState = page,
+                transitionSpec = { motion.transition(isPop = targetState == PlayerMenuPage.MAIN) },
+                label = "playerMenuPage",
+            ) { visiblePage ->
                 Box(Modifier.blockInput(!transition.acceptsInput(EnterExitState.Visible))) {
-                    if (playbackSpeedPage) {
+                    if (visiblePage == PlayerMenuPage.SOUND_EFFECTS) {
+                        SoundEffectsPage(
+                            selected = Settings.shared.soundEffect,
+                            canChangeSpeed = !isInListenTogetherRoom,
+                            onSelect = { selectSoundEffect(it, onPlaybackSpeedChange, onPlaybackPitchChange) },
+                        )
+                    } else if (visiblePage == PlayerMenuPage.TEMPO) {
                         PlaybackSpeedPage(
                             speed = playbackSpeed,
                             onSpeedChange = onPlaybackSpeedChange,
@@ -313,7 +325,7 @@ fun PlayerMenu(
                             onPitchChange = onPlaybackPitchChange,
                             speedEnabled = !isInListenTogetherRoom,
                             varispeed = Settings.shared.varispeed,
-                            onBack = { showPlaybackSpeed = false },
+                            onBack = { page = PlayerMenuPage.MAIN },
                         )
                     } else {
                         LazyColumn(
@@ -604,7 +616,22 @@ fun PlayerMenu(
                                                     }
                                                 }
                                             }),
-                                            tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
+                                            tempoPitchMenuAction(Settings.shared.varispeed) { page = PlayerMenuPage.TEMPO },
+                                            if (supportsKaraoke) {
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Outlined.Headphones,
+                                                    title = stringResource(Res.string.sound_effects),
+                                                    description =
+                                                        if (Settings.shared.soundEffect == SoundEffect.NONE) {
+                                                            stringResource(Res.string.sound_effects_description)
+                                                        } else {
+                                                            stringResource(Settings.shared.soundEffect.title)
+                                                        },
+                                                    onClick = { page = PlayerMenuPage.SOUND_EFFECTS },
+                                                )
+                                            } else {
+                                                null
+                                            },
                                             if (supportsKaraoke) {
                                                 PlayerMenuAction(
                                                     icon = MetrolistIcons.Rounded.Mic,
@@ -639,6 +666,8 @@ fun PlayerMenu(
         }
     }
 }
+
+private enum class PlayerMenuPage { MAIN, TEMPO, SOUND_EFFECTS }
 
 @Composable
 private fun PlaybackSpeedPage(

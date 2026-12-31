@@ -3424,4 +3424,18 @@
         <item quantity="other">%1$d músicas estão repetidas. A primeira de cada uma continua na playlist, e estas saem:</item>
     </plurals>
     <string name="repeated_songs_none">Esta playlist não tem músicas repetidas.</string>
+    <string name="sound_effects">Efeitos de som</string>
+    <string name="sound_effects_description">Slowed, 8D, grave turbinado e mais</string>
+    <string name="sound_effect_none">Original</string>
+    <string name="sound_effect_none_description">Do jeito que foi gravada</string>
+    <string name="sound_effect_slowed">Slowed + reverb</string>
+    <string name="sound_effect_slowed_description">Mais lenta e grave, com eco</string>
+    <string name="sound_effect_sped_up">Acelerada (sped up)</string>
+    <string name="sound_effect_sped_up_description">Mais rápida e aguda</string>
+    <string name="sound_effect_orbit">Áudio 8D</string>
+    <string name="sound_effect_orbit_description">A música gira em volta de você. Use fones</string>
+    <string name="sound_effect_bass">Grave turbinado</string>
+    <string name="sound_effect_bass_description">A batida fica mais forte</string>
+    <string name="sound_effect_concert">Show ao vivo</string>
+    <string name="sound_effect_concert_description">Como se você estivesse no show</string>
 </resources>

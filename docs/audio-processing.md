@@ -24,6 +24,16 @@ On Android, `KaraokeMode` plays stereo PCM16 without its lead voice. `VocalReduc
 
 `KaraokeAudioProcessor` runs before the equalizer. It holds back up to 4,095 frames and releases them at the end of the stream, so the number of frames does not change. Turning the mode on requires PCM, so it disables offload. It is unavailable while casting or controlling another device, and it ends with the app. In Mix queues it follows the splice, so it also works on the blend.
 
+## Sound effects
+
+On Android, **Sound effects** in the player menu applies one of the ready-made `SoundEffect`s. `SoundEffectAudioProcessor` runs `SoundEffectFilter` on stereo PCM16 after the karaoke processor and before the equalizer:
+
+- Slowed + reverb and Concert hall add a Freeverb reverb, whose input loses the bass below 150 Hz.
+- 8D audio turns a narrowed image around the head once every ten seconds. The far ear gets it quieter, darker and up to 0.6 ms later.
+- Bass boost is a low shelf of 8 dB at 90 Hz.
+
+All of them end in the limiter of `ParametricEqualizer` and keep the number of frames. A change fades through the original sound for 40 ms each way. Slowed + reverb and Sped up also set tempo and pitch to the same factor; the other effects leave the user's tempo and pitch alone. The choice stays after a restart, like the tempo. An effect that changes samples disables offload.
+
 ## Android Mix
 
 Mix queues use `MediaCodecAudioRenderer` for both Opus and AAC, because a change of renderer between two songs cuts the blend. `LibopusCodecAdapter` puts the bundled libopus behind that renderer, so Opus still decodes in the app's own process. The platform Opus decoder wakes several processes for every 20 ms packet, which made playback with Mix cost about six times the CPU. Song analysis decodes with the same `OpusPcmDecoder`. AAC and x86 devices use the platform codec. Mix queues disable offload, encoded passthrough and both silence skipping modes. Media3 trims the decoded audio, duplicates mono into stereo and converts high-resolution PCM to PCM16. The splice applies per-song normalization at the decoder's output rate. A separate Sonic resampler holds the AudioTrack at the first stream's rate before EQ and playback speed processing.

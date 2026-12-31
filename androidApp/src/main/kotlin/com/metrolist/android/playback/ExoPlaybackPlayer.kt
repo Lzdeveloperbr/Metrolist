@@ -1177,6 +1177,7 @@ class ExoPlaybackPlayer(
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
                 .combine(KaraokeMode.enabled) { _, _ -> Unit }
+                .combine(snapshotFlow { Settings.shared.soundEffect.changesSamples }) { _, _ -> Unit }
                 .collect { applyAudioPreferences() }
         }
         attachPlayerListeners(exo)
@@ -2445,7 +2446,7 @@ class ExoPlaybackPlayer(
                     // Offload bypasses the splice, which a mixed playlist's queue needs.
                     crossfade = Settings.shared.crossfadeEnabled || spliceProcessors[player]?.mixing == true,
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
-                    karaoke = KaraokeMode.enabled.value,
+                    soundChanged = KaraokeMode.enabled.value || Settings.shared.soundEffect.changesSamples,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
                 ).canOffload
