@@ -382,7 +382,7 @@ object SpotifyUrlPlaylistImporter {
                     (track["uri"] as? JsonPrimitive)?.contentOrNull
                         ?: (wrapper["_uri"] as? JsonPrimitive)?.contentOrNull
                         ?: (wrapper["uri"] as? JsonPrimitive)?.contentOrNull.orEmpty()
-                if (trackTitle.isBlank()) continue
+                if (uri.startsWith("spotify:local:") || trackTitle.isBlank()) continue
                 val artistName =
                     ((track["artists"] as? JsonObject)?.get("items") as? JsonArray)
                         .orEmpty()
@@ -391,8 +391,7 @@ object SpotifyUrlPlaylistImporter {
                             (profile?.get("name") as? JsonPrimitive)?.contentOrNull
                         }.joinToString(", ")
                         .replace('\u00A0', ' ')
-                // Local files have no YouTube counterpart to look up, but the import must report them as missing.
-                tracks += track.toImportTrack(trackTitle, artistName).copy(searchAllowed = !uri.startsWith("spotify:local:"))
+                tracks += track.toImportTrack(trackTitle, artistName)
                 if (tracks.size >= PlaylistImportManager.MAX_PLAYLIST_TRACKS) break
             }
 

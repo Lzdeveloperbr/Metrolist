@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_provider_spotify
 import com.metrolist.shared.generated.resources.spotify_import_error_load_playlists
 import com.metrolist.shared.generated.resources.spotify_import_error_no_playlists
@@ -16,9 +17,10 @@ import com.metrolist.shared.generated.resources.spotify_import_loading_library
 import com.metrolist.shared.generated.resources.spotify_import_loading_playlists
 import com.metrolist.shared.generated.resources.spotify_import_skipped_playlists
 import com.metrolist.shared.network.sharedHttpEngine
+import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportSourceType
-import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import meow.nyx.spotlib.LogLevel
@@ -27,6 +29,7 @@ import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
 import meow.nyx.spotlib.SpotifyLogger
 import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.util.logging.Logger
 
@@ -96,7 +99,11 @@ internal fun DesktopSpotifyImportFlow(
             fallbackStage = { if (spotifyManager.isAuthenticated) DesktopImportStage.PICKER else DesktopImportStage.LOGIN },
             onFailure = { error ->
                 logger.warning("Failed to load selected playlists: ${error.message}")
-                if (error is ImportException) importErrorMessage(error) else error.message ?: loadPlaylistsFailed
+                if ((error as? ImportException)?.errorKey == ImportErrorKey.TooManyTracks) {
+                    getString(Res.string.import_error_track_limit, PlaylistImportManager.MAX_PLAYLIST_TRACKS)
+                } else {
+                    error.message ?: loadPlaylistsFailed
+                }
             },
         ) { onProgress ->
             val result =

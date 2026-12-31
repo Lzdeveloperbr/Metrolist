@@ -17,7 +17,18 @@ internal fun preparePlaylistBatch(
     playlists.map { playlist ->
         ImportedPlaylistData(
             title = playlist.name,
-            tracks = playlist.tracks.map(SpotifyImportManager.ImportTrack::toCsvTrack),
+            tracks =
+                playlist.tracks.map {
+                    PlaylistImportManager
+                        .CsvTrack(
+                            it.title,
+                            it.artist,
+                            null,
+                            album = it.album,
+                            durationSeconds = it.durationSeconds,
+                            isExplicit = it.isExplicit,
+                        )
+                },
             source = source,
             provider = provider,
             coverUrl = playlist.image,
