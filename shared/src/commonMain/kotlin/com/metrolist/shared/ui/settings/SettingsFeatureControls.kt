@@ -496,7 +496,11 @@ internal fun ThemeSeedColorSetting(
             presets.forEach { (color, labelResource) ->
                 val label = stringResource(labelResource)
                 val isSelected = color.toHexRgb() == selectedColor.toHexRgb()
-                val scheme = remember(color, isDark, paletteStyle) { themeColorScheme(color, isDark, paletteStyle) }
+                val contrast = Settings.shared.contrastLevel
+                val scheme =
+                    remember(color, isDark, paletteStyle, contrast) {
+                        themeColorScheme(color, isDark, paletteStyle, contrast.toDouble())
+                    }
                 Surface(
                     modifier =
                         Modifier
@@ -617,7 +621,7 @@ fun SettingsMainSwitch(
                     enabled = enabled,
                     role = Role.Switch,
                     interactionSource = interactionSource,
-                    indication = ripple(),
+                    indication = ripple(enableFocusIndication = false),
                     onValueChange = {
                         haptics.toggle(it)
                         onCheckedChange(it)

@@ -47,6 +47,18 @@ sealed class Screen : NavKey {
     data object Wrapped : Screen()
 
     @Serializable
+    data object SongQuiz : Screen()
+
+    @Serializable
+    data object TasteMatch : Screen()
+
+    @Serializable
+    data object CarMode : Screen()
+
+    @Serializable
+    data object NewYear : Screen()
+
+    @Serializable
     data class StatisticsDetail(
         val detail: String,
         val period: String,
@@ -167,6 +179,9 @@ sealed class Screen : NavKey {
     data class PlaylistImport(
         val openSpotify: Boolean = false,
     ) : Screen()
+
+    @Serializable
+    data object MissingImportSongs : Screen()
 
     @Serializable
     data object Updates : Screen()

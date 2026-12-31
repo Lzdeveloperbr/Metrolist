@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers show the first four. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
@@ -9,10 +10,31 @@
     </shortcut>
     <shortcut
         android:enabled="true"
-        android:icon="@drawable/shortcut_library"
-        android:shortcutId="library"
-        android:shortcutShortLabel="@string/filter_library">
-        <intent android:action="com.lzdeveloper.batuque.action.LIBRARY" />
+        android:icon="@drawable/shortcut_liked"
+        android:shortcutId="liked"
+        android:shortcutShortLabel="@string/liked_songs">
+        <intent android:action="com.lzdeveloper.batuque.action.OPEN_WIDGET_TARGET">
+            <extra
+                android:name="widget_target_type"
+                android:value="AUTO_PLAYLIST" />
+            <extra
+                android:name="widget_target_id"
+                android:value="liked" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_downloaded"
+        android:shortcutId="downloaded"
+        android:shortcutShortLabel="@string/filter_downloaded">
+        <intent android:action="com.lzdeveloper.batuque.action.OPEN_WIDGET_TARGET">
+            <extra
+                android:name="widget_target_type"
+                android:value="AUTO_PLAYLIST" />
+            <extra
+                android:name="widget_target_id"
+                android:value="downloaded" />
+        </intent>
     </shortcut>
     <shortcut
         android:enabled="true"
@@ -20,5 +42,12 @@
         android:shortcutId="crash_logs"
         android:shortcutShortLabel="@string/crash_logs">
         <intent android:action="com.lzdeveloper.batuque.action.CRASH_LOGS" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_library"
+        android:shortcutId="library"
+        android:shortcutShortLabel="@string/filter_library">
+        <intent android:action="com.lzdeveloper.batuque.action.LIBRARY" />
     </shortcut>
 </shortcuts>

@@ -20,6 +20,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_download_songs
 import com.metrolist.shared.generated.resources.import_download_songs_desc
 import com.metrolist.shared.generated.resources.import_download_songs_mobile_data
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -53,7 +54,11 @@ internal fun ImportDownloadOption(
             Text(stringResource(Res.string.import_download_songs), style = MaterialTheme.typography.titleSmall)
             Text(
                 stringResource(
-                    if (network.isCellular) Res.string.import_download_songs_mobile_data else Res.string.import_download_songs_desc,
+                    if (network.isCellular && !Settings.shared.downloadOnWifiOnly) {
+                        Res.string.import_download_songs_mobile_data
+                    } else {
+                        Res.string.import_download_songs_desc
+                    },
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

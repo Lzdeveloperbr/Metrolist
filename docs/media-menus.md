@@ -18,13 +18,17 @@ Unavailable episodes remain visible for management and sharing. Disable playback
 
 Keep downloads, storage permissions, confirmation, native sharing, clipboard modifiers, file export and System equalizer as platform callbacks. Guests cannot start radio or bypass host transport restrictions.
 
-Player copy actions confirm success only after the clipboard write completes. Android clipboard permission denials show an error and keep the Share icon. Desktop completion callbacks run after either the AWT write or the asynchronous Wayland write.
+Player copy actions confirm success only after the clipboard write completes. Android clipboard permission denials show an error and keep the Share icon. Desktop does the same: on Windows only one program can open the clipboard at a time, so `DesktopClipboard` retries for half a second, then shows the error. `ProvideDesktopClipboard` gives it to every AWT window, dialog and popup, because Compose resets `LocalClipboard` in each of them.
 
 Android and iOS song, queue and player menus use the shared player session for dislikes. Disliking the current song invokes the player's Next command, including room restrictions and remote playback routing. Removing a dislike or disliking another song does not advance playback. Queue occurrences stay in place.
 
 Song, queue and player menus share the confirmed Delete upload action for signed-in users. It reads stored upload metadata for rows built from downloads or incomplete queue metadata and fetches the complete uploads list if the entity ID is missing. Deletion clears library membership while keeping local audio, history and playlist entries; download removal and playlist removal have their own actions.
 
 The shared mobile playlist menu offers local hiding for remote and stored playlists. Hiding keeps the playlist on YouTube Music and uses the hidden-library restore setting. Built-in collections and history playlists have their own menus.
+
+Collaborate appears in the shared playlist menu for editable YouTube Music playlists while signed in. The owner creates an invite link or ends the collaboration there. YouTube refuses invites for private playlists, so the dialog makes the playlist unlisted first, which needs a YouTube channel. Opening an invite link shows the playlist and asks before joining. `PlaylistCollaborationDialogs` is mounted at each app root because the menu closes before the dialog opens.
+
+Remove repeated songs appears in the shared playlist menu for editable local playlists. It lists later copies of a song, by ID or by equal title and artist, and removes them after a confirmation. `RepeatedSongsDialog` is mounted at each app root for the same reason.
 
 Built-in collections use the Speed Dial pin action and playlist rows: Liked songs, Downloaded, My top 100, Cached, Uploaded, New episodes, Episodes for later, History, and the weekly and monthly history playlists. Shortcut IDs resolve to their Library destinations. Tiles resolve titles from resources and use collection covers or icons, including for empty collections and signed-out users. Account playlist aliases share pin state with the corresponding shortcut. Desktop Home shows these pins in Speed Dial and excludes library and local sections elsewhere.
 
@@ -40,6 +44,7 @@ Menus for a pinned item also offer Move earlier and Move later in Speed dial. Ea
 | iOS player | Uses the shared mobile song model, including the like header and radio action. View artist, View album and Song details precede downloads, dislike and block actions, matching Android. Equalizer, tempo and pitch and room navigation follow. Sleep timer is in the menu and queue, using the same playback session. Portrait Standard and Vintage hide its main-player button when Player actions at the bottom is on; other layouts retain their timer controls. The tempo and pitch action uses Playback speed when varispeed is enabled. |
 | Queue menus | Android and iOS use the song menu, including its download removal, with Remove from queue and room navigation. Desktop uses occurrence removal callbacks supplied by the queue host. |
 | Collection loading | Android's Media3 launchers also manage queue titles and album/playlist loading. Desktop resolves auto collections and stored membership; mobile uses its database and remote loaders. These stay host adapters. |
+| Playlist export | Android, desktop and iOS offer CSV and M3U through `CollectionExportFormat`. Android and desktop choose the destination first. iOS loads the songs, writes a temporary file and opens the Files save dialog. |
 | Episode and library-only menus | Desktop has saved-episode and compact library management actions with no matching mobile menu. Their model composition stays in the desktop host. |
 | Native actions | Download permissions, storage deletion/confirmation, native sharing, clipboard modifiers, file export and system equalizer launch are platform callbacks. |
 
@@ -57,7 +62,7 @@ On Android and desktop, About Artist photos open a full-screen viewer with Share
 
 ## Collection headers
 
-Album and playlist pages show a connected playback ButtonGroup below the header metadata at compact, medium and wide widths. Shuffle is on the left and Play all on the right. Both have an icon and label, split the row width equally through weights and ellipsize long labels. Android, desktop and the shared mobile host show a Like toggle at the end of album and remote non-editable playlist headers, using the same bookmark state, sync and error feedback as the menu. Built-in collections and local or editable playlists omit Like. Playback buttons disappear when the displayed song list is empty. Wide headers scroll independently.
+Album and playlist pages show a connected playback ButtonGroup below the header metadata at compact, medium and wide widths. Shuffle is on the left and Play all on the right. Both have an icon and label, split the row width equally through weights and ellipsize long labels. Android, desktop and the shared mobile host show a Like toggle at the end of album and remote non-editable playlist headers, using the same bookmark state, sync and error feedback as the menu. Built-in collections and local or editable playlists omit Like. On Android, a download button ends the row for albums, playlists, liked songs, the top 100 and uploads. It fills up while the songs download and then opens the download queue; once everything is downloaded, it offers to remove the files. Playback buttons disappear when the displayed song list is empty. Wide headers scroll independently.
 
 Playlist pages show one cover. Shared mobile playlists use the same sort, direction, reorder and search controls as Android and desktop. Editable mobile playlists use Android's shared Add song content, including duplicate confirmation, inside the mobile sheet host. Item song menus expose Details for the selected song, even when it is not playing.
 
@@ -65,7 +70,7 @@ Android and iOS expose Swipe song gesture in playlists in Appearance settings. W
 
 Album and playlist pages have no playback FABs. Editable playlists have an Add song FAB. It collapses its label on forward scrolling and hides near the list end or during search. It uses the host's player and navigation padding and stays inside the desktop content pane.
 
-Back, More and cover editing sit in the top bar. Like and Remove from library are also in the top-bar menu, and desktop header right-click opens that menu. Search sits at the right end of the sort row, aligned with the artwork and title card. Download, download progress, removal, editing and other collection actions are in the menus.
+Back, More and cover editing sit in the top bar. Like and Remove from library are also in the top-bar menu, and desktop header right-click opens that menu. Search sits at the right end of the sort row, aligned with the artwork and title card. Download, removal, editing and other collection actions are in the menus.
 
 Saving a cover change on an editable YouTube Music playlist asks whether to apply it only in Metrolist on this device or sync it with YouTube Music. Only the synced option requires a Google account verified with a phone number. Read-only and signed-out playlists offer local cover editing through the playlist menu. Removing a local override keeps the YouTube cover. Cover-only edits do not send a rename or description request, and success feedback appears after the selected operation completes.
 

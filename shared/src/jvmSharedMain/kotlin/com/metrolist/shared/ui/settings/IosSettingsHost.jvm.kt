@@ -13,6 +13,9 @@ actual fun IosPlayerVisibilityEffect(
     isPlaying: Boolean,
 ) = Unit
 
+@Composable
+internal actual fun IosKeepScreenOnEffect(enabled: Boolean) = Unit
+
 @Suppress("UNUSED_PARAMETER")
 @Composable
 actual fun rememberIosFontActions(
@@ -29,6 +32,8 @@ actual fun rememberIosLogExportAction(
     title: String,
     description: String,
 ): SettingsHostAction = SettingsHostAction("iosExportLogs", title, description, enabled = false, onClick = {})
+
+actual fun iosWidgetPreviews(): WidgetPreviews? = null
 
 @Suppress("UNUSED_PARAMETER")
 actual fun applyIosAppLanguage(language: String) = Unit

@@ -53,11 +53,20 @@ fun AddSongSources(
     isLocalPlaylist: Boolean,
     searchResults: List<SongItem>,
     searchContent: @Composable () -> Unit,
+    startWithLikedSongs: Boolean = false,
     songList: @Composable (List<SongItem>) -> Unit,
 ) {
-    var source by remember { mutableStateOf(AddSongSource.SEARCH) }
+    val sources =
+        remember {
+            if (startWithLikedSongs && SongLikeState.likedSongsFlow.value.isNotEmpty()) {
+                listOf(AddSongSource.LIKED, AddSongSource.SEARCH, AddSongSource.RECENT)
+            } else {
+                AddSongSource.entries
+            }
+        }
+    var source by remember { mutableStateOf(sources.first()) }
     ChipShelf(
-        options = AddSongSource.entries,
+        options = sources,
         selectedOption = source,
         onSelectionChange = { if (it != null) source = it },
         label = { stringResource(it.label) },

@@ -8,6 +8,7 @@ package com.metrolist.android.di
 import coil3.ImageLoader
 import coil3.imageLoader
 import com.metrolist.android.playback.AudioCacheManager
+import com.metrolist.android.playback.DownloadedLyrics
 import com.metrolist.android.playback.ExoPlaybackBenchmarkPlayer
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -72,6 +73,15 @@ fun appModule(beforeDatabaseOpen: () -> Unit) =
                 context = androidContext(),
                 audioCacheManager = get(),
                 database = get(),
+                onDownloaded = { song -> get<DownloadedLyrics>().saveSoon(song) },
+            )
+        }
+
+        single<DownloadedLyrics> {
+            DownloadedLyrics(
+                scope = get(),
+                database = get(),
+                lyrics = get(),
             )
         }
 

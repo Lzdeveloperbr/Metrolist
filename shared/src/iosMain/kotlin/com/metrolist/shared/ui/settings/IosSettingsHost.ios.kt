@@ -22,6 +22,7 @@ import com.metrolist.shared.settings.mapIosDeviceSettings
 import com.metrolist.shared.settings.resolveAppLanguageTag
 import com.metrolist.shared.ui.theme.IosFontManager
 import com.metrolist.shared.utils.IosApplicationLog
+import com.metrolist.shared.widget.IosWidgetLayouts
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.jetbrains.compose.resources.ComposeEnvironment
@@ -161,7 +162,7 @@ private object IosScreenAwake {
 }
 
 @Composable
-internal fun IosKeepScreenOnEffect(enabled: Boolean) {
+internal actual fun IosKeepScreenOnEffect(enabled: Boolean) {
     DisposableEffect(enabled) {
         if (enabled) IosScreenAwake.acquire()
         onDispose { if (enabled) IosScreenAwake.release() }
@@ -256,3 +257,5 @@ private fun setStatusBarHidden(hidden: Boolean) {
         `object` = NSNumber(bool = hidden),
     )
 }
+
+actual fun iosWidgetPreviews(): WidgetPreviews? = IosWidgetLayouts.previews

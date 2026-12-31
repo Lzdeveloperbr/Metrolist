@@ -25,7 +25,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
             }
 
             SettingsPageId.CONTENT -> {
-                listOf("youtubeAccount", "localization", "filtering", "homeSections", "autoPlaylists", "artistSources")
+                listOf("youtubeAccount", "localization", "network", "filtering", "homeSections", "autoPlaylists", "artistSources")
             }
 
             SettingsPageId.PRIVACY -> {
@@ -81,6 +81,8 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                 SettingsPageId.PLAYER to "audio" -> {
                     listOf(
                         "audioQuality",
+                        "musicVideoQuality",
+                        "audioOutputDevice",
                         "seekDuration",
                         "seekExtraSeconds",
                         "playbackSpeed",
@@ -108,6 +110,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "rememberShuffleRepeat",
                         "persistentShuffle",
                         "legacyShuffle",
+                        "addToQueueBeforeUpcoming",
                         "preventDuplicates",
                     )
                 }
@@ -123,6 +126,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "hideNonMusicalVideos",
                         "hidePodcasts",
                         "hidePlaylistRecommendations",
+                        "hideHomeGenreChips",
                         "blockAiArtists",
                         "skipSoundProofArtists",
                         "hideShortSongs",
@@ -179,7 +183,6 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "showPlayerCollapseButton",
                         "musicVideoPlaybackEnabled",
                         "showPlayerVideoButton",
-                        "musicVideoQuality",
                     )
                 }
 

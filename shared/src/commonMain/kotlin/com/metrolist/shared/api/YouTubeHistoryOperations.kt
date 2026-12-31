@@ -20,8 +20,6 @@ internal class YouTubeHistoryOperations(
 
     fun isHistorySyncEnabled(): Boolean = isYouTubeHistoryAvailable() && Settings.shared.ytmSync && !Settings.shared.pauseListenHistory
 
-    suspend fun getHistory(): List<YouTubeHistoryEntry> = getHistoryResult().entries
-
     suspend fun getHistoryResult(): YouTubeHistoryResult {
         val requestSession = innerTube.sessionSnapshot()
         return try {
@@ -47,7 +45,8 @@ internal class YouTubeHistoryOperations(
             val first = parseHistoryResponse(loadPage(browseId = "FEmusic_history"))
             val result =
                 collectPageBranches(first, maxRequests = Int.MAX_VALUE) { branch ->
-                    parseHistoryResponse(loadPage(continuation = branch.token), branch.sectionTitle)
+                    val page = readBrowseContinuation { loadPage(continuation = branch.token) }
+                    parseHistoryResponse(page, branch.sectionTitle)
                 }
             requireHistorySync()
             if (result.complete) YouTubeSyncState.succeeded("history") else notifyFailure(requestSession)

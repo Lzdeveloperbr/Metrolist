@@ -72,6 +72,8 @@ CATEGORIES = {
     for locale in locales.split()
 }
 FORMAT = re.compile(r"%(?:(\d+)\$([-#+ 0,(<]*\d*(?:\.\d+)?)|([-#+0,(<]*\d*(?:\.\d+)?))([a-zA-Z])")
+# Lanfy maintains this catalog by hand and shows the crash screens in Portuguese as well.
+CRASH_CATALOG = "values-pt-rBR"
 # Plurals normally format their selection count first. These callers pass it second or do not format it.
 COUNT_ARGUMENT = {"download_notification_progress": 2, "queued_songs": 2, "import_playlists_notice": 2,
                   "import_review_playlists": None}
@@ -134,7 +136,7 @@ def catalog_errors(catalog, base, directory):
         if name.startswith("crash_") or name == "database_downgrade":
             if reference.get("translatable") != "false":
                 yield f"{name}: crash recovery resources must set translatable=\"false\" in the base catalog"
-            if locale is not None:
+            if locale is not None and directory != CRASH_CATALOG:
                 yield f"{name}: crash recovery resources must not appear in locale catalogs"
                 continue
         if element.tag != reference.tag:

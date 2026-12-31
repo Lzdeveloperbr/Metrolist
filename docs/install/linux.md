@@ -44,7 +44,7 @@ metrolist
 
 Homebrew only installs from trusted taps, so `brew trust` is needed once.
 
-The cask installs the AppImage and its application menu entry. If `~/.local/share/applications/Metrolist.desktop` already exists, run `brew install --cask --force metrolistgroup/tap/metrolist` so Homebrew can replace it. The formula unpacks the AppImage and adds a `metrolist` command, so FUSE is not needed. `brew info metrolistgroup/tap/metrolist` shows how to add the formula's desktop entry to your application menu. Update the formula with `brew upgrade metrolist`, or the cask with `brew upgrade --cask metrolist`.
+The cask installs the AppImage and its application menu entry. If `~/.local/share/applications/com.metrolist.desktop.desktop` already exists, run `brew install --cask --force metrolistgroup/tap/metrolist` so Homebrew can replace it. The formula unpacks the AppImage and adds a `metrolist` command, so FUSE is not needed. `brew info metrolistgroup/tap/metrolist` shows how to add the formula's desktop entry to your application menu. Update the formula with `brew upgrade metrolist`, or the cask with `brew upgrade --cask metrolist`.
 
 ## Nix
 
@@ -71,7 +71,11 @@ Inside the sandbox, the download folder can only be Downloads or Music. Update w
 
 ## Update and uninstall
 
-Release and nightly AppImages carry update information, so [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and AppImageLauncher can update them in place. Stable AppImages follow stable releases; the nightly follows nightly builds. To update by hand, back up, quit, then replace the AppImage with a verified download of the same architecture. Deleting an AppImage leaves profile data and music outside it. Sign out first to remove saved sessions, and preserve backups before clearing data.
+Open **Settings > Updates** and choose **Install** to update a downloaded AppImage. Metrolist needs write access to the file and its directory. Otherwise, it opens the release in your browser. For package manager installs, use the package manager even if Metrolist offers **Install**. Replacing the file directly leaves the package manager's version record out of date.
+
+Metrolist downloads the full AppImage and checks its size and SHA-256 digest before replacing the current file. It keeps the original file permissions. A failed download or verification leaves the current file intact. If Metrolist closes but does not reopen, start the updated AppImage yourself.
+
+Release and nightly AppImages also carry update information, so [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) and AppImageLauncher can update them in place. Stable AppImages follow stable releases; the nightly follows nightly builds. To update by hand, back up, quit, then replace the AppImage with a verified download of the same architecture. Deleting an AppImage leaves profile data and music outside it. Sign out first to remove saved sessions, and preserve backups before clearing data.
 
 ## Common problems
 

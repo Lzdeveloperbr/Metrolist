@@ -27,7 +27,7 @@ When Hide AI-generated music is on, Metrolist checks visible songs in the backgr
 
 YouTube's badge reads "This audio was altered or fully generated using AI", and music partners use it for both fully and partly generated tracks, so the label is not proof that a song is fully generated. `BlockedContent.feedSnapshot()` hides labeled songs from feeds: Home and browse sections, Speed Dial, radio and autoplay additions, search suggestions, playlist suggestions and the queue's suggested tracks. `BlockedContent.snapshot()` leaves them in the user's playlists, liked songs, library, history, statistics, queue, album and artist pages (including their browse pages and "See all" lists) and search results, where song rows show an AI badge. A song the user picks to start a radio stays in that radio.
 
-A tagged song can appear briefly in a feed before the check finishes. The app remembers tagged songs for the session and caches negative results for an hour. If a check fails, the song stays visible. The app retries once after a minute if the row is still on screen. The separate AiSList artist cache still works offline and hides those artists everywhere. Turning the switch off disables both filters and the badge.
+A tagged song can appear briefly in a feed before the check finishes. The app remembers tagged songs for the session and caches negative results for an hour. If a check fails, the song stays visible. The app retries once after a minute if the row is still on screen. The separate AiSList artist cache still works offline and hides those artists everywhere. The Library keeps every playlist the user created or saved, because YouTube gives only the creator's display name and the user's own name can equal a listed handle. Editable playlists are exempt from the list on every page. Turning the switch off disables both filters and the badge.
 
 ## Pagination
 
@@ -35,12 +35,15 @@ App callers use `shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeRe
 
 - Playlist page flows are cold and emit deltas without prefetch. `first()` must not request continuations. Resume from the saved cursor and preserve duplicates by song ID plus playlist occurrence ID.
 - Generated mix continuations have no final page. Whole-playlist actions use the loaded pages as a finite snapshot, and a cache refresh replaces the previous batch. Normal playlists and albums still load every page.
+- Playlist, library, upload and history sync retry a metadata-only continuation twice with the same cursor. A third missing page fails the read. An explicit empty shelf can end the list. On playlists, this applies to cursors inside the track shelf. A cursor in `sectionListRenderer.continuations` or a `continuationItemRenderer` beside the shelf loads related content. A metadata-only response ends that branch without skipping pending tracks.
+- If a Liked songs continuation is still missing or a temporary network or server error interrupts it, resume once at that page before restarting the whole refresh. Only a complete response can replace saved likes.
 - Consumers sharing a playlist cursor reuse successful deltas. Failure or cancellation leaves it retryable. Keep account/session checks around reused results.
 - Playlist cursors retain the first response's visitor for continuation requests, including during a region override. This visitor stays with the cursor and does not replace the global session visitor.
 - Podcast pagination follows distinct continuation branches and deduplicates episode IDs. Retain sibling tokens and failed cursors. Playlist, playlist-suggestion, album and podcast cursors accept the selected account's delegated page when discovery finishes, while other session changes cancel pagination. Whole-podcast actions need every episode.
 - Interactive browse/Home shelf loaders request first pages with `loadAllPages = false`. Resume shelf cursors before outer cursors, preserve response order and retain failures for retry.
 - `PlaylistPage.isOffline` marks an incomplete local snapshot. It cannot replace full stored membership, remote counts or account likes. Liked-song sync disables offline fallback.
-- Signing out keeps likes on saved library songs and local files. Only the same account can sync pending votes and edits made while signed out. A first login still imports guest likes.
+- Signing out keeps likes on saved library songs and local files. Only the same account can sync pending votes and edits made while signed out. A first login still imports guest likes. When the connection returns, Metrolist retries account discovery if needed and sends pending votes. It retries a failed Liked songs refresh once per connection, even if the request fails after the connection returns.
+- Each failed sync operation shows one warning until it succeeds or the session clears. Try again runs the latest retry for that failure. It does not mark the operation successful or restart the automatic retry.
 - Playlist queues finish continuations before recommendations. Full-queue consumers, including synchronized playback, need complete snapshots. Respect cancellation and Auto load more when accepting in-flight results.
 
 Artist failures retain available offline data. Without it, propagate the original error and log the response stage/status without bodies or credentials.
@@ -55,19 +58,45 @@ Tracks pages reuse the catalog visitor and continuation token without changing t
 
 Home and submitted searches distinguish HTTP failures from transport failures. InnerTube HTTP errors show the response status without connection advice; I/O failures and request timeouts keep connection advice. Other failures use a generic retry message. Home and Search retain an error category and format its text when displayed, so changing app language does not require another request. Search keeps local fallback results alongside the online error. HTTP 400 alone does not establish that the selected content country is unsupported, so these messages do not diagnose a region or change content settings.
 
+InnerTubeX empties the body of a rejected request but keeps its `Content-Length`, and Ktor then reports a length mismatch instead of the status. The shared OkHttp engine therefore drops that header from answers with a status of 400 or higher. An HTTP 403 with a web page instead of JSON is Google refusing the address, so it does not end the session.
+
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
-Spotify account imports first search with the source album in the query, then retry without it if no title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
+On Android, Home starts with up to six shortcuts to the user's playlists, also while the feed loads or without a connection. They come from the database through `homeShortcuts`: the last opened playlist first, then the newest, without playlists of a signed-out account. Home sections in Content settings hide them like any other section. The desktop Home keeps excluding library content.
 
-Titles match across guest credits and remaster labels. YouTube Music adds guests to the title with wording that follows the content language, such as `(part. Sia)` in Portuguese and `(con Sia)` in Spanish, so a bracket that names one of the source's other artists counts as a credit. A title without its label only competes after exact titles from the same album.
+Playlist imports look up YouTube IDs directly. If the requested recording is unavailable, the importer leaves it unmatched. For tracks without an ID, the importer searches by title and any artist and album information available. It can retry without the album and with simplified credits. Each search checks the original title, artist credits and recording version. When both durations are known, they must agree within five seconds.
 
-A failed search only skips its song when searches for other songs get an answer meanwhile. While none does, the import says that it is waiting and tries again for about half an hour, then saves the songs found so far and reports how many are missing. Importing into the same playlist again only searches for songs it has no match for yet. The half hour covers a lost connection as well as a refusal: from data-center addresses, YouTube Music answered searches for about a minute, at any pace, and then refused every request with HTTP 403 for about 15 minutes.
+Without an artist, the importer accepts only one distinct exact title match across all searches. An unsupported link needs both a supplied title and artist. The importer skips titles inferred from URLs and paths, including on retry.
 
-The Spotify picker lists liked songs, playlists and saved albums. On Android, an import can also download its songs. `AndroidPlaylistImportService` queues each playlist as soon as it is saved, because Android only lets the download service start from the background while the import still runs in the foreground. Both services hold a wake lock while they work, so a long transfer goes on with the screen off.
+The matcher reads version labels in the title and album together. For example, `2011 Remaster` and `2011 Remastered` describe the same edition. A missing or conflicting year, venue or remixer leaves a requested version unmatched. YouTube Music often omits remaster labels, so an unlabeled recording can stand in for a requested remaster when both lengths are known and agree within two seconds.
 
-Android, desktop and iOS request suggestions after a 300 ms typing debounce and load results on submit. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, with the typed query available as a search action while suggestions are unavailable. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions.
+Each source entry keeps its own outcome. When a lookup exhausts its retries, an offline copy can satisfy an explicit YouTube ID only if the ID matches. Other failed lookups remain separate from searches that completed without a match. The importer saves successful matches in source order and creates no playlist if none matched. Cancellation and account changes stop the import.
 
-Desktop inline search uses the shared debounce and does not start a separate preview search.
+YouTube blocks all searches from a network address for several minutes after a burst of them. It answers with HTTP 429 or a 403 page about automated queries. `SearchLimits` then pauses every search worker, continues with one request at a time and gives up on the remaining songs once its pauses are used up. The import still saves the songs it matched. `RecentMatches` keeps matches in memory, so importing the playlist again only searches for the rest. A lost connection also pauses the import, for up to half an hour, instead of leaving out every song after it.
+
+An album match takes priority, followed by the explicit label of the source, when it has one, and the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
+
+`bestCreditMatch` is the second try for a track that this leaves unmatched. YouTube Music often credits fewer artists than Spotify, and it adds guests to the title with wording that follows the content language, such as `(part. Sia)` in Portuguese and `(con Sia)` in Spanish. A bracket that names one of the source's other artists therefore counts as a credit. The title, one artist and the duration must still agree, and an exact title goes before one without its remaster label.
+
+Songs that an earlier import from the same provider matched, and liked songs when the destination is the liked songs, need no search. Importing into the same playlist again therefore only searches for songs without a match yet.
+
+The Spotify picker lists liked songs, playlists and saved albums. On Android, transferring the liked songs likes them in Lanfy as well instead of creating a playlist; a second transfer matches against the liked songs first and puts the new ones above them. Transferring one of them again on Android adds the new songs to the playlist that the earlier transfer created, and the picker marks the names it knows. That playlist is found by its name, its provider and the source tracks both have in `import_track_match`, so two playlists with the same name stay apart. On Android, an import can also download its songs. `AndroidPlaylistImportService` queues each playlist as soon as it is saved, because Android only lets the download service start from the background while the import still runs in the foreground. Both services hold a wake lock while they work, so a long transfer goes on with the screen off.
+
+On Android, `MissingImportTracks` keeps the songs that an import did not find until the user looks for them or drops them. The import page then links to the list. A tap searches for the song, and the result that the user picks joins the playlist of that import. The choice is stored in `import_track_match` with its own key prefix, so later transfers take that song without comparing the titles.
+
+Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
+
+On Android and iOS, up to three playlists and four songs that the user keeps come before the suggestions. `MusicDatabase.searchLibrary` finds them without a connection and ignores accents. A title that starts with the text ranks first, and the words of the text may also name the artist or the album. Playlists of an account that is no longer signed in stay out.
+
+Desktop inline search uses the shared loader and does not start a separate preview search.
+
+### Spotify and Apple Music links
+
+`parseExternalMusicLink` finds a Spotify or Apple Music link in search text, a shared message or an opened URL. Episodes, shows and other link types stay ordinary searches. `MusicLinkResolver` reads the title, artist, duration and explicit flag without an account. Spotify data comes from the public embed page that playlist import also uses, and `spotify.link` addresses are followed first. Apple Music data comes from the iTunes Lookup API with the link's storefront, or the content country when the link has none.
+
+The resolver then searches YouTube Music. A song opens only when its title and artist match and its duration is within five seconds, with the source's explicit flag preferred. Guest credits, soundtrack names and edition suffixes such as "Remastered 2011" and "Deluxe" may differ, but live, remix and other versions may not. YouTube Music adds a translation to titles in other scripts, such as "結び - musubi", and the resolver ignores it. The services can also spell an artist in different scripts. Then only the top result can match, with the same title and a duration within two seconds. The user's content filters apply to the results before matching. Without a match, the app searches for the title and artist instead of guessing.
+
+Pasting a link shows the match in the suggestions, and submitting it opens the match. Playlist links go to the playlist importer through `PendingPlaylistImport`. On Android the user must allow these domains in the system's link settings, because only their owners can verify them.
 
 ## Home
 
@@ -83,7 +112,7 @@ Mobile API library shelves show saved music albums while podcast shelves remain 
 
 Home cache identity respects account, locale and browse policy. Visitor publication must pass InnerTubeX's session compatibility check before accepting an in-flight response.
 
-Authenticated Home, playlist and shelf requests reject signed-out responses before publishing or caching their content. YouTube Music can report this through `responseContext.serviceTrackingParams`, with `GFEEDBACK`'s `logged_in` set to `0`, without the older `mainAppWebResponseContext.loggedOut` field. A rejected response rechecks the account menu. The shared account-browse reader uses the same verification policy. A working account or an unavailable account check retains the session; only confirmed account rejection uses the existing session-expiry handling. Intentionally anonymous browsing still accepts signed-out feeds.
+Authenticated Home, playlist, shelf and podcast requests reject signed-out responses before publishing or caching their content. YouTube Music can report this through `responseContext.serviceTrackingParams`, with `GFEEDBACK`'s `logged_in` set to `0`, without the older `mainAppWebResponseContext.loggedOut` field. A rejected response rechecks the account menu. Every signed-in request that gets a 401 uses the same verification policy, including the account list, votes and playlist edits. The account menu must return a 401 or an explicit signed-out response twice, one second apart, before Metrolist ends the active session. An unavailable account check or a 403 keeps the session. YouTube can deny a request while the account is still signed in. The stored credentials stay in place until the user signs in again or signs out. Intentionally anonymous browsing still accepts signed-out feeds.
 
 Home diagnostics record HTTP status, whether login was requested, credential and visitor presence, region override and shelf counts. They omit credentials and content. A generic feed alone does not establish that YouTube treated a request as signed out.
 
@@ -95,11 +124,15 @@ Artist subscriber and monthly-audience counts use the same extractor without con
 
 ## Brand-account sessions
 
-Brand-account sessions resolve their page ID from the account list and store it with the matching account in secure settings. Playback reports wait for discovery and restart with fresh tracking data when the page becomes available. Paused sessions keep their queued reports until playback can start a replacement or ends. Installing the page also refreshes Home and the library. Signed-in search requests and initial album, artist, playlist and podcast requests retry when visitor publication or brand-page installation cancels them before publication. Account information, user-playlist discovery and song-album lookup use the same bounded recovery. Stream resolution accepts an intervening visitor bootstrap and retries within its existing retry and timeout limits; account switches and caller cancellation still cancel playback requests. JSON mutations already identify the selected account through `context.user.onBehalfOfUser` and do not wait for page discovery.
+Sign-in validates the selected channel with the page ID from the account picker and stores both together in secure settings. Desktop uses that saved session for the first sync. If the page is still unknown after sign-in or restore, library and history refreshes can retry discovery in the background. History retries once if the brand page or initial visitor data arrives during a sync. The library restarts an interrupted refresh with the current session, including after a change of content language or country. If the session expires, the library keeps its cached items until you sign in again.
+
+Playback reports wait for discovery and restart with fresh tracking data when the page becomes available. Paused sessions keep their queued reports until playback can start a replacement or ends. Installing the page also refreshes Home and the library. Signed-in search requests and initial album, artist, playlist and podcast requests retry when visitor publication or brand-page installation cancels them before publication. Account information, user-playlist discovery and song-album lookup use the same bounded recovery. Stream resolution accepts an intervening visitor bootstrap and retries within its existing retry and timeout limits; account switches and caller cancellation still cancel playback requests. JSON mutations already identify the selected account through `context.user.onBehalfOfUser` and do not wait for page discovery.
 
 Resolved streams retain the account identity from extraction start. Playback fetches new tracking when that identity changes before the first sample, including for prefetched streams.
 
 Queued listens remain stored until their replacement Start is acknowledged or atomically queued. The pending drain holds replay during that handoff. Pausing reporting discards the same account's held predecessors along with its replacement.
+
+A play can still reach history if YouTube supplies the initial visitor ID after playback starts. A change of account or channel invalidates the old report. If a session change interrupts a queued request, the queue stays active and checks the account again before retrying.
 
 With offline queuing disabled, unresolved discovery suppresses the reporting attempt after its bounded wait. A later playback sample can start another attempt; the timeout never selects the personal account.
 
@@ -113,6 +146,8 @@ Isolated playlist edits and search-history clearing retain the selected account 
 
 ## Publisher-hosted podcast episodes
 
+YouTube Music hides publisher-hosted podcasts from signed-out users. It answers HTTP 200 without `contents`, the same as for a podcast that does not exist. `YouTubePodcastParser` returns no page for this response, and the repository throws `PodcastUnavailableException` without caching it. Signed-out users see that some podcasts only load when they are signed in.
+
 For signed-in Android playback, the player requests the episode through WEB_REMIX with the watch page signature timestamp while normal extraction runs. If YouTube Music returns publisher audio for that episode, Media3 streams it over HTTPS without YouTube cookies. The player checks each redirect and requires public addresses. Publishers that ignore range requests can still play, but resuming may require reading the skipped audio.
 
 Android skips automatic caching for publisher audio. Casting and downloads still require supported YouTube streams or local files.
@@ -125,6 +160,8 @@ Video-to-audio lookup prefers YouTube's explicit counterpart and rejects changes
 
 ## History and uploads
 
+History and Statistics fetch YouTube Music history when opened. Automatic reads reuse a successful refresh for five minutes. A manual refresh skips that wait.
+
 Imported history keeps localized absolute date-bucket labels and server row order. Refresh repairs matched remote rows without overwriting measured local timestamps. Date buckets count in daily/total statistics, not hourly charts. Preserve offline labels and cancellation during synchronization.
 
 Uploads require authenticated identity propagation through browse and playback. Local parser fixtures cannot establish live account response shapes or immediate upload visibility. Upload tests mutate the account; run them only with explicit authorization.
@@ -133,15 +170,23 @@ Uploads require authenticated identity propagation through browse and playback. 
 
 Web SABR requires video-bound GVS attestation from the current watch page. Pair its challenge and `EVENT_ID` from that page. Player attestation uses a separate visitor-bound token. Redirects stay disabled; page-bound watch requests use `app=desktop`.
 
-Providers advertise capabilities. Do not substitute a generic sidecar token for webpage attestation. External desktop providers require loopback HTTP plus declared capabilities through `innerTubePoTokenProviderUrl` and `innerTubePoTokenProviderCapabilities` or their environment equivalents.
+Providers advertise capabilities. Do not substitute a token minted outside a real page for webpage attestation, because YouTube's media servers refuse it.
 
 A CDN 403 for an explicitly untokenized `_nopo` profile excludes that profile without discarding unrelated cached attestation. Tokenized or unidentified profiles invalidate attestation. Retain provider cooldowns, bounded mint deadlines and account/visitor validation.
 
-After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first. If a tokenized profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
+Android and desktop start audio with VISIONOS 0.1, which plays complete songs without a PO token. It is anonymous, so a signed-in account that may have Premium starts with the web clients, where it can get a higher bitrate, unless its audio quality is Low. iOS also starts with the web clients, because YouTube refuses visionOS requests on reused connections and InnerTubeX cannot close them on iOS. `TokenlessStreamRenewal` does not replace a VISIONOS 0.1 stream.
 
-If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. Rate limits still stop extraction.
+Each account refresh reads the membership from YouTube Music's account menu. An entry that opens `/music_premium` is the "Get Music Premium" offer and means a free account, also for Premium Lite, which does not include music. "Paid memberships" (`SPmemberships`) without any Premium offer means Music Premium. Anything else stays unknown and plays like Premium, because calling a Premium account free would lower its bitrate. The result is saved with the session's fingerprint, so another account or brand page starts as unknown. A new subscription counts from the next account refresh. YouTube served the offer in this form in December 2026. The "Paid memberships" entry comes from other public clients, and nobody has checked it on a Premium account yet. The playback log shows the result as `musicMembership`. Do not pass it to `ContentHints.withPremium`: that hint skips PO tokens, and YouTube cuts the stream short when the account has no Premium after all.
 
-`ExtractionCooldown` pauses extraction after HTTP 429, and after repeated 408 or 5xx answers. Requests that never got an answer do not count, because they point at the connection and not at YouTube.
+After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first on every platform. If a tokenized or SABR profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
+
+If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. The resolver reserves time for this fallback only when a deferred client supports the request and remains eligible after earlier failures. Rate limits still stop extraction.
+
+`ExtractionCooldown` pauses extraction after HTTP 429, and after repeated 408 or 5xx answers. It watches responses on the shared engine, because InnerTubeX sends anonymous requests through clients that inherit the engine but not our plugins. Requests that never got an answer do not count, because they point at the connection and not at YouTube.
+
+A 403 pauses extraction only when a player request gets Google's HTML page about automated queries. The pause is 30 seconds, then 60 seconds after each further refusal, and the first song resolved after it clears it. Any other 403 can concern one song, the session or a PO token, so it keeps its normal fallbacks. A blocked search does not pause playback, because YouTube can block searches alone.
+
+The client attempts in a playback report are not a count of requests. An extraction makes several passes, and a pass that would repeat a failed request records the earlier failure again without sending it.
 
 Stream URLs carry their deadline in server time. InnerTubeX converts it with the `Date` header of the player response, so `PlaybackResource.expiresAt` is on the device's clock. Compare it with the device clock and do not correct it again.
 
@@ -151,7 +196,7 @@ iOS playback capabilities exclude WebM video for AVPlayer. The format constraint
 
 YouTube Music video canvas over SABR plays from the start only. Short-clip seeks and clip preparation stay disabled for SABR because mid-video requests often stay on protection status 2 with no media and fail as `ATTESTATION_REQUIRED`. Direct video canvas can still use short clips.
 
-Token callbacks keep request-local results. A canceled Kotlin caller does not cancel a WebView promise; late results cannot overwrite another request. Check this with `node --test scripts/test_page_bound_po_token.mjs`.
+InnerTubeX runs the attestation. The app supplies only the page it runs in: `MetrolistPoTokenService` on Android, `IosPageBoundTokenRuntime` on iOS and `DesktopPageBoundTokenRuntime` on desktop.
 
 With crash reporting enabled, `PlaybackClientStats` counts resolve outcomes per client profile and playback successes and failures by category. It stores only catalog profile IDs and counters, never video IDs. Every fifth launch Android and desktop send one Sentry log per profile and reset the counts; sum `playback.play.ok` and `playback.play.fail.*` by `playback.profile` in Sentry Logs to compare clients. iOS counts locally but does not send them yet.
 

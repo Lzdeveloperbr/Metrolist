@@ -82,6 +82,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,6 +94,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -123,6 +125,7 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.resizeMotion
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -239,6 +242,8 @@ internal fun SharedSettingsRegistryScreen(
                 .onSizeChanged { containerWidth = it.width }
                 .then(hingeSplit.modifier),
     ) {
+        // Guessing the layout before the first measure would compose a page and discard it along with any work it started.
+        if (!host.singlePane && containerWidth == 0) return@Box
         val previousPageId = pageStack.dropLast(1).lastOrNull()?.let { runCatching { SettingsPageId.valueOf(it) }.getOrNull() }
         if (expanded) {
             val detailPageId = selectedPageId ?: registry.pages.firstOrNull { !it.custom }?.id
@@ -253,6 +258,7 @@ internal fun SharedSettingsRegistryScreen(
                     SettingsNavigationPane(
                         registry = registry,
                         selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
+                        updateAvailable = host.updateAvailable,
                         bottomContentPadding = host.bottomContentPadding,
                         onPageSelected = { openPage(it) },
                         onSearchResultSelected = { pageId, itemId ->
@@ -431,9 +437,10 @@ private fun CompactSettingsHome(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier) {
+        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             SettingsHomeList(
                 registry = registry,
+                updateAvailable = host.updateAvailable,
                 listState = listState,
                 customPageIcons = host.customPageIcons,
                 onPageSelected = onPageSelected,
@@ -515,7 +522,7 @@ private fun CompactSettingsDetail(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier) {
+        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             if (page.custom) {
                 Box(
                     modifier =
@@ -554,6 +561,7 @@ private fun CompactSettingsDetail(
 private fun SettingsNavigationPane(
     registry: SettingsUiRegistry,
     selectedPageId: SettingsPageId?,
+    updateAvailable: Boolean,
     bottomContentPadding: Dp,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
@@ -564,8 +572,14 @@ private fun SettingsNavigationPane(
         SettingsSearchField(query = query, onQueryChange = { query = it })
         Spacer(Modifier.height(16.dp))
         if (query.isBlank()) {
+            // Outside the list, so a check that finishes while settings are open cannot add it above the visible rows.
+            if (updateAvailable && registry[SettingsPageId.UPDATES] != null) {
+                UpdateAvailableRow(onClick = { onPageSelected(SettingsPageId.UPDATES) })
+                Spacer(Modifier.height(8.dp))
+            }
             val navigationListState = rememberLazyListState()
             DragScrollableColumn(
+                desktopScrollbar = true,
                 state = navigationListState,
                 modifier = Modifier.fillMaxSize().desktopArrowScroll(navigationListState),
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
@@ -609,6 +623,7 @@ private fun SettingsNavigationPane(
 @Composable
 private fun SettingsHomeList(
     registry: SettingsUiRegistry,
+    updateAvailable: Boolean,
     listState: LazyListState,
     customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
@@ -618,6 +633,7 @@ private fun SettingsHomeList(
     var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
         contentPadding = contentPadding,
@@ -631,6 +647,14 @@ private fun SettingsHomeList(
             )
         }
         if (query.isBlank()) {
+            if (updateAvailable && registry[SettingsPageId.UPDATES] != null) {
+                item("updateAvailable") {
+                    UpdateAvailableRow(
+                        onClick = { onPageSelected(SettingsPageId.UPDATES) },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
             registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
                 item(group.title) {
                     SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
@@ -728,18 +752,19 @@ private fun SettingsPageList(
     LaunchedEffect(page.id, highlightedItemId, highlightedGroupIndex) {
         if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
     }
-    val hasPreview = page.id == SettingsPageId.LYRICS
+    val preview = page.preview ?: lyricsPreview.takeIf { page.id == SettingsPageId.LYRICS }
+    val hasPreview = preview != null
     val fixedPreview = hasPreview && !LocalIsTv.current
     val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
-        val previewHeight = minOf(300.dp, maxHeight * 0.4f)
+        val previewHeight = minOf(page.previewMaxHeight, maxHeight * 0.4f)
         val listContent: LazyListScope.() -> Unit = {
             groups.forEachIndexed { groupIndex, group ->
                 item("heading_${group.id}", contentType = "heading") {
                     AnimatedVisibility(
                         visible = mainSwitch?.checked != false || groupIndex == 0,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
                     ) {
                         Box(
                             Modifier.padding(
@@ -765,8 +790,8 @@ private fun SettingsPageList(
                     val item = group.items[index]
                     AnimatedVisibility(
                         visible = mainSwitch?.checked != false || groupIndex == 0,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut(),
+                        enter = expandVertically(resizeMotion()) + fadeIn(),
+                        exit = shrinkVertically(resizeMotion()) + fadeOut(),
                     ) {
                         Box(
                             Modifier
@@ -825,8 +850,8 @@ private fun SettingsPageList(
                     item("integration_description") {
                         AnimatedVisibility(
                             visible = mainSwitch.checked == false,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
+                            enter = expandVertically(resizeMotion()) + fadeIn(),
+                            exit = shrinkVertically(resizeMotion()) + fadeOut(),
                         ) {
                             Text(
                                 text = mainSwitch.description.orEmpty(),
@@ -838,9 +863,9 @@ private fun SettingsPageList(
                     }
                 }
             }
-            if (hasPreview && !fixedPreview) {
-                item("lyrics_preview") {
-                    lyricsPreview(
+            if (preview != null && !fixedPreview) {
+                item("preview") {
+                    preview(
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 16.dp)
@@ -851,8 +876,8 @@ private fun SettingsPageList(
             }
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (fixedPreview) 16.dp else 0.dp)) {
-            if (fixedPreview) {
-                lyricsPreview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
+            if (preview != null && fixedPreview) {
+                preview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
             }
             if (effectiveOnRefresh != null) {
                 SettingsPullToRefreshPageList(
@@ -870,6 +895,7 @@ private fun SettingsPageList(
                 )
             } else {
                 DragScrollableColumn(
+                    desktopScrollbar = true,
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
                     contentPadding =
@@ -959,12 +985,32 @@ private fun SettingsPullToRefreshPageList(
         modifier = Modifier.fillMaxSize(),
     ) {
         DragScrollableColumn(
+            desktopScrollbar = true,
             state = listState,
             modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
             contentPadding = contentPadding,
             content = content,
         )
     }
+}
+
+@Composable
+private fun UpdateAvailableRow(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    SettingsNavigationRow(
+        title = stringResource(Res.string.settings_updates_available_description),
+        icon = MetrolistIcons.Filled.NewReleases,
+        first = true,
+        last = true,
+        onClick = onClick,
+        modifier = modifier.semantics { role = Role.Button },
+        iconTint = colorScheme.onPrimaryContainer,
+        titleColor = colorScheme.onPrimaryContainer,
+        containerColor = colorScheme.primaryContainer,
+    )
 }
 
 @Composable
@@ -1004,7 +1050,7 @@ private fun SettingsRootGroup(
 }
 
 @Composable
-internal fun SettingsNavigationRow(
+fun SettingsNavigationRow(
     title: String,
     icon: ImageVector,
     first: Boolean,
@@ -1016,6 +1062,8 @@ internal fun SettingsNavigationRow(
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
+    titleColor: Color = Color.Unspecified,
+    containerColor: Color? = null,
     trailingContent: (@Composable () -> Unit)? = {
         Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
     },
@@ -1024,8 +1072,9 @@ internal fun SettingsNavigationRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
-    val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+    val rowColor by animateColorAsState(
+        containerColor
+            ?: if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
         label = "settingsRootRow",
     )
     Row(
@@ -1035,9 +1084,9 @@ internal fun SettingsNavigationRow(
                 .heightIn(min = 72.dp)
                 .then(focusModifier(shape))
                 .clip(shape)
-                .background(containerColor)
+                .background(rowColor)
                 .focusOutline(shape)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1057,6 +1106,7 @@ internal fun SettingsNavigationRow(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyLarge,
+                color = titleColor,
                 fontSize = titleFontSize,
             )
             subtitle?.let {
@@ -1212,7 +1262,7 @@ private fun SettingsItemRow(
                                 enabled = interactive,
                                 role = Role.Switch,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onValueChange = {
                                     haptics.toggle(it)
                                     item.onCheckedChange?.invoke(it)
@@ -1223,7 +1273,7 @@ private fun SettingsItemRow(
                             Modifier.clickable(
                                 enabled = interactive,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onClick =
                                     if (item.control == SettingsControl.CHOICE) {
                                         { choiceMenuExpanded = true }

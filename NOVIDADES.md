@@ -1,6 +1,15 @@
-- Novo: Transferir do Spotify. Na Biblioteca, toque em Nova playlist e em Transferir do Spotify para trazer curtidas, playlists e álbuns salvos e baixar as músicas para ouvir offline.
-- A importação de playlists acha bem mais músicas, principalmente as que têm participação de outros artistas ou a palavra Remastered no nome.
-- Se a internet ou o YouTube Music falharem no meio, a importação e os downloads esperam e continuam sozinhos, mesmo com a tela apagada.
-- As músicas de uma importação feita no Wi-Fi não gastam seus dados móveis: fora do Wi-Fi, elas esperam.
-- Logo do Lanfy com mais espaço em volta, para ficar melhor nos ícones redondos.
-- Se a busca por atualização falhar, por falta de internet por exemplo, o app já tenta de novo ao abrir 5 minutos depois. Antes, ele esperava 1 hora.
+- **Virada de Ano Novo:** contagem regressiva na tela inicial, com fogos à meia-noite. Escolha uma música e a parte dela que vai tocar bem na virada: com o Lanfy aberto, ela começa sozinha na hora certa. Tem também playlists para a festa e um cartão de Ano Novo para mandar aos amigos.
+- **Karaokê:** abra a letra da música e toque em Karaokê. A voz do cantor abaixa, e você canta.
+- **Qual é a música?:** um jogo com as suas músicas, sozinho ou em dupla. Fica no menu do perfil.
+- **Combinação:** veja quanto o seu gosto combina com o de outra pessoa e ganhe uma playlist com músicas dos dois. Também fica no menu do perfil.
+- **Efeitos de som:** slowed, acelerada, áudio 8D, grave turbinado e show ao vivo. No player, toque nos três pontinhos.
+- **Modo carro:** botões grandes, e a tela não apaga. O Locutor de rádio fala o nome de cada música nova.
+- **Mix:** as músicas da playlist emendam uma na outra, como faz um DJ.
+- Remover repetidas, no menu da playlist, tira as músicas que aparecem mais de uma vez.
+- Suas playlists ficam no topo da tela inicial, como no Spotify.
+- Botão de baixar na playlist, no álbum e nas Curtidas. Ele mostra quanto falta, e a música que falha volta para a fila sozinha.
+- As Curtidas do Spotify entram nas Curtidas do Lanfy. Transferir de novo só traz as músicas novas, e as que não foram achadas ficam em uma lista em Importar playlist.
+- Links do Spotify abrem no Lanfy: cole na pesquisa ou use Compartilhar no Spotify.
+- Sem internet, a pesquisa e as letras das músicas baixadas continuam funcionando.
+- Em Configurações, escolha os botões do mini player e dos widgets. Em Acessibilidade, aumente as letras e diminua as animações.
+- App mais leve e centenas de correções em reprodução, downloads e playlists.

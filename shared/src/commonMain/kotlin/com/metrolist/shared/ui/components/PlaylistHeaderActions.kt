@@ -2,8 +2,10 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -17,14 +19,18 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,11 +38,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.add_to_favorites
+import com.metrolist.shared.generated.resources.downloading
+import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.remove_from_favorites
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+
+/** What the download button of a playlist or an album shows. The [progress] goes from 0 to 1. */
+@Immutable
+data class CollectionDownload(
+    val state: MediaDownloadState,
+    val progress: Float,
+    val onClick: () -> Unit,
+)
 
 @Composable
 fun PlaylistHeaderActions(
@@ -48,6 +66,7 @@ fun PlaylistHeaderActions(
     isFavorite: Boolean,
     onFavorite: (() -> Unit)?,
     buttonHeight: Dp,
+    download: CollectionDownload? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -72,6 +91,39 @@ fun PlaylistHeaderActions(
                     stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                     Modifier.size(20.dp),
                 )
+            }
+        }
+        if (download != null && showPlayback) CollectionDownloadButton(download, buttonHeight)
+    }
+}
+
+@Composable
+private fun CollectionDownloadButton(
+    download: CollectionDownload,
+    height: Dp,
+) {
+    ToggleButton(
+        checked = download.state == MediaDownloadState.DOWNLOADED,
+        onCheckedChange = { download.onClick() },
+        modifier = Modifier.height(height).width(48.dp).tvFocusHighlight(CircleShape),
+        shapes = ToggleButtonDefaults.shapesFor(height).withStaticCorners(),
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        when (download.state) {
+            MediaDownloadState.NOT_DOWNLOADED -> {
+                Icon(MetrolistIcons.Outlined.Download, stringResource(Res.string.action_download), Modifier.size(20.dp))
+            }
+
+            MediaDownloadState.DOWNLOADING -> {
+                val progress by animateFloatAsState(download.progress, MaterialTheme.motionScheme.slowEffectsSpec())
+                Box(contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
+                    Icon(MetrolistIcons.Outlined.Download, stringResource(Res.string.downloading), Modifier.size(16.dp))
+                }
+            }
+
+            MediaDownloadState.DOWNLOADED -> {
+                Icon(MetrolistIcons.Outlined.OfflinePin, stringResource(Res.string.remove_download), Modifier.size(20.dp))
             }
         }
     }

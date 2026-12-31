@@ -51,7 +51,7 @@ O texto abaixo é o README original do Metrolist.
 >   <p>You use Metrolist at your own risk. You are solely responsible for any consequences. Metrolist's contributors are not liable for damages, claims or actions against your account. We have received no reports of bans or restrictions for using Metrolist, but that does not guarantee your account's safety.</p>
 > </details>
 >
-> YouTube Music is region-restricted. If the service is unavailable in your region, you need a [VPN or proxy in a supported region](https://one.one.one.one/) to use the app. [Changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/) can bypass some blocks.
+> YouTube Music is only available in [some countries and regions](https://support.google.com/youtubemusic/answer/6313540). Metrolist does not change where your connection comes from, so YouTube's regional limits apply in the app too.
 
 <div align="center">
 
@@ -99,8 +99,9 @@ O texto abaixo é o README original do Metrolist.
 - Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
 - No ads
 - Listen Together for shared playback online
-- Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
+- Casting to Google Cast, F-Cast, SONOS and Sendspin devices and Music Assistant, and over DLNA (Android and desktop)
 - Backup and playlist imports from 30+ clients and 6 services
+- Spotify and Apple Music links that open the same music from search
 - Music recognition through Shazam
 - Lyrics with translation and romanization
 - Translations in over 15 languages

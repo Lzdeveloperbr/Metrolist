@@ -17,8 +17,10 @@ class ImportedSongDownloads(
         songs: List<SongItem>,
         destination: PlaylistImportManager.Destination,
     ) {
-        // An existing playlist can hold many other songs, so only the ones created by the import are kept downloaded as a whole.
-        val playlistId = (playlist.browseId ?: playlist.id).takeUnless { destination is PlaylistImportManager.Destination.EXISTING }
+        // The liked songs or an existing playlist can hold many others, so only new playlists are kept downloaded as a whole.
+        val createdPlaylist =
+            destination == PlaylistImportManager.Destination.NewLocal || destination == PlaylistImportManager.Destination.NewSynced
+        val playlistId = (playlist.browseId ?: playlist.id).takeIf { createdPlaylist }
         try {
             playlistId?.let { manager.trackPlaylist(it) }
             manager.downloadAll(songs, playlistId, wifiOnly)

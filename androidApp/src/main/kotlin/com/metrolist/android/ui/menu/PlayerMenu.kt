@@ -61,6 +61,7 @@ import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
+import com.metrolist.android.playback.decodableVideoHeight
 import com.metrolist.android.playback.launchSystemEqualizer
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
@@ -73,6 +74,9 @@ import com.metrolist.shared.generated.resources.could_not_queue_download
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.download_not_found
 import com.metrolist.shared.generated.resources.equalizer
+import com.metrolist.shared.generated.resources.karaoke
+import com.metrolist.shared.generated.resources.karaoke_description
+import com.metrolist.shared.generated.resources.karaoke_on
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.music_video_quality_auto
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
@@ -87,6 +91,8 @@ import com.metrolist.shared.generated.resources.removed_dislike
 import com.metrolist.shared.generated.resources.removed_download
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.song_details
+import com.metrolist.shared.generated.resources.sound_effects
+import com.metrolist.shared.generated.resources.sound_effects_description
 import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.generated.resources.system_equalizer_unavailable
 import com.metrolist.shared.generated.resources.tempo_and_pitch
@@ -95,7 +101,10 @@ import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.playback.effects.SoundEffect
+import com.metrolist.shared.playback.effects.selectSoundEffect
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -109,9 +118,11 @@ import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
+import com.metrolist.shared.ui.components.SoundEffectsPage
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
+import com.metrolist.shared.ui.components.title
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -130,6 +141,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -198,7 +210,7 @@ fun PlayerMenu(
     val addToPlaylist = LocalPlaylistAdder.current
     val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
-    var showPlaybackSpeed by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(PlayerMenuPage.MAIN) }
     var showEqualizer by remember { mutableStateOf(false) }
     val playerSession = LocalPlayerSession.current
     var showSleepTimer by remember { mutableStateOf(false) }
@@ -256,6 +268,8 @@ fun PlayerMenu(
         )
         if (!isTv) return
     }
+    val supportsKaraoke = LocalPlayerPlatform.current.supportsKaraoke()
+    val isKaraoke by KaraokeMode.enabled.collectAsState()
     var showVideoResolution by remember { mutableStateOf(false) }
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
     var isDownloaded by remember(currentSong?.id) { mutableStateOf(false) }
@@ -291,14 +305,20 @@ fun PlayerMenu(
             )
         } else {
             val motion = rememberNavigationMotion()
-            NavigationBackHandler(enabled = showPlaybackSpeed && !isTv) { showPlaybackSpeed = false }
+            NavigationBackHandler(enabled = page != PlayerMenuPage.MAIN && !isTv) { page = PlayerMenuPage.MAIN }
             AnimatedContent(
-                targetState = showPlaybackSpeed,
-                transitionSpec = { motion.transition(isPop = !targetState) },
-                label = "playerMenuTempoPitch",
-            ) { playbackSpeedPage ->
+                targetState = page,
+                transitionSpec = { motion.transition(isPop = targetState == PlayerMenuPage.MAIN) },
+                label = "playerMenuPage",
+            ) { visiblePage ->
                 Box(Modifier.blockInput(!transition.acceptsInput(EnterExitState.Visible))) {
-                    if (playbackSpeedPage) {
+                    if (visiblePage == PlayerMenuPage.SOUND_EFFECTS) {
+                        SoundEffectsPage(
+                            selected = Settings.shared.soundEffect,
+                            canChangeSpeed = !isInListenTogetherRoom,
+                            onSelect = { selectSoundEffect(it, onPlaybackSpeedChange, onPlaybackPitchChange) },
+                        )
+                    } else if (visiblePage == PlayerMenuPage.TEMPO) {
                         PlaybackSpeedPage(
                             speed = playbackSpeed,
                             onSpeedChange = onPlaybackSpeedChange,
@@ -306,7 +326,7 @@ fun PlayerMenu(
                             onPitchChange = onPlaybackPitchChange,
                             speedEnabled = !isInListenTogetherRoom,
                             varispeed = Settings.shared.varispeed,
-                            onBack = { showPlaybackSpeed = false },
+                            onBack = { page = PlayerMenuPage.MAIN },
                         )
                     } else {
                         LazyColumn(
@@ -597,7 +617,39 @@ fun PlayerMenu(
                                                     }
                                                 }
                                             }),
-                                            tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
+                                            tempoPitchMenuAction(Settings.shared.varispeed) { page = PlayerMenuPage.TEMPO },
+                                            if (supportsKaraoke) {
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Outlined.Headphones,
+                                                    title = stringResource(Res.string.sound_effects),
+                                                    description =
+                                                        if (Settings.shared.soundEffect == SoundEffect.NONE) {
+                                                            stringResource(Res.string.sound_effects_description)
+                                                        } else {
+                                                            stringResource(Settings.shared.soundEffect.title)
+                                                        },
+                                                    onClick = { page = PlayerMenuPage.SOUND_EFFECTS },
+                                                )
+                                            } else {
+                                                null
+                                            },
+                                            if (supportsKaraoke) {
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Rounded.Mic,
+                                                    title = stringResource(Res.string.karaoke),
+                                                    description =
+                                                        stringResource(
+                                                            if (isKaraoke) Res.string.karaoke_on else Res.string.karaoke_description,
+                                                        ),
+                                                    onClick = {
+                                                        KaraokeMode.setEnabled(!isKaraoke)
+                                                        if (!isKaraoke) playerViewModel.setLyricsVisible(true)
+                                                        onDismiss()
+                                                    },
+                                                )
+                                            } else {
+                                                null
+                                            },
                                             playerSession?.takeUnless { isGuest || hasSleepTimerButton }?.let {
                                                 PlayerMenuAction(
                                                     icon = MetrolistIcons.Outlined.Bedtime,
@@ -615,6 +667,8 @@ fun PlayerMenu(
         }
     }
 }
+
+private enum class PlayerMenuPage { MAIN, TEMPO, SOUND_EFFECTS }
 
 @Composable
 private fun PlaybackSpeedPage(
@@ -653,9 +707,10 @@ private fun VideoResolutionPage(
 ) {
     val selectableQualities =
         MusicVideoQuality.entries.filter { quality ->
-            quality.targetHeight == null ||
-                quality.targetHeight in availableHeights ||
-                quality.targetHeight == currentHeight
+            val height = quality.targetHeight
+            height == null ||
+                (height in availableHeights && height == decodableVideoHeight(height)) ||
+                height == currentHeight
         }
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -680,18 +735,13 @@ private fun VideoResolutionPage(
             PlayerMenuActionGroup(
                 actions =
                     selectableQualities.map { quality ->
+                        val isCurrent =
+                            quality == selectedQuality ||
+                                (quality.targetHeight != null && quality.targetHeight == currentHeight)
                         PlayerMenuAction(
-                            icon = MetrolistIcons.Outlined.Tune,
+                            icon = if (quality == selectedQuality) MetrolistIcons.Outlined.CheckCircle else MetrolistIcons.Filled.Movie,
                             title = quality.displayName(),
-                            description =
-                                if (
-                                    quality == selectedQuality ||
-                                    (quality.targetHeight != null && quality.targetHeight == currentHeight)
-                                ) {
-                                    stringResource(Res.string.music_video_resolution_current)
-                                } else {
-                                    null
-                                },
+                            description = if (isCurrent) stringResource(Res.string.music_video_resolution_current) else null,
                             onClick = { onSelect(quality) },
                         )
                     },

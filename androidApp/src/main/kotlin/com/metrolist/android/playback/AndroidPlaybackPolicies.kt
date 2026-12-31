@@ -341,7 +341,9 @@ internal fun canSwapToAudioCounterpart(
     networkConnected: Boolean,
     remotePlaybackActive: Boolean = false,
     guestPlaybackLocked: Boolean = false,
-): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked
+    // Mix saves beats and transition times for the playlist's own recording, which can differ in length from the album track.
+    mixed: Boolean = false,
+): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked && !mixed
 
 internal fun isQueuePlaybackModeCurrent(
     song: SongItem,
@@ -464,7 +466,7 @@ internal fun androidVideoMaxHeight(
     if (quality == MusicVideoQuality.AUTO) {
         resolvedMaxHeight?.coerceAtMost(ANDROID_AUTO_VIDEO_MAX_HEIGHT)
     } else {
-        resolvedMaxHeight
+        resolvedMaxHeight?.let(::decodableVideoHeight)
     }
 
 /** SABR pacing understates capacity; only stalls step down, to at most half the current bitrate. */
@@ -500,6 +502,15 @@ internal fun PlaybackResource.withSabrVideoVariant(variant: SabrVideoVariant): P
         videoBitrate = variant.bitrate,
         videoContentLengthBytes = variant.contentLengthBytes,
     )
+
+internal fun PlaybackResource.lowerSabrVideoAfterDecoderFailure(): PlaybackResource? {
+    val bootstrap = sabrVideoBootstrap ?: return null
+    val height = videoHeight ?: return null
+    // Keep auto quality from selecting the failed resolution again in this session.
+    val lower = bootstrap.videoVariants.filter { it.height < height && it.height <= ANDROID_AUTO_VIDEO_MAX_HEIGHT }
+    val next = lower.maxByOrNull { it.height } ?: return null
+    return copy(sabrVideoBootstrap = bootstrap.copy(videoVariants = lower)).withSabrVideoVariant(next)
+}
 
 private const val SABR_UPSWITCH_HEADROOM = 1.5
 

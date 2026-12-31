@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +44,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.DragScrollableColumn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -69,8 +70,11 @@ fun AddSongSheetContent(
             },
         )
     },
+    initialQuery: String = "",
+    title: String = stringResource(Res.string.add_a_song),
+    startWithLikedSongs: Boolean = false,
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(initialQuery) }
     var isSearching by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     val scope = rememberCoroutineScope()
@@ -104,6 +108,8 @@ fun AddSongSheetContent(
             }
     }
 
+    LaunchedEffect(initialQuery) { search(initialQuery) }
+
     Column(
         modifier =
             Modifier
@@ -112,7 +118,7 @@ fun AddSongSheetContent(
                 .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SheetHeader(stringResource(Res.string.add_a_song))
+        SheetHeader(title)
         val searchContent: @Composable () -> Unit = {
             InlineSearchField(
                 query = query,
@@ -133,8 +139,14 @@ fun AddSongSheetContent(
                 }
             }
         }
-        AddSongSources(database, isLocalPlaylist, if (isSearching) emptyList() else results, searchContent) { songs ->
-            LazyColumn(
+        AddSongSources(
+            database = database,
+            isLocalPlaylist = isLocalPlaylist,
+            searchResults = if (isSearching) emptyList() else results,
+            searchContent = searchContent,
+            startWithLikedSongs = startWithLikedSongs,
+        ) { songs ->
+            DragScrollableColumn(
                 modifier = Modifier.heightIn(max = 420.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {

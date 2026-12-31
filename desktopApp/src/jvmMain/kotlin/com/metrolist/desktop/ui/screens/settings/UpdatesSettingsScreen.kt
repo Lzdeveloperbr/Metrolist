@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
+import com.metrolist.desktop.ui.components.DesktopScrollableBox
 import com.metrolist.desktop.update.DesktopUpdateManager
 import com.metrolist.desktop.update.GitHubDesktopRelease
 import com.metrolist.shared.BuildConfig
@@ -50,6 +51,7 @@ import com.metrolist.shared.generated.resources.updates_changelogs
 import com.metrolist.shared.generated.resources.updates_check
 import com.metrolist.shared.generated.resources.updates_checking
 import com.metrolist.shared.generated.resources.updates_date
+import com.metrolist.shared.generated.resources.updates_downloading_title
 import com.metrolist.shared.generated.resources.updates_error
 import com.metrolist.shared.generated.resources.updates_install
 import com.metrolist.shared.generated.resources.updates_installing_title
@@ -71,6 +73,7 @@ import com.metrolist.shared.ui.update.UpdateInfo
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.update.followsNightlyUpdates
+import com.metrolist.shared.utils.OsUtil
 import org.jetbrains.compose.resources.stringResource
 import java.text.DateFormat
 import java.util.Date
@@ -88,10 +91,8 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
     LaunchedEffect(Unit) {
         if (!UiState.hasCheckedForUpdates) AppState.checkForUpdates()
     }
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScrollWithDrag(rememberScrollState()).padding(vertical = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    val scrollState = rememberScrollState()
+    val settingsContent: @Composable () -> Unit = {
         Material3SettingsGroup(
             colorScheme = colorScheme,
             items =
@@ -133,7 +134,8 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                                         stringResource(
                                             when {
                                                 UiState.updateManagerStarted -> Res.string.updates_installing_title
-                                                UiState.isDownloadingUpdate -> Res.string.update_downloading_manager
+                                                UiState.isDownloadingUpdate && OsUtil.isWindows -> Res.string.update_downloading_manager
+                                                UiState.isDownloadingUpdate -> Res.string.updates_downloading_title
                                                 UiState.updateDownloadError != null -> Res.string.updates_retry
                                                 UiState.canInstallUpdate -> Res.string.updates_install
                                                 else -> Res.string.action_download
@@ -230,6 +232,14 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
             )
         }
     }
+    DesktopScrollableBox(scrollState, Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScrollWithDrag(scrollState).padding(vertical = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            settingsContent()
+        }
+    }
     PopupContent(expandedRelease) { release ->
         AlertDialog(
             onDismissRequest = { expandedRelease = null },
@@ -245,7 +255,7 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                             buildList {
                                 release.publishedAt?.let { add(stringResource(Res.string.updates_date) to it.substringBefore('T')) }
                                 if (UiState.canInstallUpdate && release == pending) {
-                                    release.installer?.let { add(stringResource(Res.string.updates_size) to formatFileSize(it.size)) }
+                                    release.installAsset?.let { add(stringResource(Res.string.updates_size) to formatFileSize(it.size)) }
                                 }
                             },
                     )

@@ -44,11 +44,14 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.android.playback.AudioCacheManager
+import com.metrolist.android.playback.BackgroundPlayback
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.components.AppIconSelectorDialog
-import com.metrolist.android.ui.components.getRegionFilteredAppIcons
+import com.metrolist.android.ui.components.MiniPlayerPreview
+import com.metrolist.android.ui.components.getAvailableAppIcons
+import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -60,9 +63,8 @@ import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
 import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
-import com.metrolist.android.update.AppUpdateState
+import com.metrolist.android.update.pendingRelease
 import com.metrolist.android.utils.AppFontManager
-import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
@@ -72,6 +74,7 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.android.viewmodels.SearchViewModel
+import com.metrolist.android.widget.rememberWidgetPreviews
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
 import com.metrolist.shared.generated.resources.app_font_applied
@@ -87,6 +90,9 @@ import com.metrolist.shared.generated.resources.app_font_reset
 import com.metrolist.shared.generated.resources.app_font_reset_confirm
 import com.metrolist.shared.generated.resources.app_font_reset_description
 import com.metrolist.shared.generated.resources.app_language_system
+import com.metrolist.shared.generated.resources.background_playback_restricted
+import com.metrolist.shared.generated.resources.background_playback_setting
+import com.metrolist.shared.generated.resources.background_playback_unrestricted
 import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.device_language
 import com.metrolist.shared.generated.resources.search_history_removal_failed
@@ -97,6 +103,9 @@ import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.contentCountryCodes
+import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
+import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.ui.settings.PlayerLyricsSettingsPreview
 import com.metrolist.shared.ui.settings.SettingsChangeEffect
 import com.metrolist.shared.ui.settings.SettingsChoice
@@ -108,6 +117,7 @@ import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
+import com.metrolist.shared.utils.SystemLocale
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -148,11 +158,15 @@ fun SettingsScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
+    val updateAvailable = appUpdateState.pendingRelease != null
     val configuration = LocalConfiguration.current
     var availableAppIcons by remember(context, configuration) {
-        mutableStateOf(getRegionFilteredAppIcons(context))
+        mutableStateOf(listOf(AppIcon.fromPreference(SharedPreferences.shared.appIcon)))
     }
-    val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
+    LaunchedEffect(context, configuration) {
+        availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
+    }
+    val systemLocale = SystemLocale.current
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val contentLanguageChoices = rememberAppLanguageChoices()
     val contentCountryChoices =
@@ -198,11 +212,14 @@ fun SettingsScreen(
         availableAppIcons.map { icon ->
             SettingsChoice(
                 id = icon.name,
-                label = stringResource(icon.labelRes),
+                label = stringResource(icon.label),
             )
         }
     val customFontFile = SharedPreferences.shared.androidCustomFontFile
-    val hasCustomFont = AppFontManager.hasImportedFont(context, customFontFile)
+    var hasCustomFont by remember(context, customFontFile) { mutableStateOf(!customFontFile.isNullOrBlank()) }
+    LaunchedEffect(context, customFontFile) {
+        hasCustomFont = withContext(Dispatchers.IO) { AppFontManager.hasImportedFont(context, customFontFile) }
+    }
     var downloadingFontId by remember { mutableStateOf<String?>(null) }
     var installedFontIds by remember { mutableStateOf<Set<String>?>(null) }
     val importCustomFontLabel = stringResource(Res.string.app_font_import_custom)
@@ -308,6 +325,7 @@ fun SettingsScreen(
     var totalCacheSize by remember { mutableLongStateOf(0L) }
     var freeStorageSize by remember { mutableLongStateOf(0L) }
     var isCalculatingCacheSize by remember { mutableStateOf(true) }
+    var playsUnrestricted by remember(context) { mutableStateOf(BackgroundPlayback.isUnrestricted(context)) }
 
     fun updateStorageStats() {
         scope.launch {
@@ -338,7 +356,10 @@ fun SettingsScreen(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
                     updateStorageStats()
-                    availableAppIcons = getRegionFilteredAppIcons(context)
+                    playsUnrestricted = BackgroundPlayback.isUnrestricted(context)
+                    scope.launch {
+                        availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
+                    }
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -391,6 +412,12 @@ fun SettingsScreen(
         context.startActivitySafely(fallback)
     }
 
+    val usesWideMiniPlayer =
+        shouldUseDesktopMiniPlayer(
+            useDesktopUi = LocalUseDesktopUi.current,
+            smallestScreenWidthDp = configuration.smallestScreenWidthDp,
+            miniPlayerType = SharedPreferences.shared.miniPlayerType,
+        )
     Box(Modifier.fillMaxSize()) {
         SharedSettingsScreen(
             host =
@@ -406,10 +433,13 @@ fun SettingsScreen(
                             isBuffering = castState?.isBuffering == true,
                         )
                     },
+                    usesWideMiniPlayer = usesWideMiniPlayer,
+                    miniPlayerPreview = { MiniPlayerPreview(wide = usesWideMiniPlayer) },
+                    widgetPreviews = rememberWidgetPreviews(),
                     rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,
-                    homeSections = settingsHomeSections(homeState),
+                    homeSections = listOf(homeShortcutsSection()) + settingsHomeSections(homeState),
                     onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,
                     bottomContentPadding = miniPlayerInset,
                     storageSummary =
@@ -423,16 +453,12 @@ fun SettingsScreen(
                             )
                         },
                     updateSummary =
-                        if (
-                            appUpdateState is AppUpdateState.Available ||
-                            appUpdateState is AppUpdateState.Downloading ||
-                            appUpdateState is AppUpdateState.Downloaded ||
-                            (appUpdateState as? AppUpdateState.Error)?.release != null
-                        ) {
+                        if (updateAvailable) {
                             stringResource(Res.string.settings_updates_available_description)
                         } else {
                             stringResource(Res.string.updates_no_updates)
                         },
+                    updateAvailable = updateAvailable,
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
@@ -463,7 +489,7 @@ fun SettingsScreen(
                             SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
                     onAppIconClick = {
-                        availableAppIcons = getRegionFilteredAppIcons(context)
+                        availableAppIcons = getAvailableAppIcons(context)
                         showAppIconDialog = true
                     },
                     onHostChoiceSelected = { choice, selected ->
@@ -508,6 +534,20 @@ fun SettingsScreen(
                     },
                     fontPrimaryActions = fontPrimaryActions,
                     fontDownloadActions = fontDownloadActions,
+                    backgroundPlaybackAction =
+                        SettingsHostAction(
+                            id = "backgroundPlayback",
+                            title = stringResource(Res.string.background_playback_setting),
+                            description =
+                                stringResource(
+                                    if (playsUnrestricted) {
+                                        Res.string.background_playback_unrestricted
+                                    } else {
+                                        Res.string.background_playback_restricted
+                                    },
+                                ),
+                            onClick = { BackgroundPlayback.openSettings(context) },
+                        ).takeUnless { LocalIsTv.current },
                     onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
                     onOpenPage = { page ->
                         if (page == SettingsPageId.SUPPORTED_LINKS) openSupportedLinks()
@@ -530,11 +570,13 @@ fun SettingsScreen(
                                 }
 
                                 SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    if (BuildConfig.UPDATER_ENABLED) {
+                                        UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    }
                                 }
 
                                 SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
+                                    if (BuildConfig.UPDATER_ENABLED) UpdateDetailsScreen(onNavigateBack = onBack)
                                 }
 
                                 SettingsPageId.ABOUT -> {

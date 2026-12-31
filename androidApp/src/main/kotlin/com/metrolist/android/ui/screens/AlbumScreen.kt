@@ -62,6 +62,7 @@ import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.menu.rememberCollectionDownload
 import com.metrolist.android.ui.utils.downloadAllWithToast
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.AlbumViewModel
@@ -86,6 +87,7 @@ import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
@@ -123,6 +125,7 @@ fun AlbumScreen(
     onArtistClick: (String) -> Unit = {},
     onAlbumClick: (String) -> Unit = {},
     onAlbumArtworkClick: ((String, String) -> Unit)? = null,
+    onOpenDownloadQueue: () -> Unit = {},
 ) {
     val playerConnection = LocalPlayerConnection.current
     val context = LocalContext.current
@@ -151,12 +154,7 @@ fun AlbumScreen(
         }
     }
 
-    val downloadedSongIds by
-        remember(database) {
-            database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
-                withContext(Dispatchers.Default) { ids.toSet() }
-            }
-        }.collectAsState(emptySet())
+    val downloadedSongIds = LocalDownloadedSongIds.current
     val resolvedSongs =
         remember(albumPage, downloadedSongIds) {
             albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
@@ -218,6 +216,17 @@ fun AlbumScreen(
             }
         }
     }
+
+    val collectionDownload =
+        albumInfo?.let { album ->
+            rememberCollectionDownload(
+                item = album,
+                songs = songs,
+                downloadedSongIds = downloadedSongIds,
+                onOpenQueue = onOpenDownloadQueue,
+                onDownload = { withAllSongs(::downloadSongs) },
+            )
+        }
 
     var showMenu by remember { mutableStateOf(false) }
     var selectedMenuSong by remember { mutableStateOf<SongItem?>(null) }
@@ -396,6 +405,7 @@ fun AlbumScreen(
                             onMoreOptions = { showMenu = true },
                             isFavorite = isFavorite,
                             onFavorite = { viewModel.toggleFavorite(info, songs) }.takeIf { albumInfo != null },
+                            download = collectionDownload,
                             onArtistClick = onArtistClick,
                             onTrackLongClick = { song, displayedSongs ->
                                 selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))

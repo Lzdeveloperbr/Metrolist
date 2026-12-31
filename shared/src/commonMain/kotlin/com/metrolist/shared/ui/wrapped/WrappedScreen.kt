@@ -15,6 +15,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -66,7 +67,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -191,8 +191,10 @@ import com.metrolist.shared.ui.statistics.StatisticsShareDialog
 import com.metrolist.shared.ui.statistics.epochRange
 import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
+import com.metrolist.shared.ui.theme.rememberAppMotionScheme
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.smoothWheelScroll
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -203,6 +205,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -324,6 +327,8 @@ fun WrappedScreen(
     desktopLayout: Boolean = false,
     bottomContentPadding: Dp = 0.dp,
     showBackButton: Boolean = false,
+    // Changing this reloads the data and keeps the chapter and soundtrack state.
+    refreshKey: Int = 0,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
     val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
@@ -349,7 +354,7 @@ fun WrappedScreen(
     var lastFmLoading by remember(range, lastFmUser) { mutableStateOf(lastFmUser != null) }
     var lastFmFailed by remember(range, lastFmUser) { mutableStateOf(false) }
     var lastFmLoaded by remember(range, lastFmUser) { mutableStateOf(false) }
-    LaunchedEffect(range, lastFmUser) {
+    LaunchedEffect(range, lastFmUser, refreshKey) {
         if (lastFmUser.isNullOrBlank()) return@LaunchedEffect
         lastFmLoading = true
         lastFmFailed = false
@@ -367,10 +372,11 @@ fun WrappedScreen(
         } catch (_: Exception) {
             lastFmFailed = true
         } finally {
-            lastFmLoading = false
+            // A cancelled run was replaced, and the new run owns the flag.
+            if (currentCoroutineContext().isActive) lastFmLoading = false
         }
     }
-    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision) {
+    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision, refreshKey) {
         database.historyChanges().collectLatest {
             try {
                 loadFailed = false
@@ -395,10 +401,14 @@ fun WrappedScreen(
             }
         }
     }
-    LaunchedEffect(database, range) {
+    var lastRefresh by remember(database) { mutableIntStateOf(refreshKey) }
+    LaunchedEffect(database, range, refreshKey) {
+        syncPending = true
         syncFailed = false
         try {
-            val outcome = withTimeout(30_000) { database.refreshYouTubeHistory() }
+            val force = lastRefresh != refreshKey
+            lastRefresh = refreshKey
+            val outcome = withTimeout(30_000) { database.refreshYouTubeHistory(force) }
             syncFailed = outcome == HistorySyncOutcome.FAILED
             if (outcome == HistorySyncOutcome.UPDATED) syncRevision++
         } catch (_: TimeoutCancellationException) {
@@ -408,15 +418,16 @@ fun WrappedScreen(
         } catch (_: Exception) {
             syncFailed = true
         } finally {
-            syncPending = false
+            if (currentCoroutineContext().isActive) syncPending = false
         }
     }
     NavigationBackHandler(onBack = onBack)
-    MaterialTheme(motionScheme = MotionScheme.expressive(), typography = wrappedTypography()) {
+    MaterialTheme(motionScheme = rememberAppMotionScheme(), typography = wrappedTypography()) {
         val title = stringResource(Res.string.wrapped)
         Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             val result = snapshot
-            if (loadFailed || result == null || result.totals.playCount == 0) {
+            // A failed refresh keeps the loaded report; its share note names the failure.
+            if (result == null || result.totals.playCount == 0) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                     if (showBackButton || desktopLayout) {
                         IconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
@@ -464,6 +475,7 @@ fun WrappedScreen(
                     showBackButton,
                     listOfNotNull(
                         stringResource(Res.string.wrapped_share_history_note),
+                        stringResource(Res.string.statistics_load_failed).takeIf { loadFailed },
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
                         when {
                             lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm) -> {
@@ -901,6 +913,7 @@ private fun WrappedReport(
                             motionEnabled,
                             Modifier
                                 .fillMaxWidth()
+                                .smoothWheelScroll(scroll, Orientation.Vertical)
                                 .verticalScroll(scroll)
                                 .heightIn(min = maxHeight)
                                 .padding(start = 24.dp, top = topInset + 72.dp, end = 24.dp, bottom = bottomInset + 32.dp),

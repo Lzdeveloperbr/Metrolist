@@ -14,13 +14,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -31,6 +33,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -43,6 +46,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,8 +54,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -61,10 +63,12 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
+import com.metrolist.android.playback.BackgroundPlayback
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.handleItemClick
@@ -73,8 +77,13 @@ import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_not_now
+import com.metrolist.shared.generated.resources.background_playback_allow
+import com.metrolist.shared.generated.resources.background_playback_interrupted
+import com.metrolist.shared.generated.resources.background_playback_interrupted_description
 import com.metrolist.shared.generated.resources.home_load_failed
-import com.metrolist.shared.generated.resources.home_offline_empty
+import com.metrolist.shared.generated.resources.home_offline_downloads
+import com.metrolist.shared.generated.resources.home_offline_title
 import com.metrolist.shared.generated.resources.no_playable_items
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.player_not_ready
@@ -84,12 +93,12 @@ import com.metrolist.shared.generated.resources.refreshing
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
-import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -101,25 +110,35 @@ import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaMenuModel
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.newyear.NewYearHomeCard
+import com.metrolist.shared.ui.newyear.isNewYearNear
+import com.metrolist.shared.ui.quiz.SongQuizHomeCard
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
+import com.metrolist.shared.ui.screens.forOfflineMode
 import com.metrolist.shared.ui.screens.homeContentText
-import com.metrolist.shared.ui.tv.RequestTvFocus
-import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.screens.offlineHomeEmptyText
+import com.metrolist.shared.ui.theme.slideMotion
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import kotlin.time.Duration.Companion.seconds
 
 private val AlwaysEnabledHomeItem: (YTItem) -> Boolean = { true }
+private val OFFLINE_CARD_DELAY = 2.seconds
+private const val MIN_PLAYS_FOR_RECAP = 20
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -134,10 +153,13 @@ fun HomeScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToRecognition: () -> Unit = {},
     onNavigateToWrapped: () -> Unit = {},
+    onNavigateToQuiz: () -> Unit = {},
+    onNavigateToNewYear: () -> Unit = {},
     onNavigateToBrowse: (String, String?, String) -> Unit = { _, _, _ -> },
     onNavigateToVideoBrowse: (String, String?, String) -> Unit = onNavigateToBrowse,
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
     onNavigateToLibrary: (LibraryFilterType?) -> Unit = {},
+    onNavigateToDownloaded: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
@@ -148,16 +170,23 @@ fun HomeScreen(
 
     val rootActive = LocalRootContentActive.current
     val context = LocalContext.current
-    val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val loadedState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val uiState = loadedState.forOfflineMode()
     val startupPresentation = LocalStartupPresentation.current
-    SideEffect { startupPresentation?.homeCacheReady = !uiState.isRestoringCache }
+    SideEffect { startupPresentation?.homeCacheReady = !loadedState.isRestoringCache }
     val playerConnection = LocalPlayerConnection.current
+    val isNewYearNear = remember { isNewYearNear() }
     val currentSong = playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val database: MusicDatabase = koinInject()
     val scope = rememberCoroutineScope()
     val networkState by PlaybackNetworkStateStore.state.collectAsStateWithLifecycle()
     val isOffline = !networkState.connected
+    // A short gap in the connection must not move the page.
+    val showOfflineCard by produceState(false, isOffline) {
+        if (isOffline) delay(OFFLINE_CARD_DELAY)
+        value = isOffline
+    }
     val cachedSongIds by remember(database, isOffline) {
         if (isOffline) {
             database
@@ -215,6 +244,17 @@ fun HomeScreen(
 
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
+    var showBackgroundPlaybackCard by remember { mutableStateOf(false) }
+    if (!isTv && !Settings.shared.backgroundPlaybackHintDismissed) {
+        // Coming back from the system dialog is a resume, too.
+        LifecycleResumeEffect(context) {
+            val check =
+                scope.launch {
+                    showBackgroundPlaybackCard = withContext(Dispatchers.IO) { BackgroundPlayback.wasInterrupted(context) }
+                }
+            onPauseOrDispose { check.cancel() }
+        }
+    }
     val showFloatingActions = remember { mutableStateOf(true) }
     val fabNestedScrollConnection =
         remember {
@@ -235,13 +275,14 @@ fun HomeScreen(
         }
 
     val selectedChip = uiState.selectedChip
+    val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
+    // After a few songs there is no year to look back on. With an account, the recap fetches the history from YouTube.
+    val playCount by remember(database) { database.dao().eventCount() }.collectAsStateWithLifecycle(initialValue = 0)
+    val hasRecap = playCount >= MIN_PLAYS_FOR_RECAP || Settings.shared.innerTubeCookie.isNotBlank()
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
     val topPadding = tabContentTopPadding()
-
-    val initialTvFocusRequester = remember { FocusRequester() }
-    RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
 
     fun shuffleHomeContent() {
         if (playerConnection == null) {
@@ -313,10 +354,6 @@ fun HomeScreen(
         remember {
             { songs -> currentPlayerConnection?.playQueue(songs, queueTitle = currentSharedText.quickPicks) }
         }
-    val onPlayAlbum: (AlbumItem) -> Unit =
-        remember {
-            { album -> currentPlayerConnection?.playAlbum(album.id, album.title) }
-        }
     val onShowSurpriseMenu: () -> Unit = remember { { showSpeedDialSurpriseMenu = true } }
     val currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } }
 
@@ -341,7 +378,6 @@ fun HomeScreen(
             onLibraryClick = onNavigateToLibrary,
             onLocalShelfClick = onNavigateToHomeSection,
             onArtistClick = onNavigateToArtist,
-            onPlayAlbum = onPlayAlbum,
             isItemEnabled = isHomeItemEnabled,
             onShowSurpriseMenu = onShowSurpriseMenu,
             currentSongId = currentSongId,
@@ -357,39 +393,60 @@ fun HomeScreen(
                 Modifier
                     .fillMaxSize()
                     .then(layoutTrackModifier)
-                    .focusGroup()
                     .focusRestorer(),
             header = { horizontalShelves ->
+                // The list follows a first item that has a key, and would hide what appears above it. These have none.
+                fun LazyListScope.shortcutsItem() {
+                    if (shortcuts.isEmpty() || selectedChip != null || !showsHomeShortcuts) return
+                    item { HomeShortcuts(shortcuts, onOpen = onHomeItemClick, onShowMenu = onItemLongClick) }
+                }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
-                            onClick = ::refreshHome,
-                            enabled = rootActive && !showTopRefreshIndicator,
-                            modifier =
-                                Modifier
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .focusRequester(initialTvFocusRequester)
-                                    .tvFocusHighlight(),
+                            // Disabling the button while it refreshes would drop the remote's focus.
+                            onClick = { if (!showTopRefreshIndicator) refreshHome() },
+                            enabled = rootActive,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(if (showTopRefreshIndicator) Res.string.refreshing else Res.string.refresh))
                         }
                     }
                 }
+                if (showOfflineCard) {
+                    item(key = "home_offline_downloads") {
+                        OfflineDownloadsCard(onClick = onNavigateToDownloaded, modifier = Modifier.animateItem())
+                    }
+                }
+                if (showBackgroundPlaybackCard) {
+                    item(key = "home_background_playback") {
+                        BackgroundPlaybackCard(
+                            onAllow = { BackgroundPlayback.openSettings(context) },
+                            onDismiss = {
+                                Settings.shared.backgroundPlaybackHintDismissed = true
+                                showBackgroundPlaybackCard = false
+                            },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
                 when {
                     uiState.showLoadingPlaceholder -> {
-                        item(key = "home_loading") {
+                        shortcutsItem()
+                        item {
                             HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
                         }
                     }
 
                     isOffline && uiState.hasNoHomeContent() -> {
+                        shortcutsItem()
                         item(key = "home_offline") {
-                            Text(stringResource(Res.string.home_offline_empty), modifier = Modifier.padding(24.dp))
+                            Text(offlineHomeEmptyText(), modifier = Modifier.padding(24.dp))
                         }
                     }
 
                     !isOffline && uiState.showLoadError -> {
+                        shortcutsItem()
                         item {
                             Column(
                                 modifier = Modifier.padding(16.dp),
@@ -406,20 +463,36 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        if (uiState.chips.isNotEmpty() && (!Settings.shared.hideHomeGenreChips || selectedChip != null)) {
+                            item {
+                                ChipShelf(
+                                    options = uiState.chips,
+                                    selectedOption = selectedChip,
+                                    onSelectionChange = viewModel.shared::toggleChip,
+                                    label = { it.title },
+                                    modifier = Modifier.padding(top = 1.dp),
+                                )
+                            }
                         }
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
+                        shortcutsItem()
+                        if (hasRecap) {
+                            item(key = "wrapped_card") {
+                                WrappedHomeCard(
+                                    onClick = onNavigateToWrapped,
+                                    onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                                )
+                            }
+                        }
+                        if (isNewYearNear) {
+                            item(key = "new_year_card") { NewYearHomeCard(onClick = onNavigateToNewYear) }
+                        } else {
+                            item(key = "song_quiz_card") {
+                                SongQuizHomeCard(
+                                    database = database,
+                                    onClick = onNavigateToQuiz,
+                                    onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                                )
+                            }
                         }
                     }
                 }
@@ -484,6 +557,77 @@ fun HomeScreen(
     }
 }
 
+/** A shortcut to the songs that still play without a connection. */
+@Composable
+private fun OfflineDownloadsCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.Outlined.Download,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(Res.string.home_offline_title), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(Res.string.home_offline_downloads),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Shown after the phone closed the app while music played. */
+@Composable
+private fun BackgroundPlaybackCard(
+    onAllow: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp)) {
+            Text(stringResource(Res.string.background_playback_interrupted), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(Res.string.background_playback_interrupted_description),
+                modifier = Modifier.padding(end = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(modifier = Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.action_not_now))
+                }
+                TextButton(onClick = onAllow, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.background_playback_allow))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun HomeFloatingActions(
     visibleState: State<Boolean>,
@@ -494,8 +638,8 @@ private fun HomeFloatingActions(
 ) {
     AnimatedVisibility(
         visible = visibleState.value,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
+        enter = fadeIn() + slideInVertically(slideMotion()) { it / 2 },
+        exit = fadeOut() + slideOutVertically(slideMotion()) { it / 2 },
         modifier = modifier.padding(bottom = bottomInsetState.value),
     ) {
         Column(

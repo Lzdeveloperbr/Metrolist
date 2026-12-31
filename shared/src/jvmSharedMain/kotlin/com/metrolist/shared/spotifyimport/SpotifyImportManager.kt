@@ -117,6 +117,7 @@ class SpotifyImportManager(
                 image = playlist.image,
                 tracks = importTracks,
                 reachedTrackLimit = tracks.size > MAX_IMPORT_TRACKS,
+                isLikedSongs = playlist.source == PlaylistSource.LIKED_SONGS,
             )
         }
 
@@ -301,6 +302,7 @@ class SpotifyImportManager(
         val image: String?,
         val tracks: List<ImportTrack>,
         val reachedTrackLimit: Boolean,
+        val isLikedSongs: Boolean = false,
     )
 
     data class LoadedPlaylists(
@@ -319,6 +321,7 @@ class SpotifyImportManager(
         val artist: String,
         val album: String = "",
         val durationSeconds: Long? = null,
+        val isExplicit: Boolean? = null,
     )
 
     companion object {
@@ -331,7 +334,13 @@ class SpotifyImportManager(
                     track.type.equals("Track", ignoreCase = true) && !track.isLocal
                 }.mapNotNull { track ->
                     track.name.trim().takeIf(String::isNotBlank)?.let { title ->
-                        ImportTrack(title, track.artists.joinToString(", ").trim(), track.album.orEmpty(), track.durationMs?.div(1000))
+                        ImportTrack(
+                            title,
+                            track.artists.joinToString(", ").trim(),
+                            track.album.orEmpty(),
+                            track.durationMs?.div(1000),
+                            track.explicit,
+                        )
                     }
                 }
 
@@ -360,6 +369,6 @@ fun ImportedPlaylistData.toLoadedPlaylist(
     uri = uri,
     name = name,
     image = image,
-    tracks = tracks.map { SpotifyImportManager.ImportTrack(it.title, it.artist, it.album, it.durationSeconds) },
+    tracks = tracks.map { SpotifyImportManager.ImportTrack(it.title, it.artist, it.album, it.durationSeconds, it.isExplicit) },
     reachedTrackLimit = false,
 )

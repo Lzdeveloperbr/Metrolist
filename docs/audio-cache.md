@@ -16,19 +16,29 @@ Pre-cache resolves up to two upcoming audio tracks without taking playback owner
 
 While the song cache is enabled, Android fetches the missing ranges of the current direct-stream capture once playback passes one-third of the song's duration, in the stream's range chunks as playback does, so the song reaches the song cache before it ends while avoiding wasted caching on early skips. It stops on a track change, while offline and when clearing the cache discards the capture. Changing the cache limit keeps the captures that fit the new limit and lets caching under way finish, so the song that plays keeps filling and reaches the cache. Muxed video files and SABR streams are unchanged. In audio mode the buffered part of the seek bar shows how far the song can play without the network: the player's time-based buffer, or all of it once the capture is complete and for cached and downloaded audio. A partial capture does not extend it, because its ranges need not be contiguous and bytes do not map to playback time for variable-bitrate audio. Every seek bar style except Default draws it, as does the Vintage mini player. Default stays the stock Material 3 slider; Standard with buffer is that slider with the buffered part shaded in its own colors.
 
+Mix needs complete songs for analysis, blends and the editor's preview. It reads the cached or downloaded song where there is one. Otherwise it copies a complete session capture, or downloads the current pair when network settings allow, into `automix-sources`, which keeps the four newest songs. A file only gets its final name once its byte count and container are verified. Blends themselves stay in memory.
+
+The song cache total includes these copies, and clearing the song cache deletes them. A file the player still reads is deleted by a later cleanup. Saved transitions and song analyses stay intact. Mix activation and mobile data permission stay on the device when restoring a backup.
+
 ## Downloads
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
 
-Android downloads allow up to three resource attempts. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop use playback's attestation-rejection handler and invalidate attestation before returning a rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
+Android runs downloads in a foreground service that survives closing the activity. If Android kills the process, it can restart the service. When Android denies a start or ends background data sync, queued songs resume the next time the app comes to the foreground. Force-stopping the app requires opening it again.
 
-Android retries cancellation from an individual stream request while the download worker remains active. Exhausted attempts mark the song failed and let the queue continue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
+iOS requests background time while the queue runs. When that time expires, the app cancels the current transfer and retries it on return. After termination, the app restores the queue on launch. Paused and cancelled songs stay stopped on both mobile platforms. An interrupted song can restart from the beginning.
+
+Android downloads allow up to three resource attempts. Desktop also allows three, but a client that YouTube refuses for the first time does not count, so every remaining client gets a try. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop report every attestation rejection to the resolver, also for streams that never had a token, and invalidate attestation before returning the rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
+
+Android retries cancellation from an individual stream request while the download worker remains active. Once these attempts are used up, the song goes behind the others and is tried again after 2 and 10 minutes before it is marked failed. An unavailable song gets one more try, an age-restricted or unsupported one none. When three downloads in a row fail, YouTube is most likely refusing the address: the whole queue then waits for 1 minute, and for up to 30 minutes when the next tries fail too. A successful download, another connection, or a tap on Resume, Retry or Download ends that wait. A full storage pauses the queue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
 
 Playlist download subscriptions and download queues stay on each device. Restoring an older backup ignores its subscriptions and keeps any already on the destination.
 
 The "Keep playlists downloaded" switch is off by default and stays on each device. Tapping Download queues the current songs. On Android and iOS, a manual download can use saved tracks when the remote playlist fails to load. Turning the switch on downloads missing songs from previously downloaded playlists and keeps up with later additions. If a playlist refresh fails, remote additions wait for the next successful refresh. Turning the switch off leaves downloaded files and queued requests in place. Auto download on like and Auto download saved albums and playlists work independently.
 
-On Android, queued downloads wait for a connection instead of failing. Songs of an import that was confirmed on Wi-Fi also wait while the phone is on mobile data, unless the user resumes or retries one of them. `DownloadService` keeps the phone awake while it downloads, but not while it waits.
+On Android, queued downloads wait for a connection instead of failing. With "Download over Wi-Fi only" in Storage settings, they also wait while the phone is on mobile data, unless the user resumes or retries one of them. Songs of an import that was confirmed on Wi-Fi do so without the setting. `DownloadService` keeps the phone awake while it downloads and for up to 3 minutes before the next try. During a longer wait, or without a connection, the phone may sleep, so that try can start late.
+
+Android can stop `DownloadService` or refuse to start it in the background. The queue is then paused, and it goes on by itself when the app opens. Downloads that the user paused stay paused.
 
 On Android, Cancel all in the notification or download queue stops pending downloads and their playlist subscriptions. The queue asks for confirmation first. Dismissing the dialog leaves the queue running. Stop downloading in a partially downloaded playlist keeps completed files and requests shared with other playlists or queued separately. Requests saved before the app recorded their source are treated as separate downloads.
 
@@ -40,7 +50,17 @@ Download queues stay on the device and are excluded from portable settings backu
 
 Android repairs missing downloaded artwork at startup and when connectivity returns. A full database or disk defers that optional repair until the next connected startup or reconnect, logs a warning and preserves existing downloads and retained covers. Cancellation and other database failures still propagate.
 
-Desktop saves pending song requests before starting transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
+Android looks up the lyrics of a song after its download, one song at a time, and stores them like the lyrics of a played song. The first synced lyrics are enough, and the lookup skips the YouTube sources, because YouTube refuses the app after too many requests. Songs that already have a lyrics row are left alone. Once a day, on a connection that is not cellular, `DownloadedLyrics` catches up with up to 150 downloads that have no lyrics yet.
+
+Without a connection, song lists on Android dim the songs that are neither downloaded nor in the song cache. Playback skips them in the queue.
+
+Desktop downloads run on their own threads. `Dispatchers.IO` has only eight threads on desktop, and the database, playback and the HTTP engine need them. Read response bodies with suspending calls there: a blocking read waits for bytes that need another thread from the same pool, so a few parallel downloads can stop the whole app.
+
+Desktop appends each finished download to `downloads-journal.jsonl` instead of rewriting `downloads.json` for every song. The next start, exit or removal moves the journal into the catalog. Within ten seconds, songs that finish leave the saved queue and songs that fail are marked as failed in it, so Retry and Dismiss still work after a restart. After a crash in that time, the catalog keeps finished songs out of the queue and failed songs get another attempt.
+
+When YouTube refuses the network with HTTP 429 or a block page, desktop downloads wait and try again every 15 seconds. The songs stay in the queue.
+
+Desktop saves pending song requests before starting transfers. A normal exit waits for pending queue changes and cancels transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
 
 If the desktop queue JSON is malformed, the app preserves it as a unique `download-queue-unreadable-*.json` file beside the queue and logs the filename before starting a fresh queue. Failed reads or failed preservation still block queue changes.
 
@@ -50,11 +70,19 @@ Android song-mode playback, preloading and returning from video mode keep the se
 
 Android and desktop downloaded collections can filter by a library playlist before search and sorting. Selection, playback and removal operate on visible results. Playlist download state uses stored membership, including entries the user has not opened in the current session.
 
-Remote playlist download refreshes store every page of unfiltered membership. Offline playlist pages read those stored entries. Failed and offline refreshes keep the previous membership.
+Remote playlist download refreshes store every page of unfiltered membership. Offline playlist pages read those stored entries and list only songs with available audio, or every stored song when none has any. They never send a request. Failed and offline refreshes keep the previous membership.
 
 Album browses store the album description and other editions with the tracks. An album opens from storage without a network request once the last save loaded every track page, every stored track is available offline and that header metadata is cached. Downloaded tracks returned after a failed playlist request are not saved over the album. Albums saved before version 68 of the database refresh once to fill it.
 
 Online album pages also show complete stored metadata before refreshing when some tracks have no offline audio. The refresh loads every track page before replacing that snapshot. A failed refresh keeps the stored page visible and reports the error. Offline opening still lists only tracks with available audio.
+
+## Moving Opus downloads
+
+On the destination device, open Storage and choose **Import Opus downloads**. Select the copied files, even if they already sit in the download folder. Metrolist validates each Ogg stream and saves its own copy. Removing the download leaves the selected file alone. Existing downloads with the same ID are skipped.
+
+New shared Android exports and desktop exports carry a YouTube Music URL in both the comment and PURL tags. Older Android files with the Metrolist vendor and no source URL import as local songs. Their file digest identifies repeat copies. A filename or title alone cannot identify a recording.
+
+Android and desktop keep the Ogg bytes. On iOS 17 and later the importer accepts up to 32 MiB per file and remuxes the Opus packets into MP4 for AVPlayer. The importer does not handle M4A, private WebM files or cache fragments.
 
 ## Android v13 recovery
 
@@ -80,7 +108,7 @@ Android shared-folder exports remux WebM/Opus to tagged Ogg Opus and AAC to tagg
 
 Desktop downloads stream-copy Opus to tagged Ogg Opus and AAC to tagged M4A. Other codecs or failed copies fall back to AAC/M4A transcoding. Temporary JavaCPP tag strings, rational values and frame views are released at their call sites; partially initialized encoders and metadata dictionaries also have cleanup owners.
 
-SABR downloads and incomplete playback captures use validated transfers. Tokenless downloads renew sessions after 45 seconds of media and resume at a segment boundary. Renewal must preserve the encoded representation. Reject gaps, changed bytes and incomplete transfers; see [SABR constraints](innertube.md#sabr).
+SABR downloads and incomplete playback captures use validated transfers. Tokenless downloads renew sessions after 45 seconds of media and resume at a segment boundary. A download reads on from its current stream when renewal fails or returns another encoded representation. Reject gaps, changed bytes and incomplete transfers; see [SABR constraints](innertube.md#sabr).
 
 iOS capture validates URLs, redirects, response ranges and lengths. Captures retain session ownership through preloads and crossfades. Cache clear prevents publication while allowing attached readers to finish. Startup removes abandoned session files.
 

@@ -49,6 +49,29 @@ class YouTubeAccountParserTest {
         }}"""
 
     @Test
+    fun historyReportAcceptsInitialVisitorButRejectsAnotherChannel() =
+        runTest {
+            val engine = MockEngine { respond("") }
+            val client = HttpClient(engine)
+            val tube = InnerTube(client, retryDelay = {})
+            try {
+                tube.replaceSession("SAPISID=test", null, "account", "0", true)
+                val repository = YouTubeRepository(tube)
+                val session = repository.playbackTrackingSession()
+
+                suspend fun report() = repository.registerPlayback("https://s.youtube.com/api/stats/playback", "cpn", "0", null, session)
+                tube.visitorData = "published-visitor"
+                assertTrue(report())
+                tube.replaceSession("SAPISID=test", "published-visitor", "account", "0", true, "other-page")
+                assertFalse(report())
+                assertEquals("published-visitor", engine.requestHistory.single().headers["X-Goog-Visitor-Id"])
+            } finally {
+                tube.close()
+                client.close()
+            }
+        }
+
+    @Test
     fun searchResultsSurviveBrandDiscoveryButRejectAnAccountSwitch() =
         runTest {
             for (recordHistory in listOf(false, true)) {
@@ -398,6 +421,51 @@ class YouTubeAccountParserTest {
         assertEquals("page-1", accounts.first().pageId)
         assertEquals("@brand", accounts.last().channelHandle)
         assertEquals(true, accounts.first().isSelected)
+    }
+
+    @Test
+    fun accountMenuMembershipFollowsThePagesAndIconsOfItsEntries() {
+        val channel = menuEntry("ACCOUNT_BOX", "UCexample", "/channel/UCexample")
+        val offer = menuEntry("UNLIMITED", "SPunlimited", "/music_premium")
+        val memberships = menuEntry("MONETIZATION_ON", "SPmemberships", "/paid_memberships")
+        val offerByUrl =
+            """{"compactLinkRenderer": {"navigationEndpoint": {"urlEndpoint": {"url": "https://music.youtube.com/music_premium?x=1"}}}}"""
+
+        assertEquals(MusicMembership.FREE, parseMusicMembership(accountMenu(channel, offer)))
+        // Premium Lite or a channel membership.
+        assertEquals(MusicMembership.FREE, parseMusicMembership(accountMenu(channel, offer, memberships)))
+        assertEquals(MusicMembership.FREE, parseMusicMembership(accountMenu(offerByUrl)))
+        assertEquals(MusicMembership.PREMIUM, parseMusicMembership(accountMenu(channel, memberships)))
+        // A country without Music Premium.
+        assertEquals(MusicMembership.UNKNOWN, parseMusicMembership(accountMenu(channel)))
+        // An offer of something other than Music Premium proves neither.
+        assertEquals(
+            MusicMembership.UNKNOWN,
+            parseMusicMembership(accountMenu(menuEntry("UNLIMITED", "SPunlimited", "/premium"), memberships)),
+        )
+        // A signed-out menu offers Music Premium too.
+        assertEquals(MusicMembership.UNKNOWN, parseMusicMembership(accountMenu(offer, signedIn = false)))
+        assertEquals(MusicMembership.UNKNOWN, parseMusicMembership("""{"responseContext": {}}"""))
+    }
+
+    private fun menuEntry(
+        icon: String,
+        browseId: String,
+        path: String,
+    ) = """{"compactLinkRenderer": {
+        "icon": {"iconType": "$icon"}, "title": {"runs": [{"text": "Translated"}]},
+        "navigationEndpoint": {"browseEndpoint": {"browseId": "$browseId", "canonicalBaseUrl": "$path"}}
+    }}"""
+
+    private fun accountMenu(
+        vararg entries: String,
+        signedIn: Boolean = true,
+    ): String {
+        val header = """"header": {"activeAccountHeaderRenderer": {"accountName": {"runs": [{"text": "Account"}]}}},"""
+        return """{"actions": [{"openPopupAction": {"popup": {"multiPageMenuRenderer": {
+            ${if (signedIn) header else ""}
+            "sections": [{"multiPageMenuSectionRenderer": {"items": [${entries.joinToString()}]}}]
+        }}}}]}"""
     }
 
     @Test

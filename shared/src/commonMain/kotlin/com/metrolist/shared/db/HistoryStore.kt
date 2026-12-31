@@ -3,6 +3,10 @@ package com.metrolist.shared.db
 import androidx.room3.RoomRawQuery
 import com.metrolist.shared.api.YouTubeHistoryEntry
 import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
+import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.db.daos.HistoryRow
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.HistoryProvenance
@@ -12,6 +16,8 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DatePeriod
@@ -80,15 +86,11 @@ fun localUtcOffsetMinutes(epochMs: Long): Int =
 
 private val historySyncMutex = Mutex()
 private var lastHistorySyncMs = 0L
-private var lastHistorySyncSession: YouTubeRepository.PlaybackTrackingSession? = null
+private var lastHistorySyncSession: PlaybackTrackingSession? = null
 private var lastHistorySyncDatabase: MusicDatabase? = null
 
 private fun Long.historyDay(): LocalDate =
     Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
-
-const val HISTORY_SNAPSHOT_ARTIST_MATCH_SQL =
-    "((blocked_snapshot.artistNamesJson IS NOT NULL AND instr(lower(blocked_snapshot.artistNamesJson), lower(?)) > 0) " +
-        "OR (blocked_snapshot.artistNamesJson IS NULL AND lower(trim(blocked_snapshot.artists)) = lower(trim(?))))"
 
 data class HistorySyncRow(
     val id: Long,
@@ -251,31 +253,50 @@ enum class HistorySyncOutcome {
 }
 
 suspend fun MusicDatabase.syncYouTubeHistory(
+    force: Boolean = false,
     parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): Boolean = syncYouTubeHistory(GlobalYouTubeRepository.instance, parseDate)
+): Boolean = refreshYouTubeHistory(force, parseDate) == HistorySyncOutcome.UPDATED
 
 suspend fun MusicDatabase.refreshYouTubeHistory(
+    force: Boolean = false,
     parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): HistorySyncOutcome = refreshYouTubeHistory(GlobalYouTubeRepository.instance, parseDate)
+): HistorySyncOutcome = refreshYouTubeHistory(GlobalYouTubeRepository.instance, parseDate, force)
 
-internal suspend fun MusicDatabase.syncYouTubeHistory(
-    repository: YouTubeRepository,
-    parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
-): Boolean = refreshYouTubeHistory(repository, parseDate) == HistorySyncOutcome.UPDATED
-
-private suspend fun MusicDatabase.refreshYouTubeHistory(
-    repository: YouTubeRepository,
-    parseDate: (String, Long, String) -> RemoteHistoryDate?,
+private suspend inline fun YouTubeRepository.withHistorySession(
+    block: (PlaybackTrackingSession) -> HistorySyncOutcome,
 ): HistorySyncOutcome =
     historySyncMutex.withLock {
-        if (!repository.isHistorySyncEnabled()) return@withLock HistorySyncOutcome.SKIPPED
-        val session = repository.playbackTrackingSession()
-        val accountKey = repository.playbackReportingAccountKey(session) ?: return@withLock HistorySyncOutcome.SKIPPED
+        val session = playbackTrackingSession()
+        try {
+            block(session)
+        } catch (error: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            val current = playbackTrackingSession()
+            if (!current.snapshot.isDelegationInstallationOf(session.snapshot) &&
+                !current.snapshot.isVisitorPublicationOf(session.snapshot)
+            ) {
+                throw error
+            }
+            block(current)
+        }
+    }
+
+internal suspend fun MusicDatabase.refreshYouTubeHistory(
+    repository: YouTubeRepository,
+    parseDate: (String, Long, String) -> RemoteHistoryDate? = ::parseYouTubeHistoryDate,
+    force: Boolean,
+): HistorySyncOutcome =
+    repository.withHistorySession { session ->
+        if (!repository.isHistorySyncEnabled()) return@withHistorySession HistorySyncOutcome.SKIPPED
+        if (session.snapshot.delegatedSessionId == null && repository === GlobalYouTubeRepository.instance) {
+            requestDelegatedSessionResolution()
+        }
+        val accountKey = repository.playbackReportingAccountKey(session) ?: return@withHistorySession HistorySyncOutcome.SKIPPED
         val now = Clock.System.now().toEpochMilliseconds()
-        if (lastHistorySyncDatabase === this && lastHistorySyncSession?.snapshot == session.snapshot &&
+        if (!force && lastHistorySyncDatabase === this && lastHistorySyncSession?.snapshot == session.snapshot &&
             now - lastHistorySyncMs < 5 * 60_000L
         ) {
-            return@withLock HistorySyncOutcome.SKIPPED
+            return@withHistorySession HistorySyncOutcome.SKIPPED
         }
 
         fun requireCurrentAccount() {
@@ -286,7 +307,7 @@ private suspend fun MusicDatabase.refreshYouTubeHistory(
         val result = repository.getHistoryResult()
         requireCurrentAccount()
         // Unseen occurrences on a failed continuation can still own the tokens or bucket matches.
-        if (!result.complete) return@withLock HistorySyncOutcome.FAILED
+        if (!result.complete) return@withHistorySession HistorySyncOutcome.FAILED
         val dates = mutableMapOf<String, RemoteHistoryDate?>()
         val entries =
             result.entries.map { entry ->
@@ -478,7 +499,7 @@ suspend fun MusicDatabase.recordHistoryPlay(
                     remoteAccountKey = remoteAccountKey,
                     remoteOrder = remoteOrder,
                     utcOffsetMinutes = utcOffsetMinutes,
-                    playlistId = song.queuePlaylistId.takeIf { source == "LOCAL" },
+                    playlistId = song.queuePlaylist?.id.takeIf { source == "LOCAL" },
                 ),
             )
         if (id > 0) {

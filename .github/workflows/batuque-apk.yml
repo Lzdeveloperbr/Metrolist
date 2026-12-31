@@ -132,7 +132,7 @@ jobs:
           VERSION: ${{ needs.apk.outputs.version }}
         run: |
           set -euo pipefail
-          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName // empty')
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
           # NOVIDADES.md holds the notes in Portuguese. Without a new edit, list the commits instead.
           if [[ -z "$previous" ]] || ! git diff --quiet "$previous" "$GITHUB_SHA" -- NOVIDADES.md; then
             cp NOVIDADES.md notes.md

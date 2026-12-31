@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.metrolist.android.ui.isTrustedLoginUrl
 import com.metrolist.android.ui.openExternalLoginUrl
+import com.metrolist.android.ui.webViewSignInBlocked
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.retry
@@ -76,6 +77,7 @@ internal fun <Credentials> ProviderLoginShell(
     onWebViewError: (WebResourceError, WebResourceRequest) -> Unit = { _, _ -> },
     onWebViewDisposed: () -> Unit = {},
 ) {
+    if (webViewSignInBlocked(onNavigateBack)) return
     BlockScreenshots()
     val loginError = stringResource(loginErrorRes)
     val currentOnCredentials by rememberUpdatedState(onCredentials)

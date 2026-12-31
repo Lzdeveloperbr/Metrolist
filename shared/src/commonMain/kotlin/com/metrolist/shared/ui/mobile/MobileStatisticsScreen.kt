@@ -22,7 +22,9 @@ import com.metrolist.shared.db.historySong
 import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.isPlayable
 import com.metrolist.shared.db.mobileHistoryStatisticsSnapshot
+import com.metrolist.shared.db.rankedByListeningTime
 import com.metrolist.shared.db.statisticsSongs
+import com.metrolist.shared.db.syncYouTubeHistory
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.statistics_load_failed
@@ -69,7 +71,16 @@ internal fun MobileStatisticsScreen(
     var snapshot by remember(database) { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
     var isLoading by remember(database) { mutableStateOf(true) }
     var loadFailed by remember(database) { mutableStateOf(false) }
-    LaunchedEffect(database, period, mode, dateRange, refreshKey) {
+    LaunchedEffect(database, refreshKey) {
+        try {
+            database.syncYouTubeHistory(force = refreshKey != 0)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Keep the local statistics available when YouTube is unreachable.
+        }
+    }
+    LaunchedEffect(database, period, mode, dateRange, refreshKey, LastFmHistoryCache.connectedUser) {
         database.historyChanges().collectLatest {
             isLoading = true
             loadFailed = false
@@ -81,12 +92,12 @@ internal fun MobileStatisticsScreen(
                 val lastFm = LastFmHistoryCache.listens(range.first, range.second)
                 if (lastFm.isNotEmpty()) {
                     val merged = database.historyStatisticsSnapshot(range.first, range.second, catalogArtistIds = true, lastFm = lastFm)
-                    // Keep the mobile ranking basis (listening time); stable sorting leaves play-count order for ties.
+                    // Keep the mobile ranking basis (listening time).
                     snapshot =
                         merged.copy(
-                            songs = merged.songs.sortedByDescending { it.playTimeMs },
-                            artists = merged.artists.sortedByDescending { it.playTimeMs },
-                            albums = merged.albums.sortedByDescending { it.playTimeMs },
+                            songs = merged.songs.rankedByListeningTime(),
+                            artists = merged.artists.rankedByListeningTime(),
+                            albums = merged.albums.rankedByListeningTime(),
                         )
                 }
             } catch (error: CancellationException) {

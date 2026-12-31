@@ -29,6 +29,7 @@ class TranslationMechanicsTest(unittest.TestCase):
                 self.assertEqual([], list(catalog_errors({}, base, 'values-fr')))
                 localized = catalog(f'<string name="{name}">Rapport</string>')
                 self.assertTrue(any('must not appear' in error for error in catalog_errors(localized, base, 'values-fr')))
+                self.assertEqual([], list(catalog_errors(localized, base, 'values-pt-rBR')))
                 self.assertTrue(any('must set translatable' in error for error in catalog_errors(localized, localized, 'values')))
 
     def test_placeholder_indices_and_types(self):

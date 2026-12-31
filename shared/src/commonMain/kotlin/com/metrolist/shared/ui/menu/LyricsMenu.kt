@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +40,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -49,6 +49,8 @@ import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_lyrics
+import com.metrolist.shared.generated.resources.karaoke
+import com.metrolist.shared.generated.resources.karaoke_description
 import com.metrolist.shared.generated.resources.lyrics_offset
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanize_title
@@ -64,6 +66,7 @@ import com.metrolist.shared.model.LyricsProviderResult
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.KaraokeMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.ExpressiveSwitch
@@ -100,19 +103,19 @@ fun LyricsMenu(
     onWebSearch: ((String) -> Boolean)? = null,
     onCopied: (() -> Unit)? = null,
 ) {
+    val platform = LocalPlayerPlatform.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
 
     var editorSong by remember { mutableStateOf(song.id to song.title) }
-    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
     var showProviderDialog by rememberSaveable { mutableStateOf(false) }
     var showSearchDialog by rememberSaveable { mutableStateOf(false) }
 
     val queryTitle = lyricsUiState.queryTitle ?: song.title
     val queryArtist = lyricsUiState.queryArtist ?: song.artists.joinToString { it.name }
-    var editText by rememberSaveable(
-        stateSaver = TextFieldValue.Saver,
-    ) { mutableStateOf(TextFieldValue(lyricsUiState.rawLyrics.orEmpty())) }
+    // Word-timed lyrics can exceed the size limit of Android's saved state.
+    var editText by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val copiedMessage = stringResource(Res.string.copied)
     val romanizeAsMain = Settings.shared.isLyricsRomanizationActive && Settings.shared.lyricsRomanizeAsMain
@@ -122,18 +125,21 @@ fun LyricsMenu(
         } else {
             Settings.shared.lyricsRomanizationEnabled
         }
+    val supportsKaraoke = LocalPlayerPlatform.current.supportsKaraoke()
+    val isKaraoke by KaraokeMode.enabled.collectAsState()
     val translation = LyricsTranslationControl(lyricsUiState.lyrics, lyricsUiState.translationProgress, onTranslate = onTranslate)
 
     PopupVisibility(visible = showEditDialog) {
         LyricsEditorScreen(
             songId = editorSong.first,
             songTitle = editorSong.second,
-            rawLyrics = editText.text,
+            rawLyrics = editText,
             onChanged = onLyricsChanged,
             onDismiss = {
                 showEditDialog = false
                 onDismiss()
             },
+            rememberFilePicker = { onPicked -> platform.rememberLyricsFilePicker(onPicked) },
         )
     }
 
@@ -172,7 +178,7 @@ fun LyricsMenu(
         )
     }
 
-    LocalPlayerPlatform.current.ModalSheet(onDismissRequest = onDismiss) {
+    platform.ModalSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
@@ -195,7 +201,7 @@ fun LyricsMenu(
                             icon = MetrolistIcons.Outlined.Edit,
                             title = stringResource(Res.string.edit),
                             onClick = {
-                                editText = TextFieldValue(LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics))
+                                editText = LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics)
                                 editorSong = song.id to song.title
                                 showEditDialog = true
                             },
@@ -221,6 +227,17 @@ fun LyricsMenu(
             Material3MenuGroup(
                 items =
                     listOfNotNull(
+                        if (supportsKaraoke) {
+                            Material3MenuItemData(
+                                title = { Text(stringResource(Res.string.karaoke)) },
+                                description = { Text(stringResource(Res.string.karaoke_description)) },
+                                icon = { Icon(MetrolistIcons.Rounded.Mic, contentDescription = null) },
+                                onClick = { KaraokeMode.setEnabled(!isKaraoke) },
+                                trailingContent = { ExpressiveSwitch(checked = isKaraoke, onCheckedChange = KaraokeMode::setEnabled) },
+                            )
+                        } else {
+                            null
+                        },
                         if (lyricsUiState.lyrics.isEmpty()) {
                             null
                         } else {
@@ -356,7 +373,7 @@ fun LyricsMenu(
                                 val textToCopy =
                                     LyricsUtils.toPlainText(lyricsUiState.lyrics)
                                 coroutineScope.launch {
-                                    clipboard.setText(textToCopy)
+                                    if (!clipboard.setText(textToCopy)) return@launch
                                     if (onCopied != null) {
                                         onCopied()
                                     } else {

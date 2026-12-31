@@ -80,14 +80,17 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.integrations
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
+import com.metrolist.shared.generated.resources.quiz_title
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
+import com.metrolist.shared.generated.resources.taste_title
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.rememberCopyAppDiagnostics
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -112,6 +115,8 @@ fun AccountMenu(
     onNavigateToSettings: () -> Unit,
     onLogout: (onSuccess: () -> Unit) -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
+    onNavigateToQuiz: (() -> Unit)? = null,
+    onNavigateToTasteMatch: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
     showIntegrations: Boolean = true,
@@ -189,6 +194,8 @@ fun AccountMenu(
                 onNavigateToIntegrations = onNavigateToIntegrations,
                 onNavigateToSettings = onNavigateToSettings,
                 onNavigateToHistory = onNavigateToHistory,
+                onNavigateToQuiz = onNavigateToQuiz,
+                onNavigateToTasteMatch = onNavigateToTasteMatch,
                 onLogout = { onLogout(animateDismiss) },
                 isLoggingOut = isLoggingOut,
                 showStatistics = showStatistics,
@@ -228,6 +235,8 @@ internal fun AccountMenuContent(
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
+    onNavigateToQuiz: (() -> Unit)? = null,
+    onNavigateToTasteMatch: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
     showIntegrations: Boolean = true,
@@ -272,9 +281,14 @@ internal fun AccountMenuContent(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .then(focusModifier(tokenShape))
+                        .focusOutline(tokenShape)
                         .clip(tokenShape)
                         .background(colorScheme.surfaceContainer)
-                        .clickable(interactionSource = tokenInteraction, indication = ripple(), role = Role.Button) {
+                        .clickable(
+                            interactionSource = tokenInteraction,
+                            indication = ripple(enableFocusIndication = false),
+                            role = Role.Button,
+                        ) {
                             onDismiss(onTokenLogin)
                         }.padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -297,7 +311,7 @@ internal fun AccountMenuContent(
         }
 
         if (showHistory || statisticsVisible) {
-            AccountMenuGroup(Modifier.expressiveEntrance(2)) {
+            AccountMenuGroup(Modifier.expressiveEntrance(1)) {
                 if (showHistory) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.menu_history),
@@ -328,6 +342,33 @@ internal fun AccountMenuContent(
                         focusModifier = focusModifier,
                     )
                 }
+            }
+        }
+
+        if (onNavigateToQuiz != null && onNavigateToTasteMatch != null) {
+            AccountMenuGroup(Modifier.expressiveEntrance(2)) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.quiz_title),
+                    icon = MetrolistIcons.Filled.QuestionMark,
+                    iconSize = 28.dp,
+                    iconTint = colorScheme.primary,
+                    trailingContent = null,
+                    first = true,
+                    last = false,
+                    onClick = { onDismiss(onNavigateToQuiz) },
+                    focusModifier = focusModifier,
+                )
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.taste_title),
+                    icon = MetrolistIcons.Filled.Groups,
+                    iconSize = 28.dp,
+                    iconTint = colorScheme.primary,
+                    trailingContent = null,
+                    first = false,
+                    last = true,
+                    onClick = { onDismiss(onNavigateToTasteMatch) },
+                    focusModifier = focusModifier,
+                )
             }
         }
 
@@ -365,7 +406,7 @@ internal fun AccountMenuContent(
         afterMenuContent?.invoke(this, onDismiss)
 
         Column(
-            modifier = Modifier.fillMaxWidth().expressiveEntrance(4).padding(top = 4.dp, bottom = 6.dp),
+            modifier = Modifier.fillMaxWidth().expressiveEntrance(3).padding(top = 4.dp, bottom = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -492,10 +533,13 @@ private fun AccountMenuHero(
         modifier =
             modifier
                 .fillMaxWidth()
+                .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .then(focusModifier(heroShape))
+                .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .tvRowActions()
+                .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -503,7 +547,8 @@ private fun AccountMenuHero(
             modifier =
                 Modifier
                     .size(64.dp)
-                    .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    // Signed out, the avatar does the same as the row around it.
+                    .focusProperties { canFocus = isSignedIn }
                     .then(focusModifier(avatarShape))
                     .clip(avatarShape)
                     .clickable(role = Role.Button, onClickLabel = avatarAction, onClick = onAvatarClick)

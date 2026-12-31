@@ -14,6 +14,9 @@ expect fun IosPlayerVisibilityEffect(
 )
 
 @Composable
+internal expect fun IosKeepScreenOnEffect(enabled: Boolean)
+
+@Composable
 expect fun rememberIosFontActions(
     chooseTitle: String,
     chooseDescription: String,
@@ -27,5 +30,8 @@ expect fun rememberIosLogExportAction(
     title: String,
     description: String,
 ): SettingsHostAction
+
+/** Previews of the WidgetKit widgets, or null where they are not available. */
+expect fun iosWidgetPreviews(): WidgetPreviews?
 
 expect fun applyIosAppLanguage(language: String)

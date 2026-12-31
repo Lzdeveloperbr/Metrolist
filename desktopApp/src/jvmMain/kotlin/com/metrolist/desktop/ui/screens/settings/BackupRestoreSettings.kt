@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -44,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.asAwtTransferable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -111,6 +111,7 @@ import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -142,6 +143,8 @@ import com.metrolist.shared.generated.resources.import_provider_youtube_desc
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.menu_paste
+import com.metrolist.shared.generated.resources.metrolist_merge_desc
+import com.metrolist.shared.generated.resources.metrolist_merge_title
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.or
 import com.metrolist.shared.generated.resources.or_choose_existing_playlist
@@ -157,6 +160,7 @@ import com.metrolist.shared.generated.resources.restore_replaces_data
 import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -192,10 +196,9 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
-import java.awt.datatransfer.Transferable
 import java.io.File
+import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
 private enum class DesktopDestinationType {
@@ -280,14 +283,15 @@ private fun ProviderImportDialog(
                     TextButton(
                         onClick = {
                             pasteScope.launch {
+                                @OptIn(ExperimentalComposeUiApi::class)
+                                val contents = clipboard.getClipEntry()?.asAwtTransferable ?: return@launch
+                                if (!contents.isDataFlavorSupported(DataFlavor.stringFlavor)) return@launch
                                 val text =
-                                    runCatching {
-                                        @OptIn(ExperimentalComposeUiApi::class)
-                                        val transferable =
-                                            clipboard.getClipEntry()?.nativeClipEntry as? Transferable
-                                        transferable?.getTransferData(DataFlavor.stringFlavor) as? String
-                                            ?: Toolkit.getDefaultToolkit().systemClipboard.getData(DataFlavor.stringFlavor) as? String
-                                    }.getOrNull()
+                                    try {
+                                        withContext(Dispatchers.IO) { contents.getTransferData(DataFlavor.stringFlavor) as? String }
+                                    } catch (_: IOException) {
+                                        null // The program that copied the text no longer provides it.
+                                    }
                                 if (!text.isNullOrBlank()) onValueChange(text)
                             }
                         },
@@ -394,6 +398,36 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         }
     }
 
+    fun importLibrary() {
+        if (isBusy) return
+        isBusy = true
+        scope.launch {
+            try {
+                val file =
+                    runCatching {
+                        pickDesktopFile(restorePickerTitle)
+                    }.onFailure {
+                        status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
+                    }.getOrNull() ?: return@launch
+                val result =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            file.inputStream().use { input ->
+                                database.importForeignBackup(
+                                    input,
+                                    File(XdgUtils.getXdgCacheHome(), "metrolist/foreign-import"),
+                                    JdbcSQLiteDriver(),
+                                )
+                            }
+                        }
+                    }
+                status = result.foreignImportMessage()
+            } finally {
+                isBusy = false
+            }
+        }
+    }
+
     @OptIn(DelicateCoroutinesApi::class)
     fun startUnifiedImport(
         data: ImportedPlaylistData,
@@ -448,7 +482,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                         Res.string.import_error_details_summary,
                                         completed.unresolvedTracks.size,
                                     )
-                                errorDetails = summary to completed.unresolvedTracks
+                                val reason = if (completed.searchLimited) "\n" + getString(Res.string.import_error_search_limited) else ""
+                                errorDetails = summary + reason to completed.unresolvedTracks
                             }
                         }.onFailure { err ->
                             val failMsg = importErrorMessage(err)
@@ -526,6 +561,14 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 liveProgressState = ImportProgressState.Idle
             }
         }
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
+    // Loading another playlist would cancel a running import, or replace the playlist behind an open duplicate warning.
+    val canLoadPlaylist = !isBusy && activeImport?.isRunning != true && duplicateWarning == null
+    LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
+        if (pendingPlaylistLink != null && canLoadPlaylist) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
     }
 
     fun openLinkOrTextInput(
@@ -629,40 +672,18 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            title = { Text(stringResource(Res.string.metrolist_merge_title)) },
+                            description = { Text(stringResource(Res.string.metrolist_merge_desc)) },
+                            enabled = !isBusy,
+                            onClick = ::importLibrary,
+                        ),
+                        Material3SettingsItem(
                             title = { Text(stringResource(Res.string.foreign_import_title)) },
                             description = {
                                 Text(stringResource(if (isBusy) Res.string.backup_restore_busy else Res.string.foreign_import_desc))
                             },
                             enabled = !isBusy,
-                            onClick = {
-                                if (isBusy) return@Material3SettingsItem
-                                isBusy = true
-                                scope.launch {
-                                    try {
-                                        val file =
-                                            runCatching {
-                                                pickDesktopFile(restorePickerTitle)
-                                            }.onFailure {
-                                                status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
-                                            }.getOrNull() ?: return@launch
-                                        val result =
-                                            withContext(Dispatchers.IO) {
-                                                runCatching {
-                                                    file.inputStream().use { input ->
-                                                        database.importForeignBackup(
-                                                            input,
-                                                            File(XdgUtils.getXdgCacheHome(), "metrolist/foreign-import"),
-                                                            JdbcSQLiteDriver(),
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        status = result.foreignImportMessage()
-                                    } finally {
-                                        isBusy = false
-                                    }
-                                }
-                            },
+                            onClick = ::importLibrary,
                         ),
                     ),
             )
@@ -866,7 +887,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 if (automaticBackups.isEmpty()) {
                     Text(stringResource(Res.string.automatic_backup_restore_empty))
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                    DragScrollableColumn(modifier = Modifier.heightIn(max = 320.dp)) {
                         items(automaticBackups) { file ->
                             TextButton(
                                 modifier = Modifier.fillMaxWidth(),

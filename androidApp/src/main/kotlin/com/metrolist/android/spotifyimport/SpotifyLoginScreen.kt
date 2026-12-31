@@ -48,6 +48,7 @@ import androidx.core.net.toUri
 import com.metrolist.android.playlistimport.ProviderLoginWindow
 import com.metrolist.android.ui.isTrustedLoginUrl
 import com.metrolist.android.ui.openExternalLoginUrl
+import com.metrolist.android.ui.webViewSignInBlocked
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.retry
@@ -74,6 +75,7 @@ fun SpotifyLoginScreen(
     onSessionCookie: (String) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
+    if (webViewSignInBlocked(onNavigateBack)) return
     val scope = rememberCoroutineScope()
     BlockScreenshots()
     val currentOnSessionCookie by rememberUpdatedState(onSessionCookie)

@@ -2,7 +2,6 @@ package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.extraction.PlaybackTrackingData
-import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.response.PlayerResponse
 import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
@@ -18,17 +17,6 @@ import kotlin.time.Clock
 internal class YouTubePlaybackTracking(
     private val innerTube: InnerTube,
 ) {
-    suspend fun getPlaybackTrackingUrl(
-        videoId: String,
-        playlistId: String? = null,
-    ): String? =
-        fetchPlaybackTracking(
-            videoId = videoId,
-            playlistId = playlistId,
-            clientPlaybackNonce = generateClientPlaybackNonce(),
-            playbackSession = null,
-        )?.playbackUrl
-
     fun playbackTrackingSession(): PlaybackTrackingSession = PlaybackTrackingSession(innerTube.sessionSnapshot())
 
     fun isPlaybackTrackingSessionCurrent(playbackSession: PlaybackTrackingSession): Boolean =
@@ -98,7 +86,8 @@ internal class YouTubePlaybackTracking(
         format: Int?,
         playbackSession: PlaybackTrackingSession,
     ): Boolean {
-        if (!isPlaybackReportingEnabled() || !isPlaybackTrackingSessionCurrent(playbackSession)) return false
+        val current = innerTube.sessionSnapshot()
+        if (!isPlaybackReportingEnabled() || !playbackSession.canReportTo(current)) return false
         val playbackUrl = normalizePlaybackStatsUrl(playbackTrackingUrl) ?: return false
         val response =
             innerTube.registerPlaybackWithSession(
@@ -106,7 +95,7 @@ internal class YouTubePlaybackTracking(
                 url = playbackUrl,
                 cpn = clientPlaybackNonce,
                 playlistId = null,
-                requestSession = playbackSession.snapshot,
+                requestSession = current,
                 currentMediaTime = currentMediaTime,
                 final = false,
                 format = format,
@@ -126,7 +115,8 @@ internal class YouTubePlaybackTracking(
         format: Int?,
         playbackSession: PlaybackTrackingSession,
     ): Boolean {
-        if (!isPlaybackReportingEnabled() || !isPlaybackTrackingSessionCurrent(playbackSession)) return false
+        val current = innerTube.sessionSnapshot()
+        if (!isPlaybackReportingEnabled() || !playbackSession.canReportTo(current)) return false
         val watchtimeUrl = normalizePlaybackStatsUrl(watchtimeTrackingUrl) ?: return false
         val response =
             innerTube.registerWatchtimeWithSession(
@@ -139,7 +129,7 @@ internal class YouTubePlaybackTracking(
                 realTime = realTime,
                 final = final,
                 format = format,
-                requestSession = playbackSession.snapshot,
+                requestSession = current,
             )
         if (!response.status.isSuccess()) YtLogger.w("HistorySync", "Watchtime report status=${response.status.value}")
         return response.status.isSuccess()

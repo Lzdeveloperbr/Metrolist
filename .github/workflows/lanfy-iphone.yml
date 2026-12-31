@@ -1,0 +1,138 @@
+# Builds Lanfy for the iPhone and replaces the file in the "iphone" release, which keeps the download link the same.
+# batuque-apk.yml publishes the Android app. GitHub drops the request when no Mac is free for 15 minutes; run it again then.
+name: Lanfy iPhone
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lanfy-iphone
+  cancel-in-progress: false
+
+jobs:
+  ipa:
+    name: IPA
+    runs-on: macos-26
+    timeout-minutes: 150
+    outputs:
+      version: ${{ steps.version.outputs.name }}
+    env:
+      # GitHub's standard Macs have 7 GB of memory.
+      GRADLE_OPTS: >-
+        -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+      ORG_GRADLE_PROJECT_org.gradle.workers.max: "2"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' ! -iname '*beta*' | sort -V | tail -1)
+          sudo xcode-select --switch "$xcode"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      # Only the foldable iPhone uses these, and they need the iOS 27.1 SDK of Xcode 27, which GitHub has few Macs with.
+      - name: Leave out the iPhone Duo layout
+        run: |
+          python3 - <<'PY'
+          path = 'iosApp/iosApp.swift'
+          source = open(path).read()
+          start = source.index('private final class IosDisplayRegionHost')
+          end = source.index('private final class IosNowPlayingAnimatedArtworkHost')
+          host = """private final class IosDisplayRegionHost: NSObject, IosDisplayRegionProvider {
+              func activeFoldFrames(view: UIView) -> [IosDisplayRect] { [] }
+
+              func usesVerticalBars(view: UIView) -> Bool { false }
+          }
+
+          """
+          open(path, 'w').write(source[:start] + host + source[end:])
+          PY
+
+      # Counts on from the newest Android or iPhone release.
+      - name: Number the build
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base=$(sed -nE 's/^appVersion=([0-9]+\.[0-9]+)\..*$/\1/p' gradle.properties)
+          android=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          iphone=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/iphone" --jq .name || true)
+          patch=$(grep -oE "$base\.[0-9]+" <<< "$android $iphone" | cut -d. -f3 | sort -n | tail -1)
+          version="$base.$((patch + 1))"
+          sed -i '' "s/^appVersion=.*/appVersion=$version/" gradle.properties
+          echo "name=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: lanfy-iphone
+          persist-configuration-cache: 'false'
+
+      - name: Cache Kotlin Native
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.konan
+          key: konan-lanfy-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Build IPA
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          ./gradlew :shared:linkReleaseFrameworkIosArm64 --no-configuration-cache
+          ./scripts/build_ios.sh --ipa
+          mv dist/Metrolist.ipa dist/Lanfy.ipa
+          python3 scripts/generate_altstore_source.py "$GITHUB_REPOSITORY" "$VERSION" dist/Lanfy.ipa dist/lanfy-altstore.json
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Lanfy-IPA
+          path: |
+            dist/Lanfy.ipa
+            dist/lanfy-altstore.json
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish
+    needs: ipa
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the guide
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: IPHONE.md
+          sparse-checkout-cone-mode: false
+
+      # A prerelease never becomes the latest release, which Android phones take their updates from.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Lanfy ${{ needs.ipa.outputs.version }} para iPhone
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Lanfy-IPA --dir dist
+          if gh release view iphone --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/iphone" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release upload iphone dist/Lanfy.ipa dist/lanfy-altstore.json --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit iphone --title "$TITLE" --notes-file IPHONE.md --prerelease --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create iphone dist/Lanfy.ipa dist/lanfy-altstore.json --title "$TITLE" --notes-file IPHONE.md \
+              --prerelease --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+          fi

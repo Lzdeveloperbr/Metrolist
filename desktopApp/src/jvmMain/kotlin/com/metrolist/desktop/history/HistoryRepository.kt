@@ -3,11 +3,11 @@ package com.metrolist.desktop.history
 import com.metrolist.shared.api.lastfm.LastFmListen
 import com.metrolist.shared.db.HistoryCursor
 import com.metrolist.shared.db.HistoryStatGroup
+import com.metrolist.shared.db.HistorySyncOutcome
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.StoredHistoryRow
 import com.metrolist.shared.db.deleteHistoryEntries
-import com.metrolist.shared.db.historyArtistStatistics
 import com.metrolist.shared.db.historyHasRemoteTokens
 import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
@@ -16,8 +16,8 @@ import com.metrolist.shared.db.localUtcOffsetMinutes
 import com.metrolist.shared.db.parseHistoryDate
 import com.metrolist.shared.db.recentVisibleHistory
 import com.metrolist.shared.db.recordHistoryPlay
+import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.statisticsSongs
-import com.metrolist.shared.db.syncYouTubeHistory
 import com.metrolist.shared.db.updateHistoryEntry
 import com.metrolist.shared.db.visibleHistoryIds
 import com.metrolist.shared.db.visibleHistoryPage
@@ -188,11 +188,6 @@ data class HistoryStat(
     val lastPlayedAt: Long,
 )
 
-data class ArtistStat(
-    val name: String,
-    val playCount: Int,
-)
-
 object HistoryRepository {
     private val oldFile get() = File(System.getProperty("user.home"), ".metrolist/history.db")
     private val xdgFile get() = File(XdgUtils.getXdgDataHome(), "metrolist/history.db")
@@ -255,7 +250,7 @@ object HistoryRepository {
 
     suspend fun getVisibleHistoryIds(query: String): Set<Long> {
         initialize()
-        return database.visibleHistoryIds(query, preserveUnicodeOrder = true)
+        return database.visibleHistoryIds(query)
     }
 
     suspend fun hasHistoryRemoteTokens(ids: Set<Long>): Boolean {
@@ -286,16 +281,6 @@ object HistoryRepository {
             }
         }
 
-    suspend fun getArtistStats(
-        limit: Int = 20,
-        sinceMs: Long = 0,
-        untilMs: Long = Long.MAX_VALUE,
-    ): List<ArtistStat> =
-        run {
-            initialize()
-            database.historyArtistStatistics(sinceMs, untilMs).take(limit).map { ArtistStat(it.name, it.playCount) }
-        }
-
     suspend fun updateHistoryEntry(
         id: Long,
         title: String,
@@ -323,9 +308,11 @@ object HistoryRepository {
         )
     }
 
-    suspend fun syncFromYouTubeHistory(): Boolean {
+    suspend fun syncFromYouTubeHistory(): Boolean = refreshFromYouTubeHistory(force = false) == HistorySyncOutcome.UPDATED
+
+    suspend fun refreshFromYouTubeHistory(force: Boolean): HistorySyncOutcome {
         initialize()
-        return database.syncYouTubeHistory { text, now, language ->
+        return database.refreshYouTubeHistory(force) { text, now, language ->
             parseHistoryDate(text, now, Locale.forLanguageTag(language))
         }
     }

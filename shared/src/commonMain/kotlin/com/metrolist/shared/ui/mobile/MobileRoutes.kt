@@ -35,6 +35,14 @@ internal sealed interface MobileRoute {
 
     data object Wrapped : MobileRoute
 
+    data object SongQuiz : MobileRoute
+
+    data object TasteMatch : MobileRoute
+
+    data object CarMode : MobileRoute
+
+    data object NewYear : MobileRoute
+
     data object Integrations : MobileRoute
 
     data class ListenTogether(
@@ -346,6 +354,10 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
     }
 }
 
+/** Pages with music or player controls of their own, on which the player stays hidden. */
+internal val MobileRoute.coversPlayer: Boolean
+    get() = this in setOf(MobileRoute.Wrapped, MobileRoute.SongQuiz, MobileRoute.CarMode, MobileRoute.NewYear)
+
 internal val MobileRoute.motionScreen: Screen
     get() =
         when (this) {
@@ -357,6 +369,10 @@ internal val MobileRoute.motionScreen: Screen
             MobileRoute.History -> Screen.History
             MobileRoute.Statistics -> Screen.Statistics
             MobileRoute.Wrapped -> Screen.Wrapped
+            MobileRoute.SongQuiz -> Screen.SongQuiz
+            MobileRoute.TasteMatch -> Screen.TasteMatch
+            MobileRoute.CarMode -> Screen.CarMode
+            MobileRoute.NewYear -> Screen.NewYear
             MobileRoute.Integrations -> Screen.Integrations
             is MobileRoute.ListenTogether -> Screen.ListenTogether
             is MobileRoute.Login -> if (isSwitchingChannel) Screen.SwitchChannel else Screen.Login
