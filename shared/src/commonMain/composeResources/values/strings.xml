@@ -6696,6 +6696,9 @@
     <!-- Translators: %1$s is a time of day, such as 23:58:55. -->
     <string name="new_year_starts_at">Keep Lanfy open. The song starts by itself at %1$s.</string>
     <string name="new_year_play_song">Play the midnight song</string>
+    <string name="new_year_playlists">Party playlists</string>
+    <!-- Translators: Words to search for on YouTube Music. They should find playlists for a party on New Year's Eve. -->
+    <string name="new_year_playlists_search">new year party</string>
     <!-- Translators: Button that opens a picture with a New Year greeting, for sending it to friends. -->
     <string name="new_year_share">Send a New Year card</string>
     <!-- Translators: %1$s is the time that is left, such as 9h 14m. -->

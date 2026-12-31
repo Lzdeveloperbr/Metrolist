@@ -87,6 +87,7 @@ import com.metrolist.shared.generated.resources.new_year_song_pick
 import com.metrolist.shared.generated.resources.new_year_starts_at
 import com.metrolist.shared.generated.resources.new_year_tap_hint
 import com.metrolist.shared.generated.resources.new_year_wish
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AddSongSheetContent
 import com.metrolist.shared.ui.components.ModalBottomSheet
@@ -119,6 +120,7 @@ private const val FINAL_SECONDS = 10
 /** Many first refrains come after about a minute. */
 private const val DEFAULT_MOMENT = 60
 private const val DEFAULT_SONG_SECONDS = 240L
+private val PagePadding = 24.dp
 
 internal val festiveBrush = Brush.linearGradient(listOf(FireworkGold, Color(0xFFFF8FB1), Color(0xFF7CF5A8)))
 
@@ -131,6 +133,7 @@ fun NewYearScreen(
     database: MusicDatabase,
     playbackController: PlaybackController,
     onBack: () -> Unit,
+    onOpenPlaylist: (PlaylistItem) -> Unit,
     onShareImage: suspend (ImageBitmap) -> Boolean,
 ) {
     val newYear = remember { newYearAt(Clock.System.now()) }
@@ -173,6 +176,7 @@ fun NewYearScreen(
                             HappyNewYear(newYear.year)
                             choice?.let { NewYearSongButton(it, playbackController) }
                         }
+                        PartyPlaylists(PagePadding, onOpenPlaylist)
                         Button(
                             onClick = { isSharing = true },
                             shapes = ButtonDefaults.shapes(),
@@ -280,7 +284,7 @@ private fun PageColumn(content: @Composable () -> Unit) {
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(start = 24.dp, top = 64.dp, end = 24.dp, bottom = 32.dp),
+                    .padding(start = PagePadding, top = 64.dp, end = PagePadding, bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
         ) {

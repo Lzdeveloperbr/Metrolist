@@ -60,7 +60,13 @@ private fun RepeatedSongsDialog(
     var isRemoving by remember(playlist.id) { mutableStateOf(false) }
     var failed by remember(playlist.id) { mutableStateOf(false) }
     val songs by produceState<List<SongItem>?>(null, playlist.id) {
-        value = repeatedSongs(database.dao().playlistSongs(playlist.id).first().map { it.toSongItem() })
+        val all =
+            database
+                .dao()
+                .playlistSongs(playlist.id)
+                .first()
+                .map { it.toSongItem() }
+        value = repeatedSongs(all)
     }
     val repeated = songs
 

@@ -3114,7 +3114,10 @@ fun getEntryProvider(
         }
 
         entry<Screen.NewYear>(metadata = navTabMetadata) {
-            AndroidNewYearScreen(onBack = { navigator.goBack() })
+            AndroidNewYearScreen(
+                onBack = { navigator.goBack() },
+                onOpenPlaylist = { navigator.navigate(Screen.Playlist(it.id, thumbnailHint = it.thumbnail)) },
+            )
         }
 
         entry<Screen.CarMode>(metadata = navTabMetadata) {

@@ -3442,6 +3442,8 @@
     <string name="new_year_preview">Ouvir esta parte</string>
     <string name="new_year_starts_at">Deixe o Lanfy aberto. A música começa sozinha às %1$s.</string>
     <string name="new_year_play_song">Tocar a música da virada</string>
+    <string name="new_year_playlists">Playlists para a festa</string>
+    <string name="new_year_playlists_search">festa de ano novo</string>
     <string name="new_year_share">Mandar cartão de Ano Novo</string>
     <string name="new_year_card_left">Faltam %1$s. Escolha a música da virada</string>
     <string name="new_year_card_text">Solte fogos e mande um cartão</string>

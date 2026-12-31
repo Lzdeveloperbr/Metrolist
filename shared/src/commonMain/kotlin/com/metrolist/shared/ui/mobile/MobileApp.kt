@@ -1535,6 +1535,7 @@ fun MobileApp(
                                     database = database,
                                     playbackController = playbackController,
                                     onBack = ::back,
+                                    onOpenPlaylist = ::openItem,
                                     onShareImage = onExportStatistics,
                                 )
                             }
