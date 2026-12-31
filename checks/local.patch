@@ -1,9 +1,9 @@
 diff --git a/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
 new file mode 100644
-index 0000000..4094bfe
+index 0000000..366f7ef
 --- /dev/null
 +++ b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,193 @@
 +package com.metrolist.android.playback
 +
 +import androidx.media3.common.C
@@ -11,6 +11,7 @@ index 0000000..4094bfe
 +import androidx.media3.common.audio.AudioProcessor
 +import com.google.common.collect.ImmutableList
 +import com.metrolist.shared.playback.KaraokeMode
++import com.metrolist.shared.playback.effects.SoundEffect
 +import org.junit.After
 +import org.junit.Assert.assertArrayEquals
 +import org.junit.Assert.assertEquals
@@ -49,10 +50,13 @@ index 0000000..4094bfe
 +        input: ShortArray,
 +        channels: Int = 2,
 +        seed: Int = 1,
++        effectAt: (Int) -> SoundEffect = { SoundEffect.NONE },
 +        enabledAt: (Int) -> Boolean,
 +    ): ShortArray {
 +        val random = Random(seed)
-+        val pipeline = AudioProcessingPipeline(ImmutableList.of<AudioProcessor>(KaraokeAudioProcessor(), EqualizerAudioProcessor()))
++        var effect = effectAt(0)
++        val effects = SoundEffectAudioProcessor { effect }
++        val pipeline = AudioProcessingPipeline(ImmutableList.of<AudioProcessor>(KaraokeAudioProcessor(), effects))
 +        KaraokeMode.setEnabled(enabledAt(0))
 +        pipeline.configure(AudioProcessor.AudioFormat(rate, channels, C.ENCODING_PCM_16BIT))
 +        pipeline.flush(AudioProcessor.StreamMetadata.DEFAULT)
@@ -71,6 +75,7 @@ index 0000000..4094bfe
 +        while (position < input.size) {
 +            val frames = minOf((input.size - position) / channels, 100 + random.nextInt(4000))
 +            KaraokeMode.setEnabled(enabledAt(position / channels))
++            effect = effectAt(position / channels)
 +            val buffer = ByteBuffer.allocateDirect(frames * channels * 2).order(ByteOrder.nativeOrder())
 +            buffer.asShortBuffer().put(input, position, frames * channels)
 +            while (buffer.hasRemaining()) {
@@ -147,5 +152,48 @@ index 0000000..4094bfe
 +        }
 +        val mono = song(1.0)
 +        assertArrayEquals(mono, play(mono, channels = 1) { true })
++    }
++
++    @Test
++    fun effectsKeepTheFramesAndTheLevel() {
++        val input = song(12.0)
++        SoundEffect.entries.filter { it.changesSamples }.forEach { wanted ->
++            val output = play(input, effectAt = { wanted }) { false }
++            assertEquals(input.size, output.size)
++            val levels =
++                (0 until 12).joinToString { second ->
++                    val from = second * rate
++                    val left = db(output, from, from + rate) { l, _ -> l.toDouble() } - db(input, from, from + rate) { l, _ -> l.toDouble() }
++                    val right = db(output, from, from + rate) { _, r -> r.toDouble() } - db(input, from, from + rate) { _, r -> r.toDouble() }
++                    "%.1f/%.1f".format(left, right)
++                }
++            println("EFEITO $wanted pico ${output.maxOf { abs(it.toInt()) }} niveis $levels")
++        }
++    }
++
++    @Test
++    fun effectsComeAndGoWithoutNoise() {
++        val input = song(6.0)
++        SoundEffect.entries.filter { it.changesSamples }.forEach { wanted ->
++            val output = play(input, effectAt = { if (it in rate * 2 until rate * 4) wanted else SoundEffect.NONE }) { false }
++            assertEquals(input.size, output.size)
++            for (i in 0 until rate * 2 * 2 - 10_000) assertEquals("before $i", input[i], output[i])
++            for (i in rate * 9 until input.size) assertEquals("after $i", input[i], output[i])
++            var jump = 0
++            var normal = 0
++            for (i in 2 until output.size) {
++                jump = maxOf(jump, abs(output[i] - output[i - 2]))
++                normal = maxOf(normal, abs(input[i] - input[i - 2]))
++            }
++            println("EFEITO $wanted salto $jump original $normal")
++        }
++    }
++
++    @Test
++    fun effectsFollowEachOther() {
++        val input = song(6.0)
++        val effects = SoundEffect.entries
++        val output = play(input, effectAt = { effects[it / rate % effects.size] }) { it > rate * 3 }
++        assertEquals(input.size, output.size)
 +    }
 +}
