@@ -1,0 +1,42 @@
+# Temporary: runs only ktlint on the commit named in checks/style. Never merged.
+name: Style
+
+on:
+  push:
+    branches: [ci/preview]
+    paths: ['checks/style', '.github/workflows/style.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: style
+  cancel-in-progress: true
+
+jobs:
+  ktlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: target
+        run: echo "sha=$(tr -d '[:space:]' < checks/style)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.target.outputs.sha }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: preview-checks
+          persist-configuration-cache: 'false'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+      - env:
+          CI: 'false'
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        run: ./gradlew :shared:ktlintCheck :androidApp:ktlintCheck :desktopApp:ktlintCheck --no-daemon --continue

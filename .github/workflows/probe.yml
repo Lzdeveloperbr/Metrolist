@@ -1,0 +1,24 @@
+# Temporary: asks YouTube Music what a search returns. Never merged.
+name: Probe
+
+on:
+  push:
+    branches: [ci/preview]
+    paths: ['checks/playlists.py', '.github/workflows/probe.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe
+  cancel-in-progress: true
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 -u checks/playlists.py
