@@ -58,9 +58,10 @@ if not tap("Atualizar", wait=2):
     for _ in range(5): swipe_up(wait=0.6)
     tap("Atualizações", wait=4); shot("tela_atualizacoes"); note("tela_atualizacoes")
     tap("Atualização do app", wait=5); shot("detalhes"); note("detalhes")
-    for label in ("Buscar por atualizações", "Buscar atualizações", "Tente novamente"):
-        if tap(label, wait=8): shot("depois_de_buscar"); note("depois_de_buscar"); break
-    tap("Atualizar", "Instalar", wait=3)
+    for turn in range(4):
+        if find("Baixar", "Atualizar", "Instalar") is not None: break
+        tap("Tentar novamente", "Buscar por atualizações", "Buscar atualizações", wait=10); shot(f"depois_de_buscar_{turn}"); note("depois_de_buscar")
+    tap("Atualizar", "Baixar", "Instalar", wait=3)
 last = None
 for i in range(70):
     now = ver()
@@ -79,7 +80,7 @@ for i in range(70):
         n = next((n for n in ns if "Permitir" in (n.get("text") or "")), None)
         if n is not None: tap_xy(*center(n), wait=2)
         shot("permissao"); back(wait=3)
-    elif find("Instalar", ns=ns) is not None: tap("Instalar", wait=3)
+    elif find("Instalar", "Baixar", ns=ns) is not None: tap("Instalar", "Baixar", wait=3)
     elif find("Configurações", ns=ns) is not None and find("Cancelar", ns=ns) is not None: tap("Configurações", wait=3)
     time.sleep(1.5)
 log("final version", ver()); time.sleep(6); shot("logo_depois"); note("logo_depois")
