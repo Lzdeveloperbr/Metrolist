@@ -1,9 +1,9 @@
 diff --git a/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
 new file mode 100644
-index 0000000..366f7ef
+index 0000000..1111111
 --- /dev/null
 +++ b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
-@@ -0,0 +1,193 @@
+@@ -0,0 +1,194 @@
 +package com.metrolist.android.playback
 +
 +import androidx.media3.common.C
@@ -163,8 +163,9 @@ index 0000000..366f7ef
 +            val levels =
 +                (0 until 12).joinToString { second ->
 +                    val from = second * rate
-+                    val left = db(output, from, from + rate) { l, _ -> l.toDouble() } - db(input, from, from + rate) { l, _ -> l.toDouble() }
-+                    val right = db(output, from, from + rate) { _, r -> r.toDouble() } - db(input, from, from + rate) { _, r -> r.toDouble() }
++                    val to = from + rate
++                    val left = db(output, from, to) { l, _ -> l.toDouble() } - db(input, from, to) { l, _ -> l.toDouble() }
++                    val right = db(output, from, to) { _, r -> r.toDouble() } - db(input, from, to) { _, r -> r.toDouble() }
 +                    "%.1f/%.1f".format(left, right)
 +                }
 +            println("EFEITO $wanted pico ${output.maxOf { abs(it.toInt()) }} niveis $levels")
