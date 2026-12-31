@@ -1,14 +1,15 @@
-- Suas playlists agora ficam no topo da tela inicial, como no Spotify. A última que você abriu vem primeiro.
-- Botão de baixar na página da playlist, do álbum e das Curtidas. Ele mostra quanto falta e, no fim, quando está tudo salvo no celular.
-- As Músicas Curtidas do Spotify entram nas Curtidas do Lanfy, com o coração marcado e na mesma ordem. Se você já transferiu, transfira de novo: as que já foram encontradas entram na hora.
-- Transferir uma playlist de novo só adiciona as músicas novas, sem criar outra cópia.
-- As músicas que a transferência não achou ficam em uma lista, em Importar playlist. Toque em uma para procurar e colocar na playlist.
-- Downloads que se resolvem sozinhos: a música que falha volta para a fila e o app tenta de novo depois. Se o Android interromper, eles continuam quando você abre o app.
-- A pesquisa mostra primeiro as suas playlists e músicas, até sem internet.
-- Sem internet, a tela inicial leva direto às músicas baixadas, a letra delas fica salva e as que não tocam ficam apagadas nas listas.
-- Nova opção Baixar só no Wi-Fi, em Configurações > Armazenamento.
-- Links do Spotify abrem no Lanfy: cole na pesquisa ou, no Spotify, toque em Compartilhar e escolha o Lanfy.
-- A música para menos: o app pula a que não toca e avisa quando o celular fechou o Lanfy para economizar bateria.
-- Segure o ícone do Lanfy para abrir Pesquisar, Curtidas ou Baixados.
-- Compartilhar o Lanfy, no menu do perfil, manda o link para um amigo baixar.
-- App mais leve, e telas de erro em português.
+- **Virada de Ano Novo:** contagem regressiva na tela inicial, com fogos à meia-noite. Escolha uma música e a parte dela que vai tocar bem na virada: com o Lanfy aberto, ela começa sozinha na hora certa. Tem também playlists para a festa e um cartão de Ano Novo para mandar aos amigos.
+- **Karaokê:** abra a letra da música e toque em Karaokê. A voz do cantor abaixa, e você canta.
+- **Qual é a música?:** um jogo com as suas músicas, sozinho ou em dupla. Fica no menu do perfil.
+- **Combinação:** veja quanto o seu gosto combina com o de outra pessoa e ganhe uma playlist com músicas dos dois. Também fica no menu do perfil.
+- **Efeitos de som:** slowed, acelerada, áudio 8D, grave turbinado e show ao vivo. No player, toque nos três pontinhos.
+- **Modo carro:** botões grandes, e a tela não apaga. O Locutor de rádio fala o nome de cada música nova.
+- **Mix:** as músicas da playlist emendam uma na outra, como faz um DJ.
+- Remover repetidas, no menu da playlist, tira as músicas que aparecem mais de uma vez.
+- Suas playlists ficam no topo da tela inicial, como no Spotify.
+- Botão de baixar na playlist, no álbum e nas Curtidas. Ele mostra quanto falta, e a música que falha volta para a fila sozinha.
+- As Curtidas do Spotify entram nas Curtidas do Lanfy. Transferir de novo só traz as músicas novas, e as que não foram achadas ficam em uma lista em Importar playlist.
+- Links do Spotify abrem no Lanfy: cole na pesquisa ou use Compartilhar no Spotify.
+- Sem internet, a pesquisa e as letras das músicas baixadas continuam funcionando.
+- Escolha os botões do mini player e dos widgets em Configurações > Aparência. Em Acessibilidade, dá para aumentar as letras e diminuir as animações.
+- App mais leve e centenas de correções em reprodução, downloads e playlists.
