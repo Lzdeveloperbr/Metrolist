@@ -313,7 +313,7 @@ private fun RoundPage(
     }
     BoxWithConstraints(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(contentPadding)) {
         // Everything else needs about this much, so small screens get a smaller picture instead of scrolling.
-        val stage = (maxHeight - 480.dp).coerceIn(96.dp, 240.dp)
+        val stage = (maxHeight - if (game.playerCount == 1) 480.dp else 520.dp).coerceIn(96.dp, 240.dp)
         Column(
             modifier =
                 Modifier

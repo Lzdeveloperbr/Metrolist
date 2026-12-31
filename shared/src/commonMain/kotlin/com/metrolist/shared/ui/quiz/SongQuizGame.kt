@@ -167,8 +167,7 @@ internal class SongQuizGame(
                     if (audio.play(song)) break
                     val spare = spares.firstOrNull()
                     if (spare == null || ++refused == MAX_REFUSED) {
-                        failed = true
-                        end(SongQuizPhase.SETUP)
+                        giveUp()
                         return@launch
                     }
                     spares = spares.drop(1)
@@ -205,8 +204,23 @@ internal class SongQuizGame(
         if (!isLastRound) {
             index++
             load()
-            return
+        } else {
+            finish()
         }
+    }
+
+    /** Without another song that plays, the points so far still count. */
+    private fun giveUp() {
+        if (hits.isEmpty()) {
+            failed = true
+            end(SongQuizPhase.SETUP)
+        } else {
+            rounds = rounds.take(hits.size)
+            finish()
+        }
+    }
+
+    private fun finish() {
         // Two players share the questions, so only a game alone compares with earlier ones.
         if (playerCount == 1 && scores[0] > Settings.shared.songQuizRecord) {
             isRecord = true
