@@ -48,7 +48,7 @@ With **Radio host** on in the player settings, `SongAnnouncer` says each new son
 
 ## New Year
 
-From December 26 to January 2, Home leads to `NewYearScreen`: a countdown, fireworks and a greeting card to share. The user can pick a song and the second of it that should fall on midnight. `NewYearCelebration`, mounted at the root of the Android and iOS apps, starts that song early enough, corrects its position once it plays, and shows fireworks over the current page at midnight. The song joins the queue as the next one, so the queue goes on afterwards. It plays only while the app is open, because it is no alarm.
+From December 26 to January 2, Home leads to `NewYearScreen`: a countdown, fireworks, party playlists and a greeting card to share. The playlists come from a search of YouTube Music with the words in `new_year_playlists_search`, and the row stays away without a connection. The user can pick a song and the second of it that should fall on midnight. `NewYearCelebration`, mounted at the root of the Android and iOS apps, starts that song early enough, corrects its position once it plays, and shows fireworks over the current page at midnight. The song joins the queue as the next one, so the queue goes on afterwards. It plays only while the app is open, because it is no alarm.
 
 ## SoundProof on Android
 

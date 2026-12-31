@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,8 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.stringResource
+
+private val CoverSize = 140.dp
 
 /** Keeps the row, and where it was scrolled to, while the user looks into one of its playlists. */
 private val playlistsSaver =
@@ -65,10 +68,16 @@ internal fun PartyPlaylists(
             LazyRow(
                 modifier = Modifier.requiredWidth(maxWidth + pagePadding * 2),
                 contentPadding = PaddingValues(horizontal = pagePadding),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items(playlists, key = PlaylistItem::id) { playlist ->
-                    YTGridItem(item = playlist, onClick = { onOpen(playlist) }, imageSize = 132.dp)
+                    YTGridItem(
+                        item = playlist,
+                        onClick = { onOpen(playlist) },
+                        // Otherwise a long description makes its cover stand apart.
+                        modifier = Modifier.width(CoverSize),
+                        imageSize = CoverSize,
+                    )
                 }
             }
         }

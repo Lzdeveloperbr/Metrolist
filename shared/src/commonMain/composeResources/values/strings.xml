@@ -6703,6 +6703,8 @@
     <string name="new_year_share">Send a New Year card</string>
     <!-- Translators: %1$s is the time that is left, such as 9h 14m. -->
     <string name="new_year_card_left">%1$s to go. Pick your midnight song</string>
+    <!-- Translators: %1$s is the time that is left, such as 9h 14m; %2$s is the title of a song. -->
+    <string name="new_year_card_chosen">%1$s to go. %2$s plays at midnight</string>
     <string name="new_year_card_text">Set off fireworks and send a card</string>
     <!-- Translators: First line of a greeting card. The year follows below in large digits. -->
     <string name="new_year_card_greeting">Happy</string>

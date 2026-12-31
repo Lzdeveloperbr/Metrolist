@@ -26,16 +26,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.new_year_card_chosen
 import com.metrolist.shared.generated.resources.new_year_card_left
 import com.metrolist.shared.generated.resources.new_year_card_text
 import com.metrolist.shared.generated.resources.new_year_countdown
 import com.metrolist.shared.generated.resources.new_year_happy
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.screens.statisticsDuration
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
 import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.DurationUnit
 
 /** Whether Home leads to the page about the New Year, from some days before midnight until January 2. */
 fun isNewYearNear(): Boolean {
@@ -62,7 +65,9 @@ fun NewYearHomeCard(
     val now by rememberClock(1.minutes)
     val newYear = remember(now) { newYearAt(now) }
     if (!newYear.isNear(now)) return
-    val left = newYear.midnight - now
+    val minutesLeft = ceil((newYear.midnight - now).toDouble(DurationUnit.MINUTES)).toLong()
+    val saved = Settings.shared.newYearSongJson
+    val choice = remember(saved) { NewYearSong.decode(saved) }?.takeIf { it.year == newYear.year }
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -81,7 +86,7 @@ fun NewYearHomeCard(
                     Text(
                         text =
                             stringResource(
-                                if (left > Duration.ZERO) Res.string.new_year_countdown else Res.string.new_year_happy,
+                                if (minutesLeft > 0) Res.string.new_year_countdown else Res.string.new_year_happy,
                                 newYear.year,
                             ),
                         style = MaterialTheme.typography.titleLargeEmphasized.copy(shadow = textShadow),
@@ -91,12 +96,19 @@ fun NewYearHomeCard(
                     )
                     Text(
                         text =
-                            if (left > Duration.ZERO) {
-                                stringResource(Res.string.new_year_card_left, statisticsDuration(left.inWholeMilliseconds))
+                            if (minutesLeft > 0) {
+                                val left = statisticsDuration(minutesLeft.minutes.inWholeMilliseconds)
+                                if (choice == null) {
+                                    stringResource(Res.string.new_year_card_left, left)
+                                } else {
+                                    stringResource(Res.string.new_year_card_chosen, left, choice.song.title)
+                                }
                             } else {
                                 stringResource(Res.string.new_year_card_text)
                             },
                         style = MaterialTheme.typography.bodyMedium.copy(shadow = textShadow),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null)

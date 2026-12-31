@@ -3446,6 +3446,7 @@
     <string name="new_year_playlists_search">festa de ano novo</string>
     <string name="new_year_share">Mandar cartão de Ano Novo</string>
     <string name="new_year_card_left">Faltam %1$s. Escolha a música da virada</string>
+    <string name="new_year_card_chosen">Faltam %1$s. À meia-noite toca %2$s</string>
     <string name="new_year_card_text">Solte fogos e mande um cartão</string>
     <string name="new_year_card_greeting">Feliz</string>
     <string name="new_year_card_message">Que seu ano seja cheio de música!</string>
