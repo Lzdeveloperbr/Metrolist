@@ -217,6 +217,8 @@ fun NewYearScreen(
                     val moment = minOf(DEFAULT_MOMENT, ((song.duration ?: DEFAULT_SONG_SECONDS) / 2).toInt())
                     NewYearSong.save(NewYearSong(song, moment, newYear.year))
                 },
+                title = stringResource(Res.string.new_year_song),
+                startWithLikedSongs = true,
             )
         }
     }

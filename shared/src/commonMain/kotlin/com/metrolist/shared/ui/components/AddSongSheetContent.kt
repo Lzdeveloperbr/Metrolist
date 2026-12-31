@@ -71,6 +71,8 @@ fun AddSongSheetContent(
         )
     },
     initialQuery: String = "",
+    title: String = stringResource(Res.string.add_a_song),
+    startWithLikedSongs: Boolean = false,
 ) {
     var query by remember { mutableStateOf(initialQuery) }
     var isSearching by remember { mutableStateOf(false) }
@@ -116,7 +118,7 @@ fun AddSongSheetContent(
                 .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SheetHeader(stringResource(Res.string.add_a_song))
+        SheetHeader(title)
         val searchContent: @Composable () -> Unit = {
             InlineSearchField(
                 query = query,
@@ -137,7 +139,13 @@ fun AddSongSheetContent(
                 }
             }
         }
-        AddSongSources(database, isLocalPlaylist, if (isSearching) emptyList() else results, searchContent) { songs ->
+        AddSongSources(
+            database = database,
+            isLocalPlaylist = isLocalPlaylist,
+            searchResults = if (isSearching) emptyList() else results,
+            searchContent = searchContent,
+            startWithLikedSongs = startWithLikedSongs,
+        ) { songs ->
             DragScrollableColumn(
                 modifier = Modifier.heightIn(max = 420.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),

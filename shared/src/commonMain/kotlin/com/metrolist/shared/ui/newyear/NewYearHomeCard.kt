@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,13 +43,16 @@ fun isNewYearNear(): Boolean {
     return newYearAt(now).isNear(now)
 }
 
-/** Bursts at rest, so that Home draws no frames for them. */
+/** Bursts at rest, so that Home draws no frames for them. They stay away from the text on the left. */
 private val restingFireworks =
     listOf(
-        Firework(x = 0.80f, y = 0.38f, radius = 0.46f, shape = FireworkShape.BALL, color = FireworkGold),
-        Firework(x = 0.60f, y = 0.24f, radius = 0.26f, shape = FireworkShape.BALL, color = Color(0xFFFF5C8A)),
-        Firework(x = 0.94f, y = 0.78f, radius = 0.30f, shape = FireworkShape.RING, color = Color(0xFF63B3FF), turn = 0.4f),
+        Firework(x = 0.86f, y = 0.42f, radius = 0.42f, shape = FireworkShape.BALL, color = FireworkGold),
+        Firework(x = 0.70f, y = 0.02f, radius = 0.25f, shape = FireworkShape.BALL, color = Color(0xFFFF5C8A)),
+        Firework(x = 0.96f, y = 0.90f, radius = 0.28f, shape = FireworkShape.RING, color = Color(0xFF63B3FF), turn = 0.4f),
     )
+
+/** Keeps the text readable where a burst still reaches it. */
+private val textShadow = Shadow(Color.Black, blurRadius = 12f)
 
 @Composable
 fun NewYearHomeCard(
@@ -80,7 +84,7 @@ fun NewYearHomeCard(
                                 if (left > Duration.ZERO) Res.string.new_year_countdown else Res.string.new_year_happy,
                                 newYear.year,
                             ),
-                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        style = MaterialTheme.typography.titleLargeEmphasized.copy(shadow = textShadow),
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -92,7 +96,7 @@ fun NewYearHomeCard(
                             } else {
                                 stringResource(Res.string.new_year_card_text)
                             },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(shadow = textShadow),
                     )
                 }
                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
