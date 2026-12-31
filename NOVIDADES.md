@@ -11,5 +11,5 @@
 - As Curtidas do Spotify entram nas Curtidas do Lanfy. Transferir de novo só traz as músicas novas, e as que não foram achadas ficam em uma lista em Importar playlist.
 - Links do Spotify abrem no Lanfy: cole na pesquisa ou use Compartilhar no Spotify.
 - Sem internet, a pesquisa e as letras das músicas baixadas continuam funcionando.
-- Escolha os botões do mini player e dos widgets em Configurações > Aparência. Em Acessibilidade, dá para aumentar as letras e diminuir as animações.
+- Em Configurações, escolha os botões do mini player e dos widgets. Em Acessibilidade, aumente as letras e diminua as animações.
 - App mais leve e centenas de correções em reprodução, downloads e playlists.
