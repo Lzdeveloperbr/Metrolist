@@ -6495,4 +6495,37 @@
     <string name="sound_effect_bass_description">A stronger beat</string>
     <string name="sound_effect_concert">Concert hall</string>
     <string name="sound_effect_concert_description">As if you were at the show</string>
+    <!-- Translators: %1$d is the year that is about to begin. -->
+    <string name="new_year_countdown">Countdown to %1$d</string>
+    <!-- Translators: Label under a number in a countdown. -->
+    <string name="new_year_days">days</string>
+    <string name="new_year_hours">hours</string>
+    <string name="new_year_minutes">min</string>
+    <string name="new_year_seconds">sec</string>
+    <!-- Translators: New Year greeting. %1$d is the year that has just begun. -->
+    <string name="new_year_happy">Happy %1$d!</string>
+    <string name="new_year_wish">May your year be full of music</string>
+    <string name="new_year_tap_hint">Tap the sky to set off fireworks</string>
+    <string name="new_year_song">Midnight song</string>
+    <string name="new_year_song_description">Pick a song and the part of it that should play right at midnight. Lanfy starts it at the right time.</string>
+    <string name="new_year_song_pick">Pick the midnight song</string>
+    <string name="new_year_song_change">Change</string>
+    <!-- Translators: %1$s is a position in the song, such as 1:05. -->
+    <string name="new_year_moment">Playing at midnight: %1$s</string>
+    <string name="new_year_preview">Hear this part</string>
+    <!-- Translators: %1$s is a time of day, such as 23:58:55. -->
+    <string name="new_year_starts_at">Keep Lanfy open. The song starts by itself at %1$s.</string>
+    <string name="new_year_play_song">Play the midnight song</string>
+    <!-- Translators: Button that opens a picture with a New Year greeting, for sending it to friends. -->
+    <string name="new_year_share">Send a New Year card</string>
+    <!-- Translators: %1$s is the time that is left, such as 9h 14m. -->
+    <string name="new_year_card_left">%1$s to go. Pick your midnight song</string>
+    <string name="new_year_card_text">Set off fireworks and send a card</string>
+    <!-- Translators: First line of a greeting card. The year follows below in large digits. -->
+    <string name="new_year_card_greeting">Happy</string>
+    <string name="new_year_card_message">May your year be full of music!</string>
+    <!-- Translators: %1$s is the name of the sender. -->
+    <string name="new_year_card_from">From %1$s</string>
+    <string name="new_year_card_song">My midnight song</string>
+    <string name="new_year_card_failed">The card could not be made or shared. Try again.</string>
 </resources>

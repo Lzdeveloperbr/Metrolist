@@ -182,6 +182,7 @@ import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
+import com.metrolist.shared.constants.NewYearSongKey
 import com.metrolist.shared.constants.OfflineModeKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
@@ -1131,6 +1132,9 @@ class Settings(
     /** Whether a voice says the name of each new song. */
     var announceSongs by preference(AnnounceSongsKey, false)
     var soundEffect by preference(SoundEffect.NONE)
+
+    /** The song that the user picked for midnight of New Year. */
+    var newYearSongJson by preference(NewYearSongKey, "")
     private var storedLibraryGridColumns by preference(LibraryGridColumnsKey, 3)
     var libraryGridColumns: Int
         get() = storedLibraryGridColumns.coerceIn(LibraryGridColumnsRange)

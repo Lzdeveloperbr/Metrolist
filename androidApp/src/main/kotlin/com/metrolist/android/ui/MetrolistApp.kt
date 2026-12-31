@@ -199,6 +199,7 @@ import com.metrolist.android.ui.player.AndroidPlayerPlatform
 import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.android.ui.screens.AndroidCarModeScreen
+import com.metrolist.android.ui.screens.AndroidNewYearScreen
 import com.metrolist.android.ui.screens.AndroidSongQuizScreen
 import com.metrolist.android.ui.screens.AndroidTasteMatchScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
@@ -374,6 +375,7 @@ import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.navigation.toEntries
 import com.metrolist.shared.ui.navigation.visibleSidebarScreens
 import com.metrolist.shared.ui.navigation.withPointerInput
+import com.metrolist.shared.ui.newyear.NewYearCelebration
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
@@ -1255,7 +1257,7 @@ fun MetrolistApp(
                         isPlaying = isPlaying,
                         lyricsVisible = lyricsVisible,
                         isImportRoute = currentRoute is Screen.PlaylistImport || currentRoute == Screen.BackupRestore,
-                        isCarModeRoute = currentRoute == Screen.CarMode,
+                        isAlwaysOnRoute = currentRoute == Screen.CarMode || currentRoute == Screen.NewYear,
                     )
                     LaunchedEffect(isPlayerExpanded, isLandscape) {
                         if (isPlayerExpanded) {
@@ -2116,6 +2118,12 @@ fun MetrolistApp(
                         }
                     }
 
+                    NewYearCelebration(
+                        playbackController = playbackController,
+                        isPageOpen = currentRoute == Screen.NewYear,
+                        modifier = Modifier.zIndex(99f),
+                    )
+
                     PlaylistSnackbarHost(
                         hostState = snackbarHostState,
                         modifier =
@@ -2684,6 +2692,7 @@ fun getEntryProvider(
                 onNavigateToRecognition = { navigator.openRecognition() },
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToQuiz = { navigator.navigate(Screen.SongQuiz) },
+                onNavigateToNewYear = { navigator.navigate(Screen.NewYear) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -3063,6 +3072,10 @@ fun getEntryProvider(
             AndroidSongQuizScreen(onBack = { navigator.goBack() })
         }
 
+        entry<Screen.NewYear>(metadata = navTabMetadata) {
+            AndroidNewYearScreen(onBack = { navigator.goBack() })
+        }
+
         entry<Screen.CarMode>(metadata = navTabMetadata) {
             AndroidCarModeScreen(onBack = { navigator.goBack() })
         }
@@ -3144,7 +3157,7 @@ private fun MetrolistKeepScreenOnEffect(
     isPlaying: Boolean,
     lyricsVisible: Boolean,
     isImportRoute: Boolean,
-    isCarModeRoute: Boolean,
+    isAlwaysOnRoute: Boolean,
 ) {
     val hostView = LocalView.current
     val importRunning by remember(isImportRoute) {
@@ -3158,7 +3171,7 @@ private fun MetrolistKeepScreenOnEffect(
     }.collectAsState(initial = false)
     val keepScreenOn =
         (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
-            importRunning || isCarModeRoute
+            importRunning || isAlwaysOnRoute
     DisposableEffect(hostView, keepScreenOn) {
         hostView.keepScreenOn = keepScreenOn
         onDispose { hostView.keepScreenOn = false }

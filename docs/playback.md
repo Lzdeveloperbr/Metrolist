@@ -44,6 +44,10 @@ With **Radio host** on in the player settings, `SongAnnouncer` says each new son
 
 **Car mode** in the player menu opens `CarModeScreen`, a black page with large playback buttons for a phone in a car mount. It keeps the screen on, hides the mini player and offers the radio host switch on Android. It is hidden on TV and desktop.
 
+## New Year
+
+From December 26 to January 2, Home leads to `NewYearScreen`: a countdown, fireworks and a greeting card to share. The user can pick a song and the second of it that should fall on midnight. `NewYearCelebration`, mounted at the root of the Android and iOS apps, starts that song early enough, corrects its position once it plays, and shows fireworks over the current page at midnight. The song joins the queue as the next one, so the queue goes on afterwards. It plays only while the app is open, because it is no alarm.
+
 ## SoundProof on Android
 
 Turn on **Skip AI music with SoundProof** in Content settings to check the queue against the [SoundProof artist database](https://github.com/NuclearBlox/SoundProof-Dumps). The switch starts off. Metrolist downloads the list from GitHub once a day and keeps the last successful list in the device cache for offline use. It sends no song or artist names to SoundProof or GitHub.

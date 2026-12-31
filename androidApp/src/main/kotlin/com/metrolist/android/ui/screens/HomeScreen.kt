@@ -110,6 +110,8 @@ import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaMenuModel
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.newyear.NewYearHomeCard
+import com.metrolist.shared.ui.newyear.isNewYearNear
 import com.metrolist.shared.ui.quiz.SongQuizHomeCard
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.HomeContent
@@ -151,6 +153,7 @@ fun HomeScreen(
     onNavigateToRecognition: () -> Unit = {},
     onNavigateToWrapped: () -> Unit = {},
     onNavigateToQuiz: () -> Unit = {},
+    onNavigateToNewYear: () -> Unit = {},
     onNavigateToBrowse: (String, String?, String) -> Unit = { _, _, _ -> },
     onNavigateToVideoBrowse: (String, String?, String) -> Unit = onNavigateToBrowse,
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
@@ -171,6 +174,7 @@ fun HomeScreen(
     val startupPresentation = LocalStartupPresentation.current
     SideEffect { startupPresentation?.homeCacheReady = !loadedState.isRestoringCache }
     val playerConnection = LocalPlayerConnection.current
+    val isNewYearNear = remember { isNewYearNear() }
     val currentSong = playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val database: MusicDatabase = koinInject()
@@ -476,12 +480,16 @@ fun HomeScreen(
                                 )
                             }
                         }
-                        item(key = "song_quiz_card") {
-                            SongQuizHomeCard(
-                                database = database,
-                                onClick = onNavigateToQuiz,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
+                        if (isNewYearNear) {
+                            item(key = "new_year_card") { NewYearHomeCard(onClick = onNavigateToNewYear) }
+                        } else {
+                            item(key = "song_quiz_card") {
+                                SongQuizHomeCard(
+                                    database = database,
+                                    onClick = onNavigateToQuiz,
+                                    onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+                                )
+                            }
                         }
                     }
                 }

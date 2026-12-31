@@ -58,6 +58,7 @@ internal val navigationSavedStateConfiguration =
                     subclass(Screen.SongQuiz::class, Screen.SongQuiz.serializer())
                     subclass(Screen.TasteMatch::class, Screen.TasteMatch.serializer())
                     subclass(Screen.CarMode::class, Screen.CarMode.serializer())
+                    subclass(Screen.NewYear::class, Screen.NewYear.serializer())
                     subclass(Screen.StatisticsDetail::class, Screen.StatisticsDetail.serializer())
                     subclass(Screen.Recognition::class, Screen.Recognition.serializer())
                     subclass(Screen.RecognitionHistory::class, Screen.RecognitionHistory.serializer())

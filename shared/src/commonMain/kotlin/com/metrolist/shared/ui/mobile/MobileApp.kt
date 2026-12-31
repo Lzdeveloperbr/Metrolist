@@ -267,6 +267,10 @@ import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.newyear.NewYearCelebration
+import com.metrolist.shared.ui.newyear.NewYearHomeCard
+import com.metrolist.shared.ui.newyear.NewYearScreen
+import com.metrolist.shared.ui.newyear.isNewYearNear
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackControllerPlayerSession
@@ -1304,12 +1308,18 @@ fun MobileApp(
                                                             onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
                                                         )
                                                     }
-                                                    item(key = "song_quiz_card") {
-                                                        SongQuizHomeCard(
-                                                            database = database,
-                                                            onClick = { open(MobileRoute.SongQuiz) },
-                                                            onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
-                                                        )
+                                                    if (isNewYearNear()) {
+                                                        item(key = "new_year_card") {
+                                                            NewYearHomeCard(onClick = { open(MobileRoute.NewYear) })
+                                                        }
+                                                    } else {
+                                                        item(key = "song_quiz_card") {
+                                                            SongQuizHomeCard(
+                                                                database = database,
+                                                                onClick = { open(MobileRoute.SongQuiz) },
+                                                                onDismissed = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                                            )
+                                                        }
                                                     }
                                                 },
                                             )
@@ -1496,6 +1506,16 @@ fun MobileApp(
                                     bottomContentPadding = playerContentPadding,
                                     showBackButton = true,
                                     onHomeCardRetired = { scope.launch { snackbarHostState.showSnackbar(it) } },
+                                )
+                            }
+
+                            MobileRoute.NewYear -> {
+                                IosKeepScreenOnEffect(enabled = true)
+                                NewYearScreen(
+                                    database = database,
+                                    playbackController = playbackController,
+                                    onBack = ::back,
+                                    onShareImage = onExportStatistics,
                                 )
                             }
 
@@ -2486,6 +2506,7 @@ fun MobileApp(
                     }
                 }
             }
+            NewYearCelebration(playbackController, isPageOpen = currentRoute == MobileRoute.NewYear)
         }
     }
 }
