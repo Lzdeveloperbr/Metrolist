@@ -75,7 +75,8 @@ assert invite("Alan", ["dQw4w9WgXcQ", "_-aZ09_-bYk", "kJQP7kiw5Fk"]) == "LANFYAE
 # 1. A library with songs that play
 server = fake(); time.sleep(3); sh(f"am force-stop {PKG}"); launch(12); leave(); shot("inicio_vazio")
 transfer("primeira"); server.kill(); subprocess.run(["pkill", "-f", "fakespotify.py"])
-plant("Festa", "som/voz.m4a", liked=True); known = {t for _, t in rows()}
+plant("Festa", "som/voz.m4a", liked=True)
+db = sqlite3.connect("db/song.db"); known = {t for (t,) in db.execute("SELECT s.title FROM playlist_song_map m JOIN song s ON s.id = m.songId JOIN playlist p ON p.id = m.playlistId WHERE p.name = 'Festa'")}; db.close(); log("tocam", known)
 motion(False); launch(14); leave(); nav("Início"); time.sleep(3); shot("inicio"); note("inicio"); crash("biblioteca")
 
 # 2. The page about the New Year
@@ -87,13 +88,16 @@ if tap("Mandar cartão de Ano Novo", wait=6):
     if tap("Compartilhar", wait=6): shot("cartao_mandar"); note("cartao_mandar"); back(wait=3)
     shot("cartao_depois"); tap("Cancelar", wait=2)
 if tap("Escolher a música da virada", wait=4):
-    shot("virada_escolher"); note("virada_escolher"); tap("Curtidas", wait=4); shot("virada_curtidas"); note("virada_curtidas")
-    songs = [n for n in nodes() if (n.get("text") or "").strip() in known and center(n)[1] > H * 0.35]
-    log("musicas", [n.get("text") for n in songs])
-    if songs: tap_xy(*center(songs[0]), wait=4)
+    shot("virada_escolher"); note("virada_escolher"); tap("Pesquisar", wait=3); shot("virada_pesquisar"); tap("Curtidas", wait=4); shot("virada_curtidas")
+    for _ in range(4):
+        songs = [n for n in nodes() if (n.get("text") or "").strip() in known and H * 0.35 < center(n)[1] < H * 0.95]
+        log("musicas", [n.get("text") for n in songs])
+        if songs: tap_xy(*center(songs[0]), wait=4); break
+        swipe(0.5, 0.85, 0.5, 0.6); time.sleep(1)
     shot("virada_musica"); note("virada_musica")
     if tap("Ouvir esta parte", wait=6): playing("ouvir esta parte"); position("ouvir esta parte"); shot("virada_ouvindo")
     sh("input keyevent 127"); time.sleep(2); playing("pausada")
+swipe_up(); shot("virada_playlists"); note("virada_playlists"); swipe(0.8, 0.62, 0.3, 0.62); time.sleep(1); shot("virada_playlists_lado")
 crash("virada")
 
 # 3. Midnight on that page
@@ -102,7 +106,8 @@ until(-52); playing("comecou sozinha"); position("comecou"); shot("virada_tocand
 until(-30); position("meio")
 for second in (-9.4, -6.4, -3.4, -0.8): until(second); shot(f"virada_{abs(int(second))}")
 until(0.6); shot("virada_zero"); until(3); shot("virada_mais3"); until(7); shot("virada_mais7"); position("depois"); until(20); shot("virada_mais20")
-crash("meia-noite na pagina"); motion(False); time.sleep(2); note("virada_feliz"); leave(); nav("Início"); time.sleep(3); shot("inicio_2027"); note("inicio_2027")
+motion(False); time.sleep(2); swipe(0.5, 0.4, 0.5, 0.8); time.sleep(1)
+crash("meia-noite na pagina"); time.sleep(2); note("virada_feliz"); leave(); nav("Início"); time.sleep(3); shot("inicio_2027"); note("inicio_2027")
 
 # 4. Midnight on another page, with the app opened only half a minute before
 sh(f"am force-stop {PKG}"); motion(True); clock("123123592026.05"); launch(10); shot("aberto_antes"); until(-28); position("aberto tarde")
@@ -120,9 +125,7 @@ leave(); mine = [i for i, _ in rows() if len(i) == 11 and i[-1] in "AEIMQUYcgkos
 code = invite("Ana", mine[:4] + ["dQw4w9WgXcQ", "kJQP7kiw5Fk", "9bZkp7q19f0", "fJ9rUzIMcZQ", "JGwWNGJdvx8", "hTWKbfoikeg"]); log("convite", len(code), code)
 nav("Pesquisar"); tap("Pesquisar", exact=False, wait=3); f = field()
 if f is not None:
-    tap_xy(*center(f), wait=1)
-    for at in range(0, len(code), 40): sh(f"input text {code[at:at + 40]}"); time.sleep(0.6)
-    time.sleep(2); log("digitado", (field().get("text") or "") == code); sh("input keycombination 113 29"); time.sleep(1); sh("input keycombination 113 31"); time.sleep(1); shot("convite_copiado")
+    log("digitado", type_link(code)); sh("input keycombination 113 29"); time.sleep(1); sh("input keycombination 113 31"); time.sleep(1); shot("convite_copiado")
 back(); leave(); nav("Início"); tap("Perfil", wait=3)
 if find("Combinação") is None: swipe_up()
 if tap("Combinação", wait=4) and tap("Colar o convite que recebi", wait=8):

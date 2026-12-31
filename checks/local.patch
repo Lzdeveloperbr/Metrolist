@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/androidApp/src/test/kotlin/com/metrolist/android/playback/KaraokeAudioProcessorTest.kt
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,196 @@
 +package com.metrolist.android.playback
 +
 +import androidx.media3.common.C
@@ -60,6 +60,8 @@ index 0000000..1111111
 +        KaraokeMode.setEnabled(enabledAt(0))
 +        pipeline.configure(AudioProcessor.AudioFormat(rate, channels, C.ENCODING_PCM_16BIT))
 +        pipeline.flush(AudioProcessor.StreamMetadata.DEFAULT)
++        // Mono music goes around both processors.
++        if (!pipeline.isOperational) return input
 +        val out = ArrayList<Short>(input.size)
 +
 +        fun read() {
