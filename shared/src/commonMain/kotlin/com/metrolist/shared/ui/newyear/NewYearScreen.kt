@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -66,7 +67,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -333,19 +333,23 @@ private fun numberStyle(style: TextStyle) = style.copy(fontWeight = FontWeight.B
 
 @Composable
 private fun FinalCountdown(secondsLeft: Long) {
-    AnimatedContent(
-        targetState = secondsLeft,
-        modifier = Modifier.fillMaxSize(),
-        transitionSpec = { (scaleIn(tween(260), initialScale = 2.2f) + fadeIn(tween(160))) togetherWith fadeOut(tween(160)) },
-        contentAlignment = Alignment.Center,
-        label = "newYearFinalCountdown",
-    ) { seconds ->
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = seconds.toString(),
-                style = numberStyle(MaterialTheme.typography.displayLargeEmphasized).copy(fontSize = 220.sp, lineHeight = 230.sp),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-            )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The number fills any screen, whatever text size the user chose.
+        val fontSize = with(LocalDensity.current) { minOf(maxWidth * 0.6f, maxHeight * 0.7f).toSp() }
+        AnimatedContent(
+            targetState = secondsLeft,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = { (scaleIn(tween(260), initialScale = 2.2f) + fadeIn(tween(160))) togetherWith fadeOut(tween(160)) },
+            contentAlignment = Alignment.Center,
+            label = "newYearFinalCountdown",
+        ) { seconds ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = seconds.toString(),
+                    style = numberStyle(MaterialTheme.typography.displayLargeEmphasized).copy(fontSize = fontSize, lineHeight = fontSize),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                )
+            }
         }
     }
 }
