@@ -120,7 +120,7 @@ internal suspend fun resolveAutomotiveSearchSongQueue(
         AutomotiveMediaIds
             .browseSong(item.mediaId)
             ?.parentId
-            ?.startsWith("auto:search:") == true
+            ?.let(AutomotiveMediaIds::searchQuery) != null
 
     if (isSearchSong && mode != AutomotiveSongPlaybackMode.QUEUE) {
         return library.resolveSong(item)?.let { song ->

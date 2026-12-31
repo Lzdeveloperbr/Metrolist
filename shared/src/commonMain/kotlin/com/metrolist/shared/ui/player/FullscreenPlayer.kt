@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -37,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
@@ -118,6 +116,8 @@ import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.slideMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
@@ -173,7 +173,7 @@ fun FullscreenPlayerContent(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
-        if (currentSong?.displayThumbnail != null) {
+        if (currentSong?.displayThumbnail != null && !Settings.shared.removesBlur && !Settings.shared.usesHighContrast) {
             if (!supportsNativeBlur()) {
                 BlurredArtworkBackground(
                     url = currentSong.displayThumbnail,
@@ -287,8 +287,8 @@ fun FullscreenPlayerContent(
 
             AnimatedVisibility(
                 visibleState = drawerVisibility,
-                enter = slideInHorizontally { it } + fadeIn(),
-                exit = slideOutHorizontally { it } + fadeOut(),
+                enter = slideInHorizontally(slideMotion()) { it } + fadeIn(),
+                exit = slideOutHorizontally(slideMotion()) { it } + fadeOut(),
                 modifier = Modifier.fillMaxHeight().fillMaxWidth(0.45f),
             ) {
                 Surface(
@@ -439,7 +439,7 @@ private fun FullscreenControlsOverlay(
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.5f)),
             ) {
-                val systemBarsPadding = WindowInsets.systemBars.asPaddingValues()
+                val systemBarsPadding = playerSystemBars().asPaddingValues()
                 val topPadding = systemBarsPadding.calculateTopPadding()
                 val bottomPadding = systemBarsPadding.calculateBottomPadding()
                 val leftPadding = systemBarsPadding.calculateStartPadding(LayoutDirection.Ltr)
@@ -707,7 +707,7 @@ private fun SubtitleOverlay(
                 modifier =
                     Modifier
                         .wrapContentSize(Alignment.Center)
-                        .animateContentSize(animationSpec = tween(200))
+                        .animateContentSize(animationSpec = spatialMotion(tween(200)))
                         .widthIn(min = 120.dp, max = 600.dp),
             )
         }

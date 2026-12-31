@@ -88,10 +88,12 @@ object IosPlaylistWidget {
                         withContext(Dispatchers.Default) {
                             if (type == WidgetPlaylistTargetType.ONLINE && BuiltinPlaylist.fromId(id) == null) {
                                 GlobalYouTubeRepository.instance.run {
-                                    completePlaylistPage(getPlaylistPlaybackPage(id), applyContentFilters = false).songs.fromPlaylist(id)
+                                    completePlaylistPage(getPlaylistPlaybackPage(id), applyContentFilters = false)
+                                        .songs
+                                        .fromPlaylist(id, title)
                                 }
                             } else {
-                                database.widgetTargetSongs(type, id) { database.cachedSongs() }
+                                database.widgetTargetSongs(type, id, title) { database.cachedSongs() }
                             }
                         }
                     } catch (error: CancellationException) {
@@ -159,7 +161,7 @@ object IosPlaylistWidget {
                     id = pick.targetId,
                     title = pick.title,
                     playLabel = getString(environment, Res.string.widget_play_item, pick.title),
-                    artwork = pick.artworkName()?.let(IosWidgets::storedImage),
+                    artwork = pick.artworkName()?.let { IosWidgets.storedImage(it) },
                     openUrl = pick.openUrl(),
                     isLiked = pick.targetType == WidgetPlaylistTargetType.LIKED,
                 )

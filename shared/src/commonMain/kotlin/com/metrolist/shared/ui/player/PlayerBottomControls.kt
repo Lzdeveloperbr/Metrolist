@@ -61,12 +61,12 @@ import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
-import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerControlContentColor
+import com.metrolist.shared.ui.components.playerGroupButtonWidth
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -106,7 +106,7 @@ internal fun PlayerBottomControls(
     isVideoEnabled: Boolean = true,
     onCollapse: (() -> Unit)? = null,
     showSleepTimerButton: Boolean = true,
-    // Drops the space kept for a drag handle that only TV draws.
+    // Tightens the gap below the drag handle.
     compactHandleSpace: Boolean = false,
     modifier: Modifier = Modifier,
     isListenTogetherGuest: Boolean = false,
@@ -140,19 +140,15 @@ internal fun PlayerBottomControls(
     ) {
         if (showQueueHandle) {
             Spacer(modifier = Modifier.height(8.dp))
-            if (LocalIsTv.current) {
-                Box(
-                    modifier =
-                        Modifier
-                            .width(36.dp)
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            } else {
-                Spacer(modifier = Modifier.height(if (compactHandleSpace) 8.dp else 16.dp))
-            }
+            Box(
+                modifier =
+                    Modifier
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
+            )
+            Spacer(modifier = Modifier.height(if (compactHandleSpace) 4.dp else 12.dp))
         }
         Row(
             modifier =
@@ -252,6 +248,8 @@ internal fun PlayerBottomControls(
                     isVideoActive = isVideoActive,
                     isVideoEnabled = isVideoEnabled,
                     touchTarget = touchTarget,
+                    // The collapse button takes a slot, so narrower buttons keep cast and video out of the overflow menu.
+                    buttonWidth = if (onCollapse != null) touchTarget + 2.dp else playerGroupButtonWidth(touchTarget),
                 )
             }
 

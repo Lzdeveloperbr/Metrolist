@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.rememberContentBlurAvailability
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -25,8 +26,12 @@ fun rememberMetrolistSettingsRegistry(
     host: SharedSettingsHost,
     @Suppress("UNUSED_PARAMETER") settingsRevision: Int,
 ): SettingsUiRegistry {
+    // Read here because only this scope rebuilds the whole registry when the system changes the state.
+    val contentBlurAvailability = rememberContentBlurAvailability()
     val builder = SettingsUiRegistryBuilder()
-    builder.registerAppearanceSettings(host)
+    builder.registerAppearanceSettings(host, contentBlurAvailability)
+    builder.registerAccessibilitySettings()
+    builder.registerWidgetSettings(host)
     builder.registerPlaybackSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
@@ -250,36 +255,49 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
-        MetrolistIcons.Outlined.AddLink,
+        MetrolistIcons.Outlined.Link,
         SettingsTone.BLUE,
     )
 
     builder.rootGroup(
-        stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
+        stringResource(Res.string.settings_appearance_interface),
+        *listOfNotNull(
+            SettingsPageId.APPEARANCE,
+            SettingsPageId.ACCESSIBILITY,
+            SettingsPageId.WIDGETS.takeIf { host.widgetPreviews != null },
+        ).toTypedArray(),
     )
     builder.rootGroup(
         stringResource(Res.string.settings_playback),
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
     builder.rootGroup(
-        stringResource(Res.string.settings_storage_data),
-        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
-            .filter {
-                it in host.availablePages
-            }.toTypedArray(),
+        stringResource(Res.string.settings_content_discovery),
+        SettingsPageId.CONTENT,
     )
     builder.rootGroup(
-        stringResource(Res.string.settings_application_about),
+        stringResource(Res.string.settings_data_privacy),
+        *listOfNotNull(
+            SettingsPageId.STORAGE.takeIf { it in host.availablePages },
+            SettingsPageId.BACKUP_RESTORE.takeIf { it in host.availablePages },
+            SettingsPageId.PRIVACY,
+        ).toTypedArray(),
+    )
+    builder.rootGroup(
+        stringResource(Res.string.settings_devices_links),
         *listOf(
-            SettingsPageId.UPDATES,
             SettingsPageId.ANDROID_AUTO,
             SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
+        ).filter { it in host.availablePages }
+            .toTypedArray(),
+    )
+    builder.rootGroup(
+        stringResource(Res.string.settings_application),
+        *listOf(
+            SettingsPageId.UPDATES,
             SettingsPageId.DEVTOOLS,
+            SettingsPageId.ABOUT,
         ).filter { it in host.availablePages }
             .toTypedArray(),
     )

@@ -6,17 +6,23 @@ Shared collection covers resolve through `LibraryCovers.kt`. Keep user-selected 
 
 Player and collection artwork use square, centered crops. Full-player video thumbnails use the same preview source as song rows, including the thumbnail without encoded letterboxing. Dedicated video shelves, episode previews and video playback keep their wide layouts. On iOS, managed playlist-cover identifiers resolve against the current Application Support directory so container relocation does not break covers. Delete only managed files after the database change succeeds.
 
-Apple Music animated covers match versioned tracks against their full catalog titles before using the album artwork. Track and album qualifiers treat brackets and parentheses equally. Consecutive album notes beginning with `+` in trailing parentheses or brackets are ignored before matching names and detecting explicit or clean editions. Single and EP suffixes may differ across catalogs, while release labels such as Taylor's Version and Deluxe remain significant. A known album must match; only tracks without an album can fall back to a self-titled release. The updated matcher discards stored lookup results from the previous rules. Android also bypasses downloaded Apple Music covers stored before this matcher change.
+Apple Music animated covers match versioned tracks against their full catalog titles before using the album artwork. Track and album qualifiers treat brackets and parentheses equally. Consecutive album notes beginning with `+` in trailing parentheses or brackets are ignored before matching names and detecting explicit or clean editions. Single and EP suffixes may differ across catalogs, while release labels such as Taylor's Version and Deluxe remain significant. A trailing label for the regular edition, `正式版`, "Standard Edition" or "Standard Version", is ignored unless Apple lists an album with the same label. A known album must match; only tracks without an album can fall back to a self-titled release. Song results carry artist and album names translated for the storefront. When none match, the service resolves the artist to an Apple ID and compares that artist's album rows, which keep the original album names. An artist written in two scripts, such as `五月天 (Mayday)`, resolves by its first name, then by the name in parentheses. The updated matcher discards stored lookup results from the previous rules. Android also bypasses downloaded Apple Music covers stored before this matcher change.
 
 Spotify Canvas searches in the selected content language because Spotify localizes artist names and search results. It tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
 
+If no track matches in that language, the lookup requests the English metadata of the same video ID through a signed-out session and searches Spotify in English. YouTube Music publishes translated titles only in English, and each service translates different artist names, so the names can differ in the user's language. The English names only find a match: the artist, title and duration checks still apply, and the app never shows them. Version words such as "live" or "instrumental" must be the same on both sides.
+
+Only a complete lookup counts as a miss. Timeouts, rate limits and server errors are not remembered. "Clear animated artwork cache" also forgets lookup results and makes the player drop URLs of deleted clips.
+
 Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
+
+Tapping the small cover beside the title in the portrait player hides the canvas for that song and shows the large cover. Tap the middle third of the large cover to restore the canvas on release. The sides still wait for a second tap to seek backward or forward. A single tap on either side restores the canvas after that wait. In portrait the cover shrinks as soon as the canvas source is known, and the canvas fades in behind it on its first frame. Landscape layouts have no small cover, so they keep the still cover until that frame. If the canvas fails, the large cover returns. The choice is saved per song in `hiddenCanvasSongIdsJson`. Canvas lookups and preloads skip hidden songs, while Apple Music animated covers still play when enabled.
 
 During a Mix blend the shared player hides the animated cover and closes its decoder. The two cookies only redraw while they move, at the start and the end of the blend.
 
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
 
-In portrait full-screen mode, every static cover uses artwork bleed. Covers wider than tall, such as video thumbnails, are cropped to a centered square first. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.
+In the Full screen style, the player crops wide still images to a centered square before filling the artwork pane. This keeps black side bars out of landscape and wide desktop layouts. Swipe previews and crossfades use the same video thumbnail as the current track. Portrait covers use artwork bleed and skip rendering until both viewport dimensions are positive.
 
 Fullscreen continuation buffers use at most 1080 pixels on their longest side, including the cover used to generate them. The original artwork draws at display resolution; the cache retains only the continuation bitmaps. Blur generation is serialized across crossfading covers to bound temporary allocations during track changes.
 
@@ -44,6 +50,16 @@ Expanded-player artwork swipes show neighboring queue covers in portrait, tablet
 
 Transport buttons, seek bars, playback progress and their time labels stay left to right in RTL layouts in every player, mini-player and widget, because they follow playback time and not reading direction. Use `Arrangement.Absolute` for rows that hold them. `PlaybackProgressSlider` sets its own left-to-right direction.
 
+## Widget layouts
+
+`WidgetLayout.kt` in `shared` holds the buttons, groups and content each home screen widget shows, with the limits of every design. Settings stores only changed layouts. `fitting` hides buttons in reverse `WidgetControl` order when space runs out. The turntable applies that order separately to the top and bottom rows so each group stays in its chosen corner.
+
+Android turns a launcher size into a number of slots in `musicWidgetSizePolicy` and `WidgetButtonSize`, and `bindWidgetButtons` adds one RemoteViews per button. iOS widgets have fixed families, so `IosWidgetLayouts` computes the buttons for each family and writes them to the app group for the extension.
+
+The mini player widget copies `ExpressiveMiniPlayer`: its colors, sizes and artwork shape setting. Change both together. Its progress ring is smooth because widgets cannot animate the in-app wave.
+
+The settings previews use the same renderers as the home screen. Android applies the widget's RemoteViews, and the iOS app target compiles the WidgetKit views and hosts them through `WidgetPreviewHost.swift`. Pass `WidgetFamily` to those views as a parameter, because only WidgetKit sets the environment value.
+
 ## Android artwork blur
 
 `supportsNativeBlur()` reports RenderEffect support from API 31. Compose blur modifiers do not blur on API 30 or lower, including Android 10, API 29. Artwork backgrounds use the expanded player's `BlurredArtworkBackground` fallback there. API 31 and 32 retain native blur; API 33 and newer retain the existing artwork shader and progressive blur shaders.
@@ -56,7 +72,7 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 | --- | --- | --- |
 | Android standard and modern miniplayer, including its wide layout | Sharp artwork under the existing scrim | Expanded-player software blur with the same scrim and a 200 ms artwork fade |
 | Shared standard and modern miniplayer | Sharp artwork under the existing scrim | Same software fallback and fade |
-| Expressive miniplayer | Solid Material container and sharp artwork slot by design | Unchanged |
+| Expressive miniplayer | Solid Material container and sharp artwork slot by design | Same by default; its Blurred artwork background uses the shared software fallback |
 | Expanded player and lyrics artwork backgrounds | Software-blurred artwork, with a stronger scrim while processing | Same blur, now cached across background instances |
 | Fullscreen player backdrop | Sharp artwork at 35 percent opacity | Software-blurred artwork at the same opacity, with an artwork fade |
 | Fullscreen thumbnail backdrop and bottom extension | Software blur and software-generated progressive artwork bleed | Unchanged rendering and motion |
@@ -69,7 +85,17 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 | Seek feedback | White arrow without the optional blurred shadow icon; text keeps its shadow | Unchanged; the unsupported icon blur is explicitly gated |
 | Lyrics text shadows and glow masks | Text rasterizer shadows and cached glyph masks | Unchanged; these do not require RenderEffect |
 
-The background-style settings still select solid, gradient or blurred artwork. Expressive style still uses its own Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
+The background-style settings still select solid, gradient or blurred artwork. The Expressive mini player stores its choice separately from the other two styles and defaults to its Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
+
+## Mini player customization
+
+`MiniPlayerCustomization.kt` stores one ordered button list per layout: Expressive, Modern, Vintage and the wide bar that replaces Vintage on tablets with a mouse. A blank list means the user has not edited it, so it follows the on/off switches of older versions. `MiniPlayerButtons` draws every layout's row. A row with a transport button stays left to right in RTL, and a row that does not fit scrolls instead of taking the title's space.
+
+The settings preview draws the platform's own renderer. `SharedSettingsHost.miniPlayerPreview` supplies it, with actions that do nothing, and the preview pane drops pointer and focus input.
+
+"Blur content behind the player" is separate from the Blurred artwork background, which blurs the cover. `contentBackdropSource` records the app content into a graphics layer, and the player sheet draws that layer again with a blur under a 75 percent tint. The sheet turns opaque in the first fifth of its expansion. The player must stay outside the recorded content, or it would draw itself.
+
+The live blur needs API 32. API 31 has RenderEffect but does not redraw a layer that is drawn in two places when only its children change, so the blur would freeze while a list scrolls. Battery Saver on Android and Reduce Transparency on iOS pause it, and the player is then opaque. Video that plays in a `SurfaceView` behind the player cannot be captured.
 
 ## Desktop artwork blur
 
@@ -87,7 +113,7 @@ Turn covers and badges with `Modifier.turn`. Compose clips its layers through an
 
 ## Desktop software rendering
 
-Skiko's `SOFTWARE_*` backends rasterise the whole window on the CPU for every repaint, including each seek bar step. `softwareRendering` records the backend the main window actually got. When it is set, the Liquid background uses the 128 px blur cache in place of the artwork shader, which costs about 95 ms per 1080 by 720 frame on one core, and static artwork backdrops draw the shader once into a downscaled raster snapshot until artwork, size or style change. On GPU backends, desktop Liquid (capped at 160 px on the longest side) and non-mirror static blurred shader backdrops (downscaled up to 4x and capped at 512 px) rasterize into a reused downscaled snapshot that the GPU upscales linearly, while full-resolution mirror-seam backdrops reuse a cached picture shader; this avoids running full-viewport shader passes and prevents 20 Hz Liquid ticks from churning the 32 MiB GPU cache.
+Skiko's `SOFTWARE_*` backends rasterise the whole window on the CPU for every repaint, including each seek bar step. `softwareRendering` records the backend the main window actually got. When it is set, the Liquid background uses the 128 px blur cache in place of the artwork shader, which costs about 95 ms per 1080 by 720 frame on one core, and static artwork backdrops draw the shader once into a downscaled raster snapshot until artwork, size or style change. On GPU backends, desktop Liquid (capped at 160 px on the longest side) and non-mirror static blurred shader backdrops (downscaled up to 4x and capped at 512 px) rasterize into a reused downscaled snapshot that the GPU upscales linearly, while full-resolution mirror-seam backdrops reuse a cached picture shader; this avoids running full-viewport shader passes and prevents 20 Hz Liquid ticks from churning the Skiko GPU cache.
 
 ## Icons and attribution
 
@@ -127,7 +153,7 @@ Scrolling Add buttons keep trailing padding outside the animated label so expans
 
 Expressive and Braccato active lines request wall-clock frames only while playing. Their positions are snapshot state, so a paused line still redraws after a seek. Animation visibility is separate from playback ownership. Pausing or hiding a view must not alter the queue or playback clock. Test line changes, word timing, scrolling, selection and returning from a covered player with the affected style.
 
-Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On Linux and macOS desktop builds, it also delays each animation frame to the 16 ms grid that the smooth lyrics position uses. Windows skips this pacing because Swing timer delays round up to the system's ~15.6 ms tick, which makes frames miss vsync. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
+Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On Linux and macOS desktop builds, it also paces animations on displays above about 83 Hz: each step waits for the next 16 ms grid tick after the last frame, the same grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Each animation starts unpaced and measures its first three frames to recognize a fast display. Slower displays stay on vsync, because a wait for the grid ends too late for some vsyncs and the scroll then skips frames, most of all when the UI thread is busy. Windows skips the pacing because Swing timer delays round up to the system's ~15.6 ms tick, which makes frames miss vsync. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
 
 Progressive lyrics blur creates its boundary animations only while blur is supported, enabled and visible, outside manual scrolling and selection. Its 350 ms transitions use `withLyricsMotion`, and the platform modifiers read the boundaries during layer updates instead of composition.
 

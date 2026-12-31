@@ -57,6 +57,7 @@ import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.utils.calculateDirectorySize
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
+import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.animated_artwork_cache
@@ -88,6 +89,9 @@ import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error_title
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.image_cache
+import com.metrolist.shared.generated.resources.import_opus_downloads
+import com.metrolist.shared.generated.resources.import_opus_downloads_desc
+import com.metrolist.shared.generated.resources.import_opus_downloads_result
 import com.metrolist.shared.generated.resources.library_offline_songs
 import com.metrolist.shared.generated.resources.max_animated_artwork_cache_size
 import com.metrolist.shared.generated.resources.max_image_cache_size
@@ -116,6 +120,7 @@ import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.storage.SongCacheLimitsMb
 import com.metrolist.shared.storage.cacheAllocationBytes
 import com.metrolist.shared.storage.imageCacheLimitOptions
+import com.metrolist.shared.storage.importDownloads
 import com.metrolist.shared.storage.songCacheLimitIndex
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -131,6 +136,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
@@ -149,6 +155,7 @@ fun StorageSettingsScreen(
     onNavigateToDownloads: () -> Unit,
 ) {
     val formatFileSize = rememberFileSizeFormatter()
+    var importResult by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     var showCacheDirectory by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -156,6 +163,7 @@ fun StorageSettingsScreen(
     val songDownloadManager: SongDownloadManager = koinInject()
     val musicVideoResolver: MusicVideoResolver = koinInject()
     val animatedArtworkService: AnimatedArtworkService = koinInject()
+    val directCanvasProvider: DirectCanvasProvider = koinInject()
 
     val songCacheTypeString = stringResource(Res.string.song_cache).lowercase()
     val imageCacheTypeString = stringResource(Res.string.image_cache).lowercase()
@@ -223,6 +231,16 @@ fun StorageSettingsScreen(
             downloadSize = audioCacheManager.getDownloadSizeBytes()
         }
     }
+    val importPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files ->
+            if (files.isNotEmpty()) {
+                launchStorageOperation {
+                    val count = importDownloads(files, audioCacheManager::importDownload)
+                    importResult = getString(Res.string.import_opus_downloads_result, count, files.size)
+                    downloadSize = audioCacheManager.getDownloadSizeBytes()
+                }
+            }
+        }
     val legacyStoragePermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) selectDownloadLocation(AudioCacheManager.LOCATION_SHARED_MEDIA)
@@ -461,8 +479,9 @@ fun StorageSettingsScreen(
                 launchStorageOperation {
                     try {
                         withContext(Dispatchers.IO) {
-                            CanvasCache.get(context).clear()
                             animatedArtworkService.clearCache()
+                            directCanvasProvider.clearCache()
+                            CanvasCache.get(context).clear()
                         }
                         refreshStorageSizes()
                     } catch (e: CancellationException) {
@@ -704,6 +723,20 @@ fun StorageSettingsScreen(
                                 checked = Settings.shared.downloadOnWifiOnly,
                                 currentChecked = { Settings.shared.downloadOnWifiOnly },
                                 onCheckedChange = songDownloadManager::setWifiOnly,
+                            ),
+                        isFirst = false,
+                        isLast = false,
+                    )
+                    SettingsSubScreenItemRow(
+                        item =
+                            SettingsSubScreenItem(
+                                title = stringResource(Res.string.import_opus_downloads),
+                                description = importResult ?: stringResource(Res.string.import_opus_downloads_desc),
+                                onClick = {
+                                    if (activeStorageOperations == 0 && !migrationInProgress) {
+                                        importPicker.launchSafely(context, arrayOf("*/*"))
+                                    }
+                                },
                             ),
                         isFirst = false,
                         isLast = false,

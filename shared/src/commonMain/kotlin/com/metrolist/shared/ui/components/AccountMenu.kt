@@ -80,14 +80,11 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.integrations
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
-import com.metrolist.shared.generated.resources.offline_mode
 import com.metrolist.shared.generated.resources.quiz_title
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.generated.resources.taste_title
-import com.metrolist.shared.settings.OfflineMode
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -250,7 +247,6 @@ internal fun AccountMenuContent(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     var showLogoutDialog by remember { mutableStateOf(false) }
-    var showOfflineModeDialog by remember { mutableStateOf(false) }
     val showHistory = onNavigateToHistory != null
     val statisticsVisible = showStatistics && onNavigateToStatistics != null
     val copyDiagnostics = rememberCopyAppDiagnostics(isSignedIn = isSignedIn)
@@ -314,24 +310,8 @@ internal fun AccountMenuContent(
             }
         }
 
-        AccountMenuGroup(Modifier.expressiveEntrance(1)) {
-            val offlineMode = Settings.shared.offlineMode
-            SettingsNavigationRow(
-                title = stringResource(Res.string.offline_mode),
-                subtitle = stringResource(offlineMode.label()).takeUnless { offlineMode == OfflineMode.OFF },
-                icon = MetrolistIcons.Outlined.CloudOff,
-                iconSize = 28.dp,
-                iconTint = colorScheme.primary,
-                trailingContent = null,
-                first = true,
-                last = true,
-                onClick = { showOfflineModeDialog = true },
-                focusModifier = focusModifier,
-            )
-        }
-
         if (showHistory || statisticsVisible) {
-            AccountMenuGroup(Modifier.expressiveEntrance(2)) {
+            AccountMenuGroup(Modifier.expressiveEntrance(1)) {
                 if (showHistory) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.menu_history),
@@ -366,7 +346,7 @@ internal fun AccountMenuContent(
         }
 
         if (onNavigateToQuiz != null && onNavigateToTasteMatch != null) {
-            AccountMenuGroup(Modifier.expressiveEntrance(3)) {
+            AccountMenuGroup(Modifier.expressiveEntrance(2)) {
                 SettingsNavigationRow(
                     title = stringResource(Res.string.quiz_title),
                     icon = MetrolistIcons.Filled.QuestionMark,
@@ -426,7 +406,7 @@ internal fun AccountMenuContent(
         afterMenuContent?.invoke(this, onDismiss)
 
         Column(
-            modifier = Modifier.fillMaxWidth().expressiveEntrance(4).padding(top = 4.dp, bottom = 6.dp),
+            modifier = Modifier.fillMaxWidth().expressiveEntrance(3).padding(top = 4.dp, bottom = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -446,9 +426,6 @@ internal fun AccountMenuContent(
         }
     }
 
-    PopupVisibility(visible = showOfflineModeDialog) {
-        OfflineModeDialog(onDismiss = { showOfflineModeDialog = false })
-    }
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },

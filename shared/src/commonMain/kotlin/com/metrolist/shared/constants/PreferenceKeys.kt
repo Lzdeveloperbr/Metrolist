@@ -27,6 +27,8 @@ val SponsorBlockEnabledKey = "sponsorBlockEnabled"
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"
 val SleepTimerDefaultFadeOutKey = "sleepTimerDefaultFadeOut"
+val AudioOutputDeviceKey = "audioOutputDevice"
+val AudioOutputDeviceNameKey = "audioOutputDeviceName"
 
 val CastEnabledKey = "castEnabled"
 val CastVolumeStepKey = "castVolumeStep"
@@ -64,12 +66,17 @@ val IosOnboardingCompleteKey = "iosOnboardingComplete"
 val IosErasedSecretsKey = "iosErasedSecrets"
 val AndroidActiveFontIdKey = "androidActiveFontId"
 val DensityScaleKey = "density_scale_factor"
+val HighContrastKey = "highContrast"
+val AnimationPreferenceKey = "animationPreference"
+val DisableBlurKey = "disableBlur"
+val MinimumTextScaleKey = "minimumTextScale"
 val EnableLandscapeScalingKey = "enableLandscapeScaling"
 val MultilineSongTitlesKey = "multilineSongTitles"
 val ForceBottomNavBarKey = "forceBottomNavBar"
 val SlimNavBarKey = "slimNavBar"
 val FloatingNavBarKey = "floatingNavBar"
 val FloatingTopBarKey = "floatingTopBar"
+val WidgetLayoutsJsonKey = "widgetLayoutsJson"
 val VideoViewerVisibleKey = "videoViewerVisible"
 val PlayVideosInMiniPlayerKey = "playVideosInMiniPlayer"
 val ShowMiniPlayerPlaylistButtonKey = "showMiniPlayerPlaylistButton"
@@ -85,6 +92,12 @@ val ShowExpressiveMiniPlayerProgressKey = "showExpressiveMiniPlayerProgress"
 val ExpressiveMiniPlayerArtworkPlaybackKey = "expressiveMiniPlayerArtworkPlayback"
 val ExpressiveMiniPlayerCookieArtworkKey = "expressiveMiniPlayerCookieArtwork"
 val ExpressiveMiniPlayerShapeMotionKey = "expressiveMiniPlayerShapeMotion"
+val ExpressiveMiniPlayerButtonsKey = "expressiveMiniPlayerButtons"
+val ModernMiniPlayerButtonsKey = "modernMiniPlayerButtons"
+val VintageMiniPlayerButtonsKey = "vintageMiniPlayerButtons"
+val WideMiniPlayerButtonsKey = "wideMiniPlayerButtons"
+val ExpressiveMiniPlayerBackgroundStyleKey = "expressiveMiniPlayerBackgroundStyle"
+val MiniPlayerContentBlurKey = "miniPlayerContentBlur"
 val GlobalLyricsOffsetMsKey = "globalLyricsOffsetMs"
 val PinMiniplayerOnHyprlandKey = "pinMiniplayerOnHyprland"
 val ShowLyricsOnPlayerKey = "showLyricsOnPlayer"
@@ -131,6 +144,7 @@ val HideShortSongsKey = "hideShortSongs"
 val MinimumSongDurationSecondsKey = "minimumSongDurationSeconds"
 val HideNonMusicalVideosKey = "hideNonMusicalVideos"
 val HidePlaylistRecommendationsKey = "hidePlaylistRecommendations"
+val HideHomeGenreChipsKey = "hideHomeGenreChips"
 val BlockAiSlopArtistsKey = "blockAiSlopArtists"
 val SkipSoundProofArtistsKey = "skipSoundProofArtists"
 val AiSlopBlocklistCacheKey = "aiSlopBlocklistCache"
@@ -225,6 +239,7 @@ val MusicVideoPlaybackEnabledKey = "musicVideoPlaybackEnabled"
 val YouTubeCanvasQualityKey = "youtubeCanvasQuality"
 val CanvasContentOrderKey = "canvasContentOrder"
 val CanvasEnabledSourcesKey = "canvasEnabledSources"
+val HiddenCanvasSongIdsJsonKey = "hiddenCanvasSongIdsJson"
 val DisableAnimatedArtworkOnMobileDataKey = "disableAnimatedArtworkOnMobileData"
 val AnimatedCoverResolutionKey = "animatedCoverResolution"
 val AnimatedCoverCacheJsonKey = "animatedCoverCacheJson"
@@ -259,6 +274,12 @@ enum class ArtistSortType {
     NAME,
     SONG_COUNT,
     PLAY_TIME,
+}
+
+// Entry names match 13.x so its settings backups restore; LIKED is shown as "Subscribed".
+enum class ArtistFilter {
+    LIKED,
+    LIBRARY,
 }
 
 enum class AlbumFilter {
@@ -312,6 +333,7 @@ val PlaylistCollectionSortingsKey = "playlistCollectionSortingsJson"
 val LibraryViewsByFilterKey = "library_views_by_filter"
 val LibrarySortingByFilterKey = "library_sorting_by_filter"
 val AlbumFilterKey = "albumFilter"
+val ArtistFilterKey = "artistFilter"
 val LibrarySortDirectionKey = "library_sort_direction"
 val GridItemSizeKey = "grid_item_size"
 

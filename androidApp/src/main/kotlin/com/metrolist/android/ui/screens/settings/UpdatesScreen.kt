@@ -67,6 +67,7 @@ import com.metrolist.android.update.PrivilegedAccess
 import com.metrolist.android.update.UpdateFailure
 import com.metrolist.android.update.UpdateInstallMethod
 import com.metrolist.android.update.formatReleaseAge
+import com.metrolist.android.update.pendingRelease
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
@@ -396,7 +397,7 @@ private fun statusItem(
     state: AppUpdateState,
     onClick: () -> Unit,
 ): SettingsSubScreenItem {
-    val pending = state.release != null
+    val pending = state.pendingRelease != null
     return SettingsSubScreenItem(
         title = stringResource(Res.string.updates_title),
         description =
@@ -425,16 +426,6 @@ private fun statusItem(
         onClick = onClick,
     )
 }
-
-private val AppUpdateState.release: GitHubRelease?
-    get() =
-        when (this) {
-            is AppUpdateState.Available -> release
-            is AppUpdateState.Downloading -> release
-            is AppUpdateState.Downloaded -> release
-            is AppUpdateState.Error -> release
-            else -> null
-        }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -507,7 +498,7 @@ fun UpdateDetailsScreen(
     }
 
     val current = state
-    val release = current.release
+    val release = current.pendingRelease
     val downloading = current is AppUpdateState.Downloading
     val installing = (current as? AppUpdateState.Downloaded)?.installing == true
     val title =
@@ -727,7 +718,8 @@ fun UpdateDetailsScreen(
                 }
 
                 val installFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.INSTALL }
-                val installDetail = installFailure?.errorMessage?.takeIf { it.isNotBlank() }
+                val installDetail =
+                    (installFailure?.errorMessage ?: (current as? AppUpdateState.Downloaded)?.installError)?.takeIf { it.isNotBlank() }
                 when {
                     installDetail != null -> {
                         Text(

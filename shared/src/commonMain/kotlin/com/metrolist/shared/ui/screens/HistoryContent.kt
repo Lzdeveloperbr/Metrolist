@@ -111,6 +111,7 @@ import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
 import com.metrolist.shared.ui.components.HistoryEntryRow
 import com.metrolist.shared.ui.components.HistoryFilterBar
 import com.metrolist.shared.ui.components.HistoryFilterBarText
+import com.metrolist.shared.ui.components.LazyListScrollbar
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -127,6 +128,7 @@ import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -313,6 +315,7 @@ fun HistoryContent(
                         val listState = rememberLazyListState()
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
+                            desktopScrollbar = true,
                             state = listState,
                             modifier = listModifier.desktopArrowScroll(listState),
                             contentPadding =
@@ -423,6 +426,18 @@ fun HistoryContent(
                                         ContainedLoadingIndicator()
                                     }
                                 }
+                            }
+                        }
+                        if (!isDesktop && !LocalIsTv.current) {
+                            Box(listModifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                                LazyListScrollbar(
+                                    state = listState,
+                                    modifier =
+                                        Modifier.padding(
+                                            top = MdSpacing.xs,
+                                            bottom = contentPadding.calculateBottomPadding(),
+                                        ),
+                                )
                             }
                         }
                     }

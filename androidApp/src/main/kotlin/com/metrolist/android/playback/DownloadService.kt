@@ -36,7 +36,8 @@ class DownloadService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        if (!(application as App).infrastructureReady) stopSelf()
+        // Android can restart the service in a new process, before the app itself prepared anything.
+        if (!(application as App).ensureBoundServiceInfrastructure()) stopSelf()
     }
 
     override fun onStartCommand(
@@ -46,8 +47,9 @@ class DownloadService : Service() {
     ): Int {
         if (!(application as App).infrastructureReady) return START_NOT_STICKY
         // Every startForegroundService() call needs its own startForeground(), even while already in the foreground.
-        if (enterForeground()) drainQueue(startId)
-        return START_NOT_STICKY
+        if (!enterForeground()) return START_NOT_STICKY
+        drainQueue(startId)
+        return START_STICKY
     }
 
     private fun enterForeground(): Boolean {

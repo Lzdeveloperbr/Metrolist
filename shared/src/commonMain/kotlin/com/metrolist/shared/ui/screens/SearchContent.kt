@@ -446,6 +446,7 @@ private fun SearchEmptyState(
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
@@ -754,6 +755,7 @@ private fun SearchSuggestionsList(
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier =
             modifier
@@ -1110,6 +1112,7 @@ private fun SearchResultsList(
     }
 
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier =
             modifier
@@ -1338,7 +1341,7 @@ private fun TopResultCard(
         color = MaterialTheme.colorScheme.surfaceBright,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            if (mainItem.thumbnail != null) {
+            if (mainItem.thumbnail != null && !Settings.shared.removesBlur && !Settings.shared.usesHighContrast) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
                         url = mainItem.thumbnail,

@@ -15,6 +15,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -66,7 +67,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -191,8 +191,10 @@ import com.metrolist.shared.ui.statistics.StatisticsShareDialog
 import com.metrolist.shared.ui.statistics.epochRange
 import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
+import com.metrolist.shared.ui.theme.rememberAppMotionScheme
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.smoothWheelScroll
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -399,11 +401,14 @@ fun WrappedScreen(
             }
         }
     }
+    var lastRefresh by remember(database) { mutableIntStateOf(refreshKey) }
     LaunchedEffect(database, range, refreshKey) {
         syncPending = true
         syncFailed = false
         try {
-            val outcome = withTimeout(30_000) { database.refreshYouTubeHistory() }
+            val force = lastRefresh != refreshKey
+            lastRefresh = refreshKey
+            val outcome = withTimeout(30_000) { database.refreshYouTubeHistory(force) }
             syncFailed = outcome == HistorySyncOutcome.FAILED
             if (outcome == HistorySyncOutcome.UPDATED) syncRevision++
         } catch (_: TimeoutCancellationException) {
@@ -417,7 +422,7 @@ fun WrappedScreen(
         }
     }
     NavigationBackHandler(onBack = onBack)
-    MaterialTheme(motionScheme = MotionScheme.expressive(), typography = wrappedTypography()) {
+    MaterialTheme(motionScheme = rememberAppMotionScheme(), typography = wrappedTypography()) {
         val title = stringResource(Res.string.wrapped)
         Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             val result = snapshot
@@ -908,6 +913,7 @@ private fun WrappedReport(
                             motionEnabled,
                             Modifier
                                 .fillMaxWidth()
+                                .smoothWheelScroll(scroll, Orientation.Vertical)
                                 .verticalScroll(scroll)
                                 .heightIn(min = maxHeight)
                                 .padding(start = 24.dp, top = topInset + 72.dp, end = 24.dp, bottom = bottomInset + 32.dp),

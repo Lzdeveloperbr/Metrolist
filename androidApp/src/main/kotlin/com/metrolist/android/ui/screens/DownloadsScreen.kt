@@ -87,6 +87,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import com.metrolist.shared.ui.theme.slideMotion
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -156,7 +157,12 @@ fun DownloadsScreen(
                     }
                 }
                 items(visible, key = { it.song.id }) { request ->
-                    DownloadQueueRow(request, manager, request.retryAt?.takeIf { it > now }, Modifier.animateItem())
+                    DownloadQueueRow(
+                        request,
+                        manager,
+                        request.retryAt?.takeIf { it > now },
+                        Modifier.animateItem(placementSpec = slideMotion()),
+                    )
                 }
             }
         }

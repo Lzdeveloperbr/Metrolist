@@ -180,6 +180,7 @@ import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.remove_from_search_history
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.retry
+import com.metrolist.shared.generated.resources.retry_all
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_history_keyboard_hint
 import com.metrolist.shared.generated.resources.search_music
@@ -197,6 +198,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.dimmed
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
@@ -236,7 +239,6 @@ fun DesktopWindowScope.CustomTitleBar(
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
-                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -270,6 +272,7 @@ fun DesktopWindowScope.CustomTitleBar(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton()
             },
         )
     }
@@ -329,7 +332,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
             background = colorScheme.surfaceContainer,
             startSpacing = 4.dp,
             start = {
-                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -567,7 +569,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
-                                                color = colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                                                color = colorScheme.onPrimaryContainer.dimmed(0.7f),
                                                 modifier =
                                                     Modifier.playbackMarquee(
                                                         iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
@@ -688,6 +690,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton()
             },
         )
     }
@@ -995,7 +998,7 @@ fun M3ExpressiveSearchBar(
 
     val animatedWidth by animateDpAsState(
         targetValue = if (isSearchFocused) searchWidth + 36.dp else searchWidth,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = 350f),
+        animationSpec = spatialMotion(spring(dampingRatio = 0.75f, stiffness = 350f)),
     )
 
     val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
@@ -1134,7 +1137,7 @@ fun M3ExpressiveSearchBar(
                             if (searchText.isEmpty()) {
                                 Text(
                                     stringResource(Res.string.search_placeholder),
-                                    color = colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                    color = colorScheme.onSurfaceVariant.dimmed(0.7f),
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
@@ -1165,7 +1168,7 @@ fun M3ExpressiveSearchBar(
                                 Text(
                                     text = shortcutBadgeText,
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 11.sp),
-                                    color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    color = colorScheme.onSurfaceVariant.dimmed(0.75f),
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 )
                             }
@@ -1250,7 +1253,7 @@ fun M3ExpressiveSearchBar(
                                     MetrolistIcons.Default.Close,
                                     stringResource(Res.string.remove_from_search_history, query),
                                     modifier = Modifier.size(16.dp),
-                                    tint = iconColor.copy(alpha = 0.7f),
+                                    tint = iconColor.dimmed(0.7f),
                                 )
                             }
                         }
@@ -1282,28 +1285,32 @@ fun ExpressiveDownloadIndicatorPill(
                 expandHorizontally(
                     expandFrom = Alignment.End,
                     animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
+                        spatialMotion(
+                            spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
                         ),
                 ) +
                 scaleIn(
                     initialScale = 0.8f,
                     animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
+                        spatialMotion(
+                            spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
                         ),
                 ),
         exit =
             fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
                 shrinkHorizontally(
                     shrinkTowards = Alignment.End,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = spatialMotion(spring(stiffness = Spring.StiffnessMediumLow)),
                 ) +
                 scaleOut(
                     targetScale = 0.8f,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    animationSpec = spatialMotion(spring(stiffness = Spring.StiffnessMediumLow)),
                 ),
     ) {
         val progresses = LibraryState.downloadProgress
@@ -1352,7 +1359,7 @@ fun ExpressiveDownloadIndicatorPill(
                 modifier =
                     Modifier
                         .width(300.dp)
-                        .heightIn(max = 320.dp)
+                        .heightIn(max = 440.dp)
                         .background(colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
                         .border(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                         .padding(12.dp),
@@ -1395,6 +1402,46 @@ fun ExpressiveDownloadIndicatorPill(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurfaceVariant)
                             Text(count.toString(), style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    if (summary.active > 0) {
+                        Surface(
+                            onClick = {
+                                DownloadManager.stopActiveDownloads()
+                                showMenu = false
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            color = colorScheme.errorContainer.copy(alpha = 0.85f),
+                            modifier = Modifier.fillMaxWidth().height(34.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Default.Close,
+                                    contentDescription = null,
+                                    tint = colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    stringResource(Res.string.stop_downloading),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = colorScheme.onErrorContainer,
+                                )
+                            }
+                        }
+                    }
+
+                    if (summary.failed > 0) {
+                        TextButton(
+                            onClick = { DownloadManager.retryAllFailedDownloads() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.retry_all))
                         }
                     }
 
@@ -1475,37 +1522,6 @@ fun ExpressiveDownloadIndicatorPill(
                                         trackColor = colorScheme.primary.copy(alpha = 0.2f),
                                     )
                                 }
-                            }
-                        }
-                    }
-
-                    if (summary.active > 0) {
-                        Surface(
-                            onClick = {
-                                DownloadManager.stopActiveDownloads()
-                                showMenu = false
-                            },
-                            shape = RoundedCornerShape(10.dp),
-                            color = colorScheme.errorContainer.copy(alpha = 0.85f),
-                            modifier = Modifier.fillMaxWidth().height(34.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    MetrolistIcons.Default.Close,
-                                    contentDescription = null,
-                                    tint = colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    stringResource(Res.string.stop_downloading),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = colorScheme.onErrorContainer,
-                                )
                             }
                         }
                     }

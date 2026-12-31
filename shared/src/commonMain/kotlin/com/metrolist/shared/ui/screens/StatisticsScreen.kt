@@ -9,6 +9,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -178,6 +182,8 @@ import com.metrolist.shared.ui.statistics.canExportStatistics
 import com.metrolist.shared.ui.statistics.statisticsAlbumSongs
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.resizeMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.tvCaptionInset
 import com.metrolist.shared.ui.tv.tvCarouselItem
 import com.metrolist.shared.ui.tv.tvFloatingButton
@@ -187,6 +193,7 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselCaption
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.measureAtLookaheadSize
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -502,6 +509,8 @@ fun StatisticsScreen(
                         val shareLabel = stringResource(Res.string.share)
                         AnimatedVisibility(
                             visible = state.canExportStatistics(),
+                            enter = fadeIn() + expandIn(resizeMotion()),
+                            exit = fadeOut() + shrinkOut(resizeMotion()),
                             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomContentPadding + 16.dp),
                         ) {
                             ExtendedFloatingActionButton(
@@ -638,7 +647,7 @@ private fun PeriodButtons(
         val labels = StatisticsPeriod.entries.map { periodLabel(it) }
         ButtonGroup(
             overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-            modifier = Modifier.selectableGroup(),
+            modifier = Modifier.selectableGroup().measureAtLookaheadSize(),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
             StatisticsPeriod.entries.forEachIndexed { index, period ->
@@ -702,7 +711,7 @@ private fun SummaryGrid(state: StatisticsUiState) {
         anim.snapTo(0f)
         anim.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 850, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)),
+            animationSpec = spatialMotion(tween(durationMillis = 850, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f))),
         )
     }
     val progress = anim.value
@@ -1068,7 +1077,7 @@ private fun StatisticsCarousel(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                        .clip(RoundedCornerShape(topStart = CarouselItemCornerRadius, topEnd = CarouselItemCornerRadius))
                         .carouselScroll(carouselState, carouselFling),
                 contentPadding = PaddingValues(0.dp),
             ) { index ->

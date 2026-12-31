@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -44,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.asAwtTransferable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -196,10 +196,9 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
-import java.awt.datatransfer.Transferable
 import java.io.File
+import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
 private enum class DesktopDestinationType {
@@ -284,14 +283,15 @@ private fun ProviderImportDialog(
                     TextButton(
                         onClick = {
                             pasteScope.launch {
+                                @OptIn(ExperimentalComposeUiApi::class)
+                                val contents = clipboard.getClipEntry()?.asAwtTransferable ?: return@launch
+                                if (!contents.isDataFlavorSupported(DataFlavor.stringFlavor)) return@launch
                                 val text =
-                                    runCatching {
-                                        @OptIn(ExperimentalComposeUiApi::class)
-                                        val transferable =
-                                            clipboard.getClipEntry()?.nativeClipEntry as? Transferable
-                                        transferable?.getTransferData(DataFlavor.stringFlavor) as? String
-                                            ?: Toolkit.getDefaultToolkit().systemClipboard.getData(DataFlavor.stringFlavor) as? String
-                                    }.getOrNull()
+                                    try {
+                                        withContext(Dispatchers.IO) { contents.getTransferData(DataFlavor.stringFlavor) as? String }
+                                    } catch (_: IOException) {
+                                        null // The program that copied the text no longer provides it.
+                                    }
                                 if (!text.isNullOrBlank()) onValueChange(text)
                             }
                         },
@@ -887,7 +887,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 if (automaticBackups.isEmpty()) {
                     Text(stringResource(Res.string.automatic_backup_restore_empty))
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                    DragScrollableColumn(modifier = Modifier.heightIn(max = 320.dp)) {
                         items(automaticBackups) { file ->
                             TextButton(
                                 modifier = Modifier.fillMaxWidth(),

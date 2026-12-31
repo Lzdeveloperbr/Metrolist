@@ -2,11 +2,19 @@
 
 Desktop Kotlin is in `desktopApp/src/jvmMain/kotlin/`; resources belong in `desktopApp/src/desktopMain/resources/`. Packaging, runtime, logs and platform requirements are below. Native Image builds are in [desktop-native-image.md](desktop-native-image.md).
 
+## Output device
+
+"Audio output device" under Player and audio stores a device ID and the name to show while that device is disconnected. Backups leave both out, because they belong to one computer. An empty ID follows the system default. `audioOutputDevices()` lists the devices and updates while the settings are open. Playback, Mix previews and Wrapped use the chosen device.
+
+On Linux the ID is the PipeWire node name, read from PipeWire's registry and passed as `target.object`. The session manager plays on the default sink while that node is missing and moves the stream back when it returns. The Java Sound fallback plays through an ALSA plugin, which reads its target from `PIPEWIRE_NODE` or `PULSE_SINK`, so Metrolist sets both only while it opens the line. Systems without PipeWire offer only the system default.
+
+On Windows and macOS the ID is the Java Sound mixer name, because Java Sound exposes no other identifier. Devices with the same name get a number in listing order, so two identical devices can swap after a reconnect. Java Sound does not report device changes. While a device is chosen, `MusicPlayer` checks the list every two seconds and reopens the output when the device disappears or returns. It does the same for the Linux Java Sound fallback, using PipeWire's registry instead of a timer. Java Sound refreshes its Windows list at most every three seconds, so playback can pause for about five seconds when the chosen device is unplugged.
+
 ## Linux audio setup
 
 Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 1.2.7 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. The renderer writes to a bounded 150 ms PCM ring, and a feeder queues up to 150 ms of native PCM. PipeWire consumes those buffers on its native data loop without entering Java. State and drain callbacks run on the separate thread loop. A newly started stream outputs two graph cycles of silence before its first buffer plays, so a paused player that will take over output starts its empty stream early. This applies to a stream-renewal replacement while it waits to take over, and to the preloaded next track while the current one plays. Pausing stops both early streams. Windows and macOS continue to use Java Sound.
 
-PipeWire uses the system's default sink unless `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
+PipeWire uses the system's default sink unless the user chose a device (see [Output device](#output-device)) or `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
 
 Linux FFmpeg JARs exclude ALSA, PulseAudio, JACK and PipeWire libraries. JVM distributions, AppImages and native-image builds use the host's audio libraries, configuration and plugins. No Linux target keeps a bundled ALSA fallback. `verifyLinuxAudioLibraries` checks JVM package directories and JARs after packaging, including when other packaging checks are disabled. Native builds check their input classpath before compilation and their output directory before packaging. To check a directory, JAR or tarball directly, run `python3 scripts/desktop-native-image/verify_linux_audio.py <path>`.
 
@@ -14,9 +22,17 @@ When the PipeWire library is too old or the library or daemon is unavailable, Me
 
 The legacy path tries named `default`, `pipewire` and `pulse` ALSA mixers. Java Sound's default line is used only when none of those system routes is listed. An explicit `javax.sound.sampled.SourceDataLine` property controls only this legacy path. PulseAudio fallback requires the distribution's ALSA integration; PipeWire's native path does not require `pipewire-alsa`.
 
+Java Sound lines are looked up through its mixer providers, not `AudioSystem`, on every platform. `AudioSystem` asks the volume-control mixers first, and in a native image those throw a `NullPointerException` when an audio device's name contains an emoji. Use the same lookup for any new Java Sound code.
+
 Flatpak grants access to `xdg-run/pipewire-0` for native output and retains `--socket=pulseaudio` for fallback. The host or sandbox runtime must supply libpipewire and its SPA plugins; packages do not bundle them. Check the socket and actual output inside the sandbox, including after device changes.
 
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
+
+## Windows audio scheduling
+
+DirectSound loops a two-second ring. Java Sound silences the part that has played from its own thread every 400 ms, and the renderer keeps 300 ms of audio queued ahead. When busier or higher-priority programs keep all of these threads from running, the ring repeats its last two seconds. Metrolist loses the foreground scheduling boost when it is minimized or in the tray, so this shows up there first.
+
+`WindowsAudioScheduling` registers the decoder, the renderer and Java Sound's event thread with the [Multimedia Class Scheduler Service](https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service) as `Audio` tasks, which run above ordinary threads whatever the priority class of the process. If that service is unavailable, the threads get above-normal priority instead. `Thread.setPriority` is not enough, because Native Image ignores it. While playback is wanted, the process also opts out of [power throttling](https://learn.microsoft.com/en-us/windows/win32/procthread/quality-of-service). Pausing returns that decision to Windows. A failed call logs `Windows audio scheduling call failed.` in `app.log`.
 
 ## Linux login
 
@@ -60,7 +76,13 @@ The output path follows `XDG_CONFIG_HOME` on every platform, like `settings.prop
 
 ## Keyboard shortcuts
 
+Buttons in `DesktopPlayerConnectedButtonGroup` show their name and shortcut after one second of hover or immediately on keyboard focus. A press or pointer exit hides the tooltip. Escape dismisses it while the button has focus. Volume opens its slider instead. During video playback, keyboard focus keeps the fullscreen controls visible until focus moves away or the user clicks.
+
+The Video viewer button omits `V` outside fullscreen while the viewer is opening or video is active. In fullscreen it omits `V` until video is active. The video overlay omits `F` when leaving fullscreen because the button also closes the expanded player.
+
 On non-QWERTY layouts, mapped symbol shortcuts (backquote, minus, equals, numpad plus, comma and slash) match the physical key position while the app window is active; letter shortcuts match the character the layout produces. Windows captures scan codes with a low-level keyboard hook. macOS listens for key events through a listen-only event tap and requires Input Monitoring permission in System Settings > Privacy & Security. Linux captures physical keys only with the X11 toolkit, including XWayland, and requires the Xtst runtime library. Native Wayland has no physical-key capture. When capture is denied or unavailable, those symbol shortcuts fall back to AWT's key code and character; non-QWERTY layouts may then behave according to the produced character. A captured key without a mapped physical position does not match a physical-position shortcut.
+
+Escape and the mouse Back button go back one level: the topmost popup, dialog, panel or page closes first, and holding Escape closes only one. A text field, search overlay or input method that uses the key keeps it. Compose's AWT window turns an unused Escape into a back event. Nucleus's Tao window does not, so `TaoBackInput` in `window/DesktopWindow.kt` does it on native Wayland for every window and dialog window. Remove it when Nucleus sends back events itself, or one press would go back twice. On native Wayland the mouse Back and Forward buttons do not reach the app while the pointer is over an in-window dialog or popup, because `DesktopShortcutLayer` sits below those layers.
 
 ## Wayland and display scale
 
@@ -74,19 +96,30 @@ Under Xwayland, KDE uses one global client scale, the largest output scale, unle
 
 Disable Wayland scale fix bypasses Linux's automatic scale probes and per-window correction in Wayland sessions. It requires a restart because startup also configures the JVM and Skiko scale. It does not disable the user's Display density preset. X11 system-scale changes require a restart; Wayland monitor changes refresh while the app runs.
 
+Tao has no blank pointer icon, so on native Wayland `Modifier.hidePointerCursor` blanks the cursor through GDK. Tao replaces it when the hovered Compose icon changes, which is how the pointer comes back. Its JNA type and `AwtCursor.getCursor`, which Tao reads by reflection, are registered in the Linux reachability metadata. Drop the GDK call once Nucleus exposes a hidden icon.
+
 X11 detection leaves automatic AWT scaling intact so saved window sizes, minimum sizes and fixed-size dialogs keep their native geometry. The user's density preset multiplies the toolkit density.
 
 ## Implementation notes
 
-Foundation recognizes fractional wheel rotation as precise input on Linux and macOS, but on Windows it classifies all AWT wheel events as non-precise so free-spinning and high-resolution wheels animate. Do not override this on Windows: those wheels report fractional rotation, and treating them as precise applies each delta without animation, which makes scrolling jump. See `DesktopScrollable.desktop.kt` in the Foundation sources.
+Mouse-wheel notches scroll through `smoothWheelScroll` on Linux, macOS and Windows. `verticalScrollWithDrag`, `DragScrollableColumn`, `DragScrollableGrid` and `carouselScroll` apply it. Containers that must not scroll by mouse drag, such as selectable crash reports, use the modifier directly. `DesktopWindow` provides `LocalScrollConfig` and `LocalSmoothWheelStep` from one `DesktopWheelScrollConfig`. Vertical containers with `reverseScrolling = true`, carousels, pagers, page scrolling and touchpads keep Foundation's handling. Android and iOS provide no `LocalSmoothWheelStep`, so the modifier does nothing there.
 
-Foundation's Windows config scrolls one twentieth of the container height per wheel line, so a maximized window moves hundreds of pixels per notch. `DesktopScrollConfig.kt` replaces only that distance on Windows with Chromium's line height (100 dp per three lines), multiplied by the system's lines-per-notch setting. Touchpad pan gestures and page scrolling keep Foundation's handling.
+A critically damped spring with a rate of 26 per second follows the distance the wheel asked for. One notch covers 90% of its distance in 150 ms, and the first frame already moves. Notches in the same direction extend the target and keep the current speed, so a quick flick slows down over about 300 ms after the last notch without passing the requested distance. An opposite notch drops the rest of the old direction and starts from rest. A drag, or grabbing the scrollbar, cancels the animation. When the motion scale is zero or `rememberReducedMotion` is true, each notch applies in one frame.
 
-On Windows, `verticalMouseDragScroll` and `carouselScroll` use `smoothWheelScroll` for line-based wheel input. Each notch moves the event's `scrollAmount` lines. Vertical containers with `reverseScrolling = true`, carousels, pagers, page scrolling and touchpad pans keep Foundation's wheel handling. Desktop provides `LocalSmoothWheelStep` only on Windows.
+Foundation's distances stay on Linux and macOS. Its Windows config scrolls one twentieth of the container height per wheel line, so a maximized window moves hundreds of pixels per notch. `DesktopWheelScrollConfig` replaces only that distance with Chromium's line height (100 dp per three lines), multiplied by the system's lines-per-notch setting.
 
-The first notch uses Chromium's `cubic-bezier(0.42, 0, 0.58, 1)` curve from `cc/animation/scroll_offset_animation_curve.cc`. The duration falls linearly from 200 ms at 120 dp or less to 100 ms at 480 dp or more. A new target in the same direction adjusts the curve to preserve velocity and can shorten the animation below 100 ms. A reversal starts from rest. There is no fling when the wheel stops.
+`TouchpadDetector` decides whether a wheel event is a notch. Touchpad deltas are already small and may include the system's momentum, so they apply at once. The evidence differs by platform:
 
-The innermost `smoothWheelScroll` container that can scroll claims a wheel event in the Initial pass without consuming it, and `DesktopScrollConfig` reports no distance for claimed events so Foundation does not scroll too. The container scrolls in the Main pass only if no child consumed the event first, so controls such as the volume button keep their wheel handling. Animated deltas go through nested scrolling with `NestedScrollSource.UserInput`, so connections such as the lyrics view's manual-scroll detection see them. A scrollable nested on the same axis inside a `smoothWheelScroll` container gets Windows wheel input only if it also uses `verticalScrollWithDrag`, `DragScrollableColumn`, `DragScrollableGrid` or `carouselScroll`; otherwise the outer container claims the event. Rows that wheel through `smoothWheelScroll` do not run the snap settle afterwards.
+- Native Wayland asks GTK for the device through `GtkScrollSource`. GDK rotation is the compositor's distance divided by ten, and many compositors send 15 per notch, so Foundation's check for a whole number would call a wheel a touchpad.
+- macOS compares AWT's integer rotation with the precise one. `CPlatformResponder` rounds every mouse delta on its own and never to zero, but accumulates touchpad deltas.
+- Windows accepts multiples of an eighth of a notch, which high-resolution wheels report. Other fractions come from a touchpad.
+- X11 and XWayland send whole notches for every device, so touchpads are animated too.
+
+Without device information, one touchpad step makes the next 150 ms of wheel events count as touchpad input.
+
+On native Wayland GDK reports each notch twice, as an emulated click and as the smooth event with the real distance, and Tao forwards both. `GtkScrollSource` takes the click's one unit off the smooth event through a GTK emission hook. Remove that part when Tao drops the emulated event. Its JNA types are registered in the Linux reachability metadata.
+
+The innermost `smoothWheelScroll` container that can scroll claims a wheel event in the Initial pass without consuming it, and the scroll config reports no distance to a Foundation scrollable of the claimant's size, which is the container's own. The container scrolls in the Main pass only if no child consumed the event first. Controls such as the volume button, and nested scrollables of another size, therefore keep their wheel handling. Do not put padding between `smoothWheelScroll` and the scroll modifier, because their sizes would differ and Foundation would take the event. Animated deltas go through nested scrolling with `NestedScrollSource.UserInput`, so connections such as the lyrics view's manual-scroll detection see them. Rows that wheel through `smoothWheelScroll` do not run the snap settle afterwards.
 
 Compose 1.13.0-rc01's `CarouselState` inherits scroll flags that always return true. The controls read its internal pager's measured limits so arrows follow scrolling, window resizing and content changes. Check this accessor when upgrading Compose.
 
@@ -145,7 +178,7 @@ The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to sel
 
 The AppImage script and Windows and macOS release workflows pass `-Pmetrolist.debug=false` so release packages use the release title and settings.
 
-The Linux app ID is `com.metrolist.desktop`, or `com.metrolist.desktop.nightly` when `appVersion` ends in `+<commit>` as nightly versions do. It names the desktop entry and metainfo, and it is the `StartupWMClass`, the X11 window class and the Wayland app ID, so desktops can match windows to the entry. The nightly entry is called `Metrolist (nightly)`. `desktopApp/build.gradle.kts` writes the ID into `nucleus-app.properties`, which JVM builds send to Wayland. Nucleus ignores that setting in native images and sends the executable name, so `package.py` renames `lib/native/Metrolist` to the app ID. Keep the version rule in both files the same. The paths below are for stable builds.
+The Linux app ID is `com.metrolist.desktop`, or `com.metrolist.desktop.nightly` when `appVersion` ends in `+<commit>` as nightly versions do. It names the desktop entry and metainfo, and it is the `StartupWMClass`, the X11 window class and the Wayland app ID, so desktops can match windows to the entry. The nightly entry is called `Metrolist (nightly)`. `desktopApp/build.gradle.kts` writes the ID into `nucleus-app.properties`, which JVM builds send to Wayland. Nucleus ignores that setting in native images, and GTK then sends the executable name, so `WaylandScale` sets GLib's program name to the ID after initializing GTK. Never give an executable a name that ends in `.desktop`: `deepin-turbo` registers a `binfmt_misc` handler for that extension and the kernel then runs `deepin-turbo-invoker` instead. Keep the version rule in both files the same. The paths below are for stable builds.
 
 JVM and native AppImages ship their desktop entry as `usr/share/applications/com.metrolist.desktop.desktop`, linked from the AppDir root, and AppStream metadata as `usr/share/metainfo/com.metrolist.desktop.metainfo.xml`. The metadata is the Flatpak's `flatpak/com.metrolist.desktop.metainfo.xml` with the app version and the UTC build date filled in. AppStream validation requires the desktop file to be named after the component ID. appimagetool 1.9.1 derives the metainfo name by replacing `.desktop` inside the desktop file name and looks for `com.metrolist.appdata.xml.appdata.xml`, so both builds pass `--no-appstream`. Check the AppDir with `appstreamcli validate-tree` after changing either file.
 
@@ -154,6 +187,10 @@ On launch, JVM and native AppImages install a per-user `<app ID>.desktop` with t
 The Arch recipe is in [`aur/`](../aur/). `make aur-install` builds from the local tree. Standalone recipes fetch remote source. `bash aur/test-recipe.sh` checks recipe behavior without building the app.
 
 Windows login uses `metro-wv2-helper`. With the .NET SDK selected by `metro-wv2-helper/global.json`, run `metro-wv2-helper/build_helper.bat`. It copies the self-contained x64 helper into desktop resources. Run `dotnet run --project metro-wv2-helper/tests/LoginCompletion.Tests.csproj` for backend checks.
+
+The helper turns off [Device Bound Session Credentials](https://developer.chrome.com/docs/web-platform/device-bound-session-credentials) in WebView2, which are on by default on Windows. They tie short-lived login cookies to a key that only that browser can use. Metrolist closes the browser after login and sends the cookies itself, so it could not renew them. Cookies pasted into Token login from Chrome or Edge on Windows can be bound this way and expire early.
+
+For a sign-in that ends early, compare `Credentials saved`, `DesktopAuth: Restore` and `YouTube refused the session twice` in `app.log`. They record the time, the reason and which login cookies were present, without values.
 
 The built helper is gitignored. `generateLoginHelperChecksum` records its SHA-256 when it is present during packaging.
 
@@ -182,7 +219,7 @@ make flatpak-bundle
 
 `desktopApp/build.gradle.kts` defines launcher options. Packaging generates a Java 25 base CDS archive with the target jlinked VM and the launcher's module options, without running the app. [AutoCreateSharedArchive](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#creating-dynamic-cds-archive-file-with--xxautocreatesharedarchive) saves an optional `appcds-<bundle-id>.jsa` dynamic archive on normal exit and reuses it on later launches.
 
-The packaging JDK must be Java 25.0.5.1 or a newer Java 25 update, including when supplied through `metrolist.desktop.javaHome`. This fixes [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/) in the bundled runtime. The existing C1 launcher setting also blocks the affected C2 intrinsic, but does not replace the runtime update.
+The packaging JDK must be Java 25.0.5.1 or a newer Java 25 update, including when supplied through `metrolist.desktop.javaHome`. This fixes [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/) in the bundled runtime.
 
 Windows JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge when assistive technology is enabled and `jdk.crypto.mscapi` for the [Windows root store](#startup), and Linux JVM packages include `jdk.security.auth` for D-Bus portal authentication. Native-image builds use the full GraalVM JDK and the existing AWT AccessBridge metadata rather than a jlink module list.
 
@@ -210,17 +247,27 @@ The CDS directory is created before crash recovery or a JVM relaunch can exit. O
 
 Initial Linux scale detection has a shared 2 s command-probe budget before AWT, including `xrdb`, `gsettings` and compositor queries through `gdbus`. These results configure JVM/Skiko scaling; deferring them would initialize AWT at the wrong scale. The Swing application scope stays lazy until after this step. Monitor refresh runs on a background watcher. Both the loading frame and full window use `DesktopDensityProvider`, so the user's density preset also applies to the first frame. Linux URL-handler registration waits for the full app frame.
 
+Startup must not wait for the XDG desktop portal, because a stuck portal service leaves each synchronous call blocked for 25 seconds. `LinuxPortalStartup` covers three such calls. Compose Resources asked the portal for the color scheme through Skiko on every `getString`, so Linux uses an environment that reads only the locale and density. Compose UI asked again when composition first read the system theme, so `desktopApplication` provides a fixed value there. On Linux, `isSystemInDarkTheme()` therefore does not report the desktop theme; read `Settings.shared.systemInDarkTheme`, which `ThemeUtils` updates in the background, or `getCurrentThemeIsDark()` for the theme that the app shows. GTK creates an `Inhibit` portal proxy on native Wayland when the session has no GNOME or Xfce session manager, as on KDE. A GDBus message filter makes those calls fail at once and is removed when the first composition runs. Two calls inside libraries remain. Tao reads the color scheme once when it creates a window, with a 5 second limit, and under X11 Compose UI reads it once from its own window class, with a 25 second limit. To test this, start the app under `dbus-run-session` with a service that owns `org.freedesktop.portal.Desktop` and never replies.
+
 `METROLIST_STARTUP_TRACE=1` with detailed logging enabled writes process ID and JVM uptime for `main`, `settings`, `shell-frame`, `runtime`, `database`, `backend` and `app-frame` to stdout/app.log. Frame markers mean Compose draw completion, not display presentation. Leave this variable unset for normal launches.
 
 ## Portable mode
 
 At startup, `PortableMode` looks for `portable.txt` next to the launcher: the AppImage file, `Metrolist.app` bundle or executable. When it exists, `XdgUtils` maps the data, cache, state and config homes to `data`, `cache`, `state` and `config` under a `.metrolist` directory beside that file. The animated artwork cache and the JavaCPP cache follow the same root on every OS. WebView profiles stay in the user profile because the login WebView keeps Google cookies there. The directory must be writable. Download, custom download directory, song cache and custom cover paths saved under another location or copy of `.metrolist`, such as another drive letter, are remapped to the current one when read. The Discord callback desktop entry, URI handler registration, Windows app identity, the JVM CDS cache and OS credential protection stay with the system and user account. Portable copies keep their secrets file in the user's `$XDG_STATE_HOME/metrolist`, defaulting to `~/.local/state/metrolist`, as `secrets-portable-<digest>.properties`, where the digest is the SHA-256 of the `.metrolist` path. The Linux journal and the fallback stores used while a keyring is unavailable hold plaintext, and portable media may not enforce owner-only access. On Linux the keyring entry uses the same digest. Moving the directory requires signing in again. On every OS, credentials do not carry over to another computer or user account.
 
+Portable copies stage restores under the same user state directory in `metrolist/portable-<digest>/pending-restore`. Imported settings and rollback snapshots can contain credentials. They stay with the user and copy that started the restore. The live database and its recovery marker stay together on the portable drive. If another profile opens the drive during an interrupted restore, it can recover the original database and sidecars. The initiating profile finishes its own settings rollback when it next opens the drive.
+
+If an older version stopped after replacing the database, Metrolist recovers the original database and its sidecars. It deletes the old staged credentials without importing them, even if database recovery needs another attempt. If a file is locked, Metrolist retries on the next launch. Select the original backup again to restart an unfinished restore.
+
+Metrolist skips cleanup if `.metrolist` or any directory in `.metrolist/state/metrolist/pending-restore` is a symbolic link or junction. Check the original staging location for extracted settings and rollback snapshots that may still contain credentials.
+
 ## Credentials and settings files
 
 `shared/src/desktopMain/kotlin/com/metrolist/shared/settings/PlatformSettings.desktop.kt` owns settings persistence. Public preferences use `$XDG_CONFIG_HOME/metrolist/settings.properties`, defaulting to `~/.config/metrolist/settings.properties`. A complete pending snapshot takes precedence after failed replacement. See [corrupt-file recovery](crash-recovery.md#settings-recovery).
 
-Windows protects credentials with DPAPI. macOS uses AES-GCM with a Keychain key. An unavailable Keychain is retried; never replace an existing encrypted file with plaintext. Authentication failure preserves a unique encrypted backup. Only the original key can decrypt it.
+Windows protects credentials with DPAPI. Metrolist retries file access for 300 ms. If the file is locked or DPAPI cannot decrypt it, Metrolist keeps the file in place and retries in the background. The account and playback resume when the credentials become available. A new YouTube sign-in checks the old file again. If Windows can read the file but still cannot decrypt it, Metrolist saves an encrypted backup before replacing it. Background updates cannot replace an unreadable file.
+
+macOS uses AES-GCM with a Keychain key. An unavailable Keychain is retried; never replace an existing encrypted file with plaintext. Authentication failure preserves a unique encrypted backup. Only the original key can decrypt it.
 
 Linux uses the credential backend selected by libsecret. Inside Flatpak, the Secret portal can select an encrypted app keyring file. Reads, writes and verification use that backend without querying the host Secret Service. When libsecret selects Secret Service, duplicate selection and collection locking checks still apply. Missing tools, locked collections, timeouts and failed reads leave recovery pending. They do not imply sign-out. The account menu explains that a running, unlocked keyring and the package providing `secret-tool` are needed instead of showing an indefinite loading indicator. Recovery retries automatically without restart.
 
@@ -265,15 +312,15 @@ The hidden desktop Devtools page has a Render backend setting and a Restart app 
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
 
-Skiko's GPU resource-cache budget defaults to 32 MiB per context (`skiko.gpu.resourceCacheLimit=32m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+Skiko's GPU resource-cache budget defaults to 128 MiB per context (`skiko.gpu.resourceCacheLimit=128m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
 
-On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 32 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
+On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 128 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
 
 ## Logs and profiling
 
 Sanitized warnings and errors go to `$XDG_STATE_HOME/metrolist/logs/app.log`, defaulting to `~/.local/state/metrolist/logs/app.log`. On Windows the default is `%USERPROFILE%\.local\state\metrolist\logs\app.log`. Detailed logging adds lower severities. Rotation keeps five 10 MiB archives.
 
-With detailed logging enabled before launch, Skiko logs its selected renderer and GPU when it initializes a rendering context. An explicit `skiko.hardwareInfo.enabled` property overrides this behavior. After the first visible frame, `Runtime` records the JVM vendor, build, architecture, VM mode, selected JIT/CDS arguments and requested Skiko backend. HotSpot's `emulated-client` mode describes its C1 configuration, not CPU emulation. Requested options do not prove which backend or CDS archives are active. Use Skiko's `Renderer info` for the active backend and `-Xlog:cds=info` for archive mapping. These diagnostics leave rendering and JVM defaults unchanged.
+With detailed logging enabled before launch, Skiko logs its selected renderer and GPU when it initializes a rendering context. An explicit `skiko.hardwareInfo.enabled` property overrides this behavior. After the first visible frame, `Runtime` records the JVM vendor, build, architecture, VM mode, selected GC/JIT/CDS arguments and requested Skiko backend. Requested options do not prove which backend or CDS archives are active. Use Skiko's `Renderer info` for the active backend and `-Xlog:cds=info` for archive mapping. These diagnostics leave rendering and JVM defaults unchanged.
 
 Packaged JVMs write fatal HotSpot reports as `hs_err_pid<PID>.log` in the log directory. A termination outside HotSpot's fatal handler may produce no file.
 
@@ -291,6 +338,8 @@ After a crash, restart the app once so the previous-exit diagnostic is written. 
 
 If Windows media controls do not appear, look for `SystemMediaManager` warnings in `app.log`. They name the Windows call that failed and its error code. Nucleus itself reports nothing.
 
+If the controls appear but their buttons do nothing, enable logging, restart, press a button and look for `SystemMediaManager` in `app.log`. `Windows media controls started` means that the setup calls succeed and the callback was registered in the multithreaded apartment. Each button press that the app handles adds a `Received` line with the command and the play state at that moment. If the line is missing in an exported log and the window still responded, the command did not get through Windows or Nucleus. Windows also drops commands that do not fit the reported state, such as pause while paused, even though it reports them as accepted to the caller.
+
 Windows delivers media commands to the COM apartment of the thread that registered the callback. `SystemMediaManager` registers from a new thread, because on a pooled thread left in a single-threaded apartment Windows accepts the commands and they never arrive.
 
 ### Account sync failures
@@ -301,8 +350,10 @@ A useful report also includes the app version, the song's YouTube Music URL, the
 
 ## Updates and restore
 
-Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers, and on x64 the nightly installer. Portable installations, other systems and other prereleases open the release page.
+Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers, and on x64 the nightly installer. Linux AppImages can install stable releases and matching nightlies through Settings or crash recovery. Other installations open the release in a browser.
 
-Restore accepts `.zip` and `.backup` with the same validation. Preserve original databases, sidecars and settings until installation succeeds or rollback completes. Failed restart-helper launch disarms restore and reports the error. Use disposable profiles for recovery checks.
+On Linux, Metrolist records the AppImage file identity at startup. The updater checks that the same file is still in place before offering or installing an update. Both the file and its directory must be writable. Metrolist downloads the full AppImage and checks its size and SHA-256 digest against the GitHub release. The updater preserves the file permissions, starts a helper and atomically replaces the AppImage. The helper waits for Metrolist to exit before it restarts the app.
+
+Restore accepts `.zip` and `.backup` with the same validation. Windows retries credential recovery before taking the rollback snapshot. If the file remains locked, a new restore stays staged for the next launch. If an install was interrupted and credentials remain locked, Metrolist rolls back the database, sidecars and public settings before startup continues. Metrolist saves the original credentials and removes the private rollback snapshot before it commits a new sign-in. If either step fails, the snapshot stays available for retry. Preserve original databases, sidecars and settings until installation succeeds or rollback completes. Failed restart-helper launch disarms restore and reports the error. Use disposable profiles for recovery checks.
 
 Packaged macOS restarts use LaunchServices through `/usr/bin/open -n -a` so the new process retains its app and Dock identity. Application arguments follow `--args`; profile and JVM environment values are passed as `--env NAME=VALUE`, after removing `_JPACKAGE_LAUNCHER`. On macOS, verify a restart after restore with a custom profile directory and check that crash-log configuration survives.

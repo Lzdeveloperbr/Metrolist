@@ -10,6 +10,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteFullException
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
@@ -17,6 +18,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import androidx.media3.common.ParserException
+import androidx.media3.decoder.opus.OpusDecoderException
 import androidx.media3.exoplayer.offline.Download
 import coil3.annotation.ExperimentalCoilApi
 import coil3.decode.BlackholeDecoder
@@ -47,11 +49,15 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasIntactAudioContainer
+import com.metrolist.shared.playback.importOpusDownload
+import com.metrolist.shared.playback.opus.downloadOrigin
+import com.metrolist.shared.playback.opus.promoteOpusCache
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
+import com.metrolist.shared.storage.indexImportedDownload
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.isPublisherPodcast
@@ -79,6 +85,8 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okio.buffer
+import okio.source
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
 import java.io.File
@@ -336,12 +344,17 @@ class AudioCacheManager(
         readSpanProbe: Boolean = false,
     ): Set<String> =
         withContext(Dispatchers.IO) {
+            // Files outside private storage need a content provider call each, so check a few at a time.
+            val checks = Dispatchers.IO.limitedParallelism(4)
             database
                 .dao()
                 .cachedAudio()
                 .first()
-                .filter { (candidates == null || it.songId in candidates) && audioAvailable(it.filePath, readSpanProbe = readSpanProbe) }
-                .mapTo(mutableSetOf()) { it.songId }
+                .filter { candidates == null || it.songId in candidates }
+                .map { entry ->
+                    async(checks) { entry.songId.takeIf { downloadAvailable(entry.filePath, readSpanProbe = readSpanProbe) } }
+                }.awaitAll()
+                .filterNotNullTo(mutableSetOf())
         }
 
     suspend fun isCached(
@@ -566,6 +579,15 @@ class AudioCacheManager(
     ): PlaybackResource? {
         if (Settings.shared.maxSongCacheSize == 0) return null
         return DirectPlaybackCache.completeResource(song.id, audioQuality, sessionFingerprint)
+    }
+
+    fun sessionPreCachedSongIds(
+        candidates: Set<String>,
+        audioQuality: AudioQuality? = playbackAudioQuality(),
+        sessionFingerprint: String? = null,
+    ): Set<String> {
+        if (candidates.isEmpty() || Settings.shared.maxSongCacheSize == 0) return emptySet()
+        return DirectPlaybackCache.completeVideoIds(candidates, audioQuality, sessionFingerprint)
     }
 
     private fun currentPlaybackCaptureBudget(): Long {
@@ -1054,6 +1076,7 @@ class AudioCacheManager(
                                         entry.title,
                                         entry.artist,
                                         entry.album,
+                                        songId = entry.songId,
                                         artwork =
                                             if (targetShared || targetCustom) downloadedArtwork.exportArtwork(entry.thumbnailUrl) else null,
                                     ),
@@ -1121,6 +1144,41 @@ class AudioCacheManager(
         } else {
             downloadDirectory().absolutePath
         }
+
+    suspend fun importDownload(uri: Uri): Boolean {
+        require(uri.scheme == "content")
+        val input = requireNotNull(context.contentResolver.openInputStream(uri))
+        return importOpusDownload(input, context.cacheDir) { song, temp ->
+            storageLock.song(song.id) {
+                val previous = database.dao().cachedAudio(song.id)
+                if (previous?.kind == KIND_DOWNLOAD) return@song false
+                val size = temp.length()
+                val name = "${downloadFileBaseName(song)}.opus"
+                val artist = song.artists.joinToString(", ") { it.name }
+                val mime = "audio/ogg"
+                // Storage settings can change while the provider copies the file.
+                val customPath = Settings.shared.customDownloadPath
+                val location =
+                    when (Settings.shared.downloadLocation) {
+                        LOCATION_CUSTOM -> if (customPath.isBlank()) LOCATION_INTERNAL else LOCATION_CUSTOM
+                        LOCATION_SHARED_MEDIA -> LOCATION_SHARED_MEDIA
+                        else -> LOCATION_INTERNAL
+                    }
+                val path =
+                    publishStoredAudio(previous, {
+                        when (location) {
+                            LOCATION_CUSTOM -> publishCustomAudio(temp, name, mime, customPath)
+                            LOCATION_SHARED_MEDIA -> publishSharedAudio(temp, name, mime, song.title, artist, song.album?.name)
+                            else -> moveAudioToDirectory(temp, internalDirectory(KIND_DOWNLOAD), "${song.id}.opus")
+                        }
+                    }) { stored ->
+                        database.indexImportedDownload(song, stored, mime, size, "DOWNLOAD_$location")
+                    }
+                if (location == LOCATION_SHARED_MEDIA) scanSharedAudio(path, mime, song)
+                true
+            }
+        }
+    }
 
     suspend fun downloadSong(
         song: SongItem,
@@ -1210,7 +1268,9 @@ class AudioCacheManager(
                     check(reuseCache || !promoteCache) { "Cached audio is no longer complete" }
                     val downloadedMimeType =
                         if (reuseCache) {
-                            copyAudioTo(checkNotNull(existing).filePath, tempFile)
+                            checkNotNull(existing)
+                            val opusId = song.id.takeIf { existing.mimeType == "audio/ogg" && downloadOrigin(it) != null }
+                            copyAudioTo(existing.filePath, tempFile, opusId)
                             onProgress(existing.fileSize, existing.fileSize)
                             existing.mimeType
                         } else if (sabrCapture?.copyTo(tempFile) == true) {
@@ -1275,6 +1335,7 @@ class AudioCacheManager(
                             song.title,
                             song.artists.joinToString(", ") { it.name },
                             song.album?.name,
+                            songId = song.id.takeIf { kind == KIND_DOWNLOAD },
                             artwork = if (isShared(kind) || isCustom(kind)) downloadedArtwork.exportArtwork(song.thumbnail) else null,
                         ),
                 )
@@ -1352,7 +1413,7 @@ class AudioCacheManager(
                 } else {
                     publish()
                 } ?: return
-            scanIfShared(storedPath, storedMimeType, kind, song)
+            if (isShared(kind)) scanSharedAudio(storedPath, storedMimeType, song)
             if (kind == KIND_DOWNLOAD) {
                 downloadedArtwork.retain(song.thumbnail)
             } else if (Settings.shared.maxImageCacheSize > 0) {
@@ -1777,8 +1838,8 @@ class AudioCacheManager(
         source: File,
         fileName: String,
         mimeType: String?,
+        customUriString: String = Settings.shared.customDownloadPath,
     ): String {
-        val customUriString = Settings.shared.customDownloadPath
         if (customUriString.isBlank()) {
             val fallbackDir = internalDirectory(KIND_DOWNLOAD)
             return moveAudioToDirectory(source, fallbackDir, fileName)
@@ -1852,6 +1913,7 @@ class AudioCacheManager(
     private fun copyAudioTo(
         sourcePath: String,
         target: File,
+        cachedOpusId: String? = null,
     ) {
         target.parentFile?.mkdirs()
         LegacyAudioFile.fromPath(context, sourcePath)?.let {
@@ -1864,7 +1926,15 @@ class AudioCacheManager(
             } else {
                 File(sourcePath).inputStream()
             }
-        input.use { source -> target.outputStream().use(source::copyTo) }
+        input.use { source ->
+            target.outputStream().buffered().use { output ->
+                if (cachedOpusId == null) {
+                    source.copyTo(output)
+                } else {
+                    promoteOpusCache(source.source().buffer(), cachedOpusId, OggPageWriter(output)::writePacket)
+                }
+            }
+        }
     }
 
     private fun audioSize(
@@ -1966,13 +2036,12 @@ class AudioCacheManager(
 
     private fun isContentUri(path: String): Boolean = path.startsWith("content://")
 
-    private fun scanIfShared(
+    private fun scanSharedAudio(
         filePath: String,
         mimeType: String?,
-        kind: String,
         song: SongItem,
     ) {
-        if (!isShared(kind) || isContentUri(filePath)) return
+        if (isContentUri(filePath)) return
         MediaScannerConnection.scanFile(context, arrayOf(filePath), arrayOf(mimeType)) { _, uri ->
             uri ?: return@scanFile
             runCatching {
@@ -2108,4 +2177,6 @@ internal fun isCorruptCachedAudioFailure(
 ): Boolean = resource?.profileId == CACHED_AUDIO_PROFILE_ID && isMalformedAudioFailure(error)
 
 internal fun isMalformedAudioFailure(error: Throwable?): Boolean =
-    generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any { it is ParserException }
+    generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any {
+        it is ParserException || (it is OpusDecoderException && it.isInvalidPacket)
+    }

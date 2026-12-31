@@ -33,12 +33,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,13 +78,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -189,11 +185,14 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.spatialMotion
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
+import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.ui.utils.queueVerticalBlur
 import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.Logger
@@ -465,14 +464,15 @@ fun QueueScreen(
     }
     val canControlPlayback = state.canControlPlayback && !isListenTogetherGuest
     val showReorderHandleSpace = !isTv && isUnlocked && canControlPlayback
-    val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val systemBars = playerSystemBars()
+    val navigationBarBottomPadding = derivedInset(systemBars) { systemBars.getBottom(this).toDp() }
     val allTracks = remember(state.tracks, state.suggestedTracks) { state.tracks + state.suggestedTracks }
     val queueSelectionActions =
         if (hasSelection) {
             listOfNotNull(
                 state.tracks
                     .firstOrNull { it.entryKey in state.selectedEntryKeys }
-                    ?.takeIf { canControlPlayback }
+                    ?.takeIf { canControlPlayback && state.selectedEntryKeys.size == 1 }
                     ?.let { track ->
                         PlayerMenuAction(MetrolistIcons.Rounded.PlayArrow, stringResource(Res.string.play)) {
                             onEvent(QueueEvent.PlayTrack(track.entryKey))
@@ -613,8 +613,8 @@ fun QueueScreen(
             ) {
                 AnimatedVisibility(
                     visible = barsVisible,
-                    enter = expandVertically(tween(220)) + fadeIn(tween(220)),
-                    exit = shrinkVertically(tween(220)) + fadeOut(tween(160)),
+                    enter = expandVertically(spatialMotion(tween(220))) + fadeIn(tween(220)),
+                    exit = shrinkVertically(spatialMotion(tween(220))) + fadeOut(tween(160)),
                 ) {
                     Column(Modifier.onSizeChanged { headerHeightPx = it.height }) {
                         Spacer(modifier = Modifier.height(4.dp))
@@ -740,7 +740,7 @@ fun QueueScreen(
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection && barsVisible,
+                            enabled = !isTv && !hasSelection && barsVisible && !Settings.shared.removesBlur,
                         )
 
                     DragScrollableColumn(
@@ -1010,8 +1010,8 @@ fun QueueScreen(
         if (!isTv && (hasSelection || canControlPlayback)) {
             AnimatedVisibility(
                 visible = barsVisible,
-                enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
-                exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(160)),
+                enter = slideInVertically(spatialMotion(tween(220))) { it } + fadeIn(tween(220)),
+                exit = slideOutVertically(spatialMotion(tween(220))) { it } + fadeOut(tween(160)),
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 QueueBottomToolbar(
@@ -1440,7 +1440,7 @@ private fun TrackItem(
             )
         }
     val artworkShape = animatedCurrentSongArtworkShape(isActive, RoundedCornerShape(6.dp))
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionScale = rememberMotionDurationScale()
     val motionEnabled = isActive && motionScale > 0f && !rememberReducedMotion()
     val artworkRotation = rememberArtworkShapeRotation(spinning = isPlaying, motionEnabled = motionEnabled)
     val contextMenu = rememberCursorContextMenuState()

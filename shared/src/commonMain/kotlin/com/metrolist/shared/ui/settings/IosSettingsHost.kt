@@ -31,4 +31,7 @@ expect fun rememberIosLogExportAction(
     description: String,
 ): SettingsHostAction
 
+/** Previews of the WidgetKit widgets, or null where they are not available. */
+expect fun iosWidgetPreviews(): WidgetPreviews?
+
 expect fun applyIosAppLanguage(language: String)

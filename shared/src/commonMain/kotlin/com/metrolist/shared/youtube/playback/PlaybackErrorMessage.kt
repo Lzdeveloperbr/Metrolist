@@ -16,6 +16,8 @@ import com.metrolist.shared.generated.resources.playback_error_sign_in_required
 import com.metrolist.shared.generated.resources.playback_error_track_unavailable
 import com.metrolist.shared.generated.resources.playback_error_unknown
 import com.metrolist.shared.generated.resources.playback_error_unknown_resolution
+import com.metrolist.shared.generated.resources.playback_error_youtube_blocked
+import com.metrolist.shared.generated.resources.playback_error_youtube_server
 import org.jetbrains.compose.resources.StringResource
 
 /** Whether YouTube refused at least one client because nobody is signed in. */
@@ -57,7 +59,11 @@ fun Throwable.playbackErrorResource(signedIn: Boolean): StringResource {
         }
 
         StreamResolveException.Reason.NETWORK -> {
-            Res.string.playback_error_network
+            when {
+                failure.cause is YouTubeRefusedNetworkException -> Res.string.playback_error_youtube_blocked
+                failure.innerTubeFailure() != null -> Res.string.playback_error_youtube_server
+                else -> Res.string.playback_error_network
+            }
         }
 
         StreamResolveException.Reason.UNKNOWN -> {

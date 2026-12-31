@@ -109,10 +109,8 @@ import platform.AVFAudio.AVAudioSessionRouteChangeReasonKey
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonNewDeviceAvailable
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonOldDeviceUnavailable
 import platform.AVFAudio.AVAudioSessionRouteDescription
-import platform.AVFAudio.IOBufferDuration
 import platform.AVFAudio.currentRoute
 import platform.AVFAudio.outputVolume
-import platform.AVFAudio.sampleRate
 import platform.AVFAudio.setActive
 import platform.AVFoundation.AVAsset
 import platform.AVFoundation.AVAudioTimePitchAlgorithmSpectral
@@ -169,10 +167,6 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
-import platform.Foundation.NSURLErrorDomain
-import platform.Foundation.NSURLErrorFileDoesNotExist
-import platform.Foundation.NSURLErrorNoPermissionsToReadFile
-import platform.Foundation.NSURLErrorTimedOut
 import platform.Foundation.NSUnderlyingErrorKey
 import platform.Foundation.NSValue
 import platform.Foundation.create
@@ -375,8 +369,6 @@ class MusicPlayer internal constructor(
         }
     }
 
-    internal var failedPlaybackCategory = PlaybackFailureCategory.UNKNOWN
-        private set
     internal var failedPlaybackWanted = false
         private set
 
@@ -958,29 +950,15 @@ class MusicPlayer internal constructor(
         message: String,
         reason: String? = null,
     ) {
-        val session = AVAudioSession.sharedInstance()
+        // Reading the live route and sample rate here can block playback on the audio service.
         PlaybackEventLog.info(
             PlaybackEventKind.PLAYER,
             message,
             details =
                 buildMap {
-                    put("category", session.category.orEmpty())
-                    put("mode", session.mode.orEmpty())
-                    put("categoryOptions", session.categoryOptions.toString())
-                    put(
-                        "outputPorts",
-                        session.currentRoute.outputs
-                            .filterIsInstance<AVAudioSessionPortDescription>()
-                            .joinToString(",") { it.portType.orEmpty() },
-                    )
-                    put(
-                        "inputPorts",
-                        session.currentRoute.inputs
-                            .filterIsInstance<AVAudioSessionPortDescription>()
-                            .joinToString(",") { it.portType.orEmpty() },
-                    )
-                    put("sessionSampleRate", session.sampleRate.toString())
-                    put("ioBufferDuration", session.IOBufferDuration.toString())
+                    put("airPlay", airPlayRoute.toString())
+                    put("singlePlayerRoute", singlePlayerRoute.toString())
+                    put("bluetooth", bluetoothOutputs.isNotEmpty().toString())
                     reason?.let { put("routeChangeReason", it) }
                 },
         )
@@ -1084,20 +1062,22 @@ class MusicPlayer internal constructor(
             }
     }
 
-    // CarPlay and AirPlay render only the newest player, so the previous one goes silent when the next one starts.
-    private fun AVAudioSessionRouteDescription.hasSinglePlayerOutput(): Boolean =
-        hasAirPlayOutput() ||
-            outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortCarAudio }
+    // AVAudioSession can return null outputs during activation despite the non-null binding.
+    private fun AVAudioSessionRouteDescription?.outputPorts(): List<AVAudioSessionPortDescription> =
+        this?.outputs.orEmpty().filterIsInstance<AVAudioSessionPortDescription>()
 
-    private fun AVAudioSessionRouteDescription.hasAirPlayOutput(): Boolean =
-        outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortAirPlay }
+    // CarPlay and AirPlay render only the newest player, so the previous one goes silent when the next one starts.
+    private fun AVAudioSessionRouteDescription?.hasSinglePlayerOutput(): Boolean =
+        hasAirPlayOutput() ||
+            outputPorts().any { it.portType == AVAudioSessionPortCarAudio }
+
+    private fun AVAudioSessionRouteDescription?.hasAirPlayOutput(): Boolean = outputPorts().any { it.portType == AVAudioSessionPortAirPlay }
 
     // AirPlay buffers far ahead and goes silent at a song change that was queued after it reached the early end.
     private fun crossfadeBridgeLeadMs(): Long = if (airPlayRoute) Long.MAX_VALUE else CROSSFADE_BRIDGE_LEAD_MS
 
-    private fun AVAudioSessionRouteDescription.bluetoothOutputIds(): Set<String> =
-        outputs
-            .filterIsInstance<AVAudioSessionPortDescription>()
+    private fun AVAudioSessionRouteDescription?.bluetoothOutputIds(): Set<String> =
+        outputPorts()
             .filter { output ->
                 output.portType == AVAudioSessionPortBluetoothA2DP ||
                     output.portType == AVAudioSessionPortBluetoothHFP ||
@@ -1693,7 +1673,6 @@ class MusicPlayer internal constructor(
         _isWaitingToPlay.value = false
         _loadError.value = null
         audioCaptureFailure = null
-        failedPlaybackCategory = PlaybackFailureCategory.UNKNOWN
         failedPlaybackWanted = false
         _currentSong.value = null
     }
@@ -3175,7 +3154,6 @@ class MusicPlayer internal constructor(
     internal fun handlePlaybackFailed(error: NSError? = player.currentItem?.error) {
         if (_loadError.value == null) {
             failedPlaybackWanted = wantsPlayback
-            failedPlaybackCategory = iosNativePlaybackFailureCategory(error)
             val failedResource = _currentPlaybackResource.value
             playbackCapture?.let { capture ->
                 capture.markFailed()
@@ -3511,7 +3489,7 @@ class MusicPlayer internal constructor(
     private fun nowPlayingAnimatedArtworkSettingsKey(): List<Any> =
         listOf(
             Settings.shared.isCanvasEnabled,
-            Settings.shared.enableAnimatedCovers,
+            Settings.shared.showsAnimatedCovers,
             Settings.shared.canvasEnabledSources,
             Settings.shared.animatedCoverResolution,
             Settings.shared.disableAnimatedArtworkOnMobileData,
@@ -3520,7 +3498,7 @@ class MusicPlayer internal constructor(
     private fun isNowPlayingAnimatedArtworkEnabled(): Boolean =
         Settings.shared.isAnimatedArtworkAllowedOnNetwork() &&
             CanvasContentSource.APPLE_MUSIC in CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources) &&
-            CanvasContentSource.APPLE_MUSIC.isEnabled(Settings.shared.isCanvasEnabled, Settings.shared.enableAnimatedCovers)
+            CanvasContentSource.APPLE_MUSIC.isEnabled(Settings.shared.isCanvasEnabled, Settings.shared.showsAnimatedCovers)
 
     private fun clearNowPlayingAnimatedArtwork(updateInfo: Boolean) {
         animatedArtworkJob?.cancel()
@@ -3685,18 +3663,5 @@ class MusicPlayer internal constructor(
             NSNotificationCenter.defaultCenter.removeObserver(it)
             failObserverToken = null
         }
-    }
-}
-
-internal fun iosNativePlaybackFailureCategory(error: NSError?): PlaybackFailureCategory {
-    val networkError =
-        generateSequence(error) { it.userInfo[NSUnderlyingErrorKey] as? NSError }
-            .take(4)
-            .firstOrNull { it.domain == NSURLErrorDomain }
-            ?: return PlaybackFailureCategory.UNKNOWN
-    return when (networkError.code) {
-        NSURLErrorTimedOut -> PlaybackFailureCategory.TIMEOUT
-        NSURLErrorFileDoesNotExist, NSURLErrorNoPermissionsToReadFile -> PlaybackFailureCategory.UNAVAILABLE
-        else -> PlaybackFailureCategory.NETWORK
     }
 }

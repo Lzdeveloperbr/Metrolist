@@ -127,6 +127,7 @@ data class IntegrationPlaybackState(
     val isPlaying: Boolean = false,
     val playbackSpeed: Float = 1f,
     val isLoading: Boolean = false,
+    val playlistName: String? = null,
 )
 
 private var ScrobbleProvider.scrobbleEnabled: Boolean
@@ -676,17 +677,6 @@ private fun buildIntegrationsRegistry(
                 },
             ) { settings.lastFmDelayPercent = it }
             slider(
-                id = "lastFmMinDuration",
-                title = stringResource(Res.string.minimum_song_duration),
-                description = stringResource(Res.string.scrobble_min_duration_description),
-                valueLabel = pluralStringResource(Res.plurals.seconds, settings.lastFmMinDuration, settings.lastFmMinDuration),
-                value = settings.lastFmMinDuration.toFloat(),
-                range = 10f..600f,
-                steps = 589,
-                enabled = scrobbleTimingEnabled,
-                valueFormatter = { pluralStringResource(Res.plurals.seconds, it.toInt(), it.toInt()) },
-            ) { settings.lastFmMinDuration = it.toInt() }
-            slider(
                 id = "lastFmMaxDelay",
                 title = stringResource(Res.string.scrobble_max_delay),
                 description = stringResource(Res.string.scrobble_max_delay_description),
@@ -697,6 +687,17 @@ private fun buildIntegrationsRegistry(
                 enabled = scrobbleTimingEnabled,
                 valueFormatter = { pluralStringResource(Res.plurals.seconds, it.toInt(), it.toInt()) },
             ) { settings.lastFmMaxDelay = it.toInt() }
+            slider(
+                id = "lastFmMinDuration",
+                title = stringResource(Res.string.minimum_song_duration),
+                description = stringResource(Res.string.scrobble_min_duration_description),
+                valueLabel = pluralStringResource(Res.plurals.seconds, settings.lastFmMinDuration, settings.lastFmMinDuration),
+                value = settings.lastFmMinDuration.toFloat(),
+                range = 10f..600f,
+                steps = 589,
+                enabled = scrobbleTimingEnabled,
+                valueFormatter = { pluralStringResource(Res.plurals.seconds, it.toInt(), it.toInt()) },
+            ) { settings.lastFmMinDuration = it.toInt() }
         }
     }
 
@@ -932,6 +933,7 @@ internal fun buildDiscordActivity(
         basicBtn1Label = button1Default,
         basicBtn2Label = button2Default,
         unknownAlbum = unknownAlbum,
+        playlistName = playback.playlistName,
     )
 }
 

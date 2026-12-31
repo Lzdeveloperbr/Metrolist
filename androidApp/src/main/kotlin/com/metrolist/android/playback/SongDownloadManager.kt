@@ -127,6 +127,7 @@ class SongDownloadManager(
                 writeQueue(changeDownloadQueueState(readQueue(), songId, DownloadQueueState.PAUSED))
                 activeDownloads.values.filter { songId == null || it.songId == songId }.forEach { it.control.cancel() }
             }
+            persistence.flush()
             showAggregateNotification(important = true)
         }
 
@@ -175,6 +176,7 @@ class SongDownloadManager(
                 writeQueue(cancelDownloadQueue(readQueue(), song))
                 activeDownloads[song.id]?.control?.cancel()
             }
+            persistence.flush()
             showAggregateNotification(important = true)
         }
 
@@ -191,32 +193,37 @@ class SongDownloadManager(
     }
 
     suspend fun download(song: SongItem): Boolean =
-        withContext(Dispatchers.IO) {
-            if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@withContext false
-            val added = enqueue(listOf(song), wifiOnly = Settings.shared.downloadOnWifiOnly)
-            persistence.flush()
-            if (added == 0) return@withContext false
-            !hasRunnableDownloads() || DownloadService.start(context)
-        }
+        workerScope
+            .async {
+                if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@async false
+                val added = enqueue(listOf(song), wifiOnly = Settings.shared.downloadOnWifiOnly)
+                persistence.flush()
+                if (added == 0) return@async false
+                !hasRunnableDownloads() || DownloadService.start(context)
+            }.await()
 
-    /** With [wifiOnly], the songs wait while the phone is on mobile data. */
+    /**
+     * With [wifiOnly], the songs wait while the phone is on mobile data. Leaving the screen that asks for them does not keep them
+     * out of the queue.
+     */
     suspend fun downloadAll(
         songs: List<SongItem>,
         playlistId: String? = null,
         wifiOnly: Boolean = Settings.shared.downloadOnWifiOnly,
     ): Int =
-        withContext(Dispatchers.IO) {
-            val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
-            val validSongs =
-                songs
-                    .filter { it.id.isNotBlank() }
-                    .distinctBy { it.id }
-                    .filterNot { it.id in downloadedIds }
-            val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId), wifiOnly = wifiOnly)
-            persistence.flush()
-            if (added > 0 && hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
-            added
-        }
+        workerScope
+            .async {
+                val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
+                val validSongs =
+                    songs
+                        .filter { it.id.isNotBlank() }
+                        .distinctBy { it.id }
+                        .filterNot { it.id in downloadedIds }
+                val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId), wifiOnly = wifiOnly)
+                persistence.flush()
+                if (added > 0 && hasRunnableDownloads() && !DownloadService.start(context)) return@async 0
+                added
+            }.await()
 
     suspend fun downloadMissing(
         songs: List<SongItem>,
@@ -1204,7 +1211,8 @@ internal fun downloadFailureCode(error: Throwable): DownloadFailureCode {
 
         causes.any {
             it is SocketException || it is SocketTimeoutException || it is UnknownHostException ||
-                it is HttpRequestTimeoutException || it is TimeoutCancellationException
+                it is HttpRequestTimeoutException || it is TimeoutCancellationException ||
+                (it is StreamResolveException && it.reason == StreamResolveException.Reason.NETWORK)
         } -> DownloadFailureCode.NETWORK
 
         causes.any {
