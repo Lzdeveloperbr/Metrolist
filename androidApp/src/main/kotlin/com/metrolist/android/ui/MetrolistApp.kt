@@ -2426,8 +2426,18 @@ private fun GitHubRelease.changelogSnippet(): String {
     return lines
         .subList(startIndex, lines.size)
         .take(15)
-        .joinToString("\n")
+        .joinToString("\n") { it.withoutMarkdown() }
 }
+
+/** The prompt shows plain text, so bullets become dots, and the signs of headings, bold text and code go away. */
+private fun String.withoutMarkdown(): String =
+    replace(MarkdownBullet, "• ")
+        .replace(MarkdownHeading, "")
+        .replace("**", "")
+        .replace("`", "")
+
+private val MarkdownBullet = Regex("^[-*] +")
+private val MarkdownHeading = Regex("^#+ +")
 
 val navTabMetadata: Map<String, Any> = mapOf("nav_tab" to true)
 
