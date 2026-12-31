@@ -21,6 +21,7 @@ import com.metrolist.shared.generated.resources.spotify_import_alert_title
 import com.metrolist.shared.generated.resources.spotify_import_all_already_in_destination
 import com.metrolist.shared.generated.resources.spotify_import_canceled
 import com.metrolist.shared.generated.resources.spotify_import_error_import_failed
+import com.metrolist.shared.generated.resources.spotify_import_error_no_matched_songs
 import com.metrolist.shared.generated.resources.spotify_import_imported_all
 import com.metrolist.shared.generated.resources.spotify_import_imported_none
 import com.metrolist.shared.generated.resources.spotify_import_imported_partial
@@ -98,7 +99,17 @@ internal class DesktopImportFlowState(
                             ImportProgressState.LoadingTracks(source, current, total),
                         )
                     }
-                    PlaylistImportStatusManager.clear(statusId)
+                    PlaylistImportStatusManager.complete(
+                        statusId,
+                        ImportProgressState.Completed(
+                            playlistTitle = "",
+                            totalSourceTracks = 0,
+                            resolvedTracks = 0,
+                            importedTracks = 0,
+                            destinationName = "",
+                            unresolvedTracks = emptyList(),
+                        ),
+                    )
                 } catch (_: CancellationException) {
                     PlaylistImportStatusManager.cancel(statusId)
                     onStopped()
@@ -150,6 +161,7 @@ internal fun DesktopImportStages(
             logger = logger,
             onDismissRequest = onDismissRequest,
             onStatus = onStatus,
+            noMatchedSongs = stringResource(Res.string.spotify_import_error_no_matched_songs),
             importFailed = stringResource(Res.string.spotify_import_error_import_failed),
             importedAll = stringResource(Res.string.spotify_import_imported_all),
             importedPartial = stringResource(Res.string.spotify_import_imported_partial),

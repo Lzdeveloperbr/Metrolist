@@ -16,7 +16,6 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.PlaylistInvite
 import com.metrolist.shared.utils.parsePlaylistInvite
 import io.ktor.client.statement.HttpResponse
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -36,11 +35,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
-
-internal class PlaylistAddHttpException(
-    val status: HttpStatusCode,
-    val retryAfter: String?,
-) : IllegalStateException("Add song failed with HTTP ${status.value}")
 
 internal class YouTubePlaylistEdits(
     private val innerTube: InnerTube,
@@ -571,9 +565,7 @@ internal class YouTubePlaylistEdits(
                 val before = playlistMembership.snapshot(current, id)
                 val response = requestTube.addToPlaylist(YouTubeClient.WEB_REMIX, id, videoIds)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
-                if (!response.status.isSuccess()) {
-                    throw PlaylistAddHttpException(response.status, response.headers[HttpHeaders.RetryAfter])
-                }
+                check(response.status.isSuccess()) { "Add song failed with HTTP ${response.status.value}" }
                 val acknowledgement = response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)
                 val status = acknowledgement["status"]?.jsonPrimitive?.contentOrNull
                 check(status == "STATUS_SUCCEEDED") { "Add song failed with status ${status ?: "missing"}" }

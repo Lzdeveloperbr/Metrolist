@@ -161,9 +161,8 @@ object AndroidPlaylistImportTransfer {
         data: ImportedPlaylistData,
         title: String,
         destination: PlaylistImportManager.Destination,
-    ): Result<ImportProgressState.Completed> {
-        val session = manager.importSession()
-        return runForeground(
+    ): Result<ImportProgressState.Completed> =
+        runForeground(
             context = context,
             playlistTitle = title,
             source = data.source,
@@ -177,19 +176,16 @@ object AndroidPlaylistImportTransfer {
                     destination = destination,
                     onStateUpdate = update,
                     provider = data.provider,
-                    session = session,
                     sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                     coverUrl = data.coverUrl,
                 ).getOrThrow()
         }
-    }
 
     internal suspend fun startBatch(
         context: Context,
         manager: PlaylistImportManager,
         playlists: List<ImportedPlaylistData>,
     ): Result<ImportProgressState.Completed> {
-        val session = manager.importSession()
         val title = context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
         return runForeground(context, title, playlists.first().source, completed = { it }) { update ->
             val destination =
@@ -206,7 +202,6 @@ object AndroidPlaylistImportTransfer {
                         tracks = data.tracks,
                         destination = destination,
                         provider = data.provider,
-                        session = session,
                         coverUrl = data.coverUrl,
                         onStateUpdate = onStateUpdate,
                     )
@@ -578,9 +573,7 @@ class AndroidPlaylistImportService : Service() {
             statusText = state.notificationText(),
             current = current,
             total = total,
-            searchPaused =
-                (state as? ImportProgressState.ResolvingTracks)?.searchPaused == true ||
-                    (state as? ImportProgressState.Importing)?.paused == true,
+            searchPaused = (state as? ImportProgressState.ResolvingTracks)?.searchPaused == true,
         )
     }
 
@@ -588,7 +581,6 @@ class AndroidPlaylistImportService : Service() {
         when (this) {
             is ImportProgressState.LoadingTracks -> loaded to total
             is ImportProgressState.ResolvingTracks -> resolved to total
-            is ImportProgressState.Importing -> checked to total
             is ImportProgressState.SavingToLibrary -> saved to total
             else -> 0 to null
         }
@@ -613,10 +605,6 @@ class AndroidPlaylistImportService : Service() {
                     resolved,
                     total,
                 )
-            }
-
-            is ImportProgressState.Importing -> {
-                getString(if (paused) R.string.import_queue_waiting else R.string.import_queue_progress, checked, total, saved)
             }
 
             is ImportProgressState.SavingToLibrary -> {

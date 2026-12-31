@@ -184,13 +184,6 @@ internal class ExtractionDeferred(
         StreamResolveException(StreamResolveException.Reason.NETWORK, "Stream requests are paused after YouTube refused them.", cause)
 }
 
-/** InnerTubeX drops response headers when it throws an HTTP error. Only a caller waiting to retry needs this. */
-internal class RequestRetryAfter : AbstractCoroutineContextElement(Key) {
-    companion object Key : CoroutineContext.Key<RequestRetryAfter>
-
-    var delayMs: Long? = null
-}
-
 private class ExtractionAttempt(
     val cooldown: ExtractionCooldown,
 ) : AbstractCoroutineContextElement(Key) {
@@ -226,23 +219,15 @@ internal class ExtractionCooldownEngine(
     override fun install(client: HttpClient) {
         // The engine itself runs outside the caller's coroutine context, which carries the attempt.
         client.sendPipeline.intercept(HttpSendPipeline.Before) {
-            val caller = currentCoroutineContext()
-            val cooldown = caller[ExtractionAttempt]?.cooldown
-            val retryAfter = caller[RequestRetryAfter]
+            val cooldown = currentCoroutineContext()[ExtractionAttempt]?.cooldown
             val host = context.url.host
-            if ((cooldown == null && retryAfter == null) ||
-                !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")
-            ) {
+            if (cooldown == null || !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
                 return@intercept
             }
-            cooldown?.beforeRequest()
+            cooldown.beforeRequest()
             val playerClient =
                 context.headers["X-YouTube-Client-Name"].takeIf { context.url.encodedPath.endsWith("/player") }
             val response = (proceed() as? HttpClientCall)?.response ?: return@intercept
-            if (retryAfter != null && !response.status.isSuccess()) {
-                retryAfter.delayMs = retryAfterDelayMs(response.headers[HttpHeaders.RetryAfter], Clock.System.now().toEpochMilliseconds())
-            }
-            if (cooldown == null) return@intercept
             try {
                 cooldown.response(
                     status = response.status,
