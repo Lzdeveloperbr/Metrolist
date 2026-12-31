@@ -1,0 +1,14 @@
+== configuracao_fim
+Passo 5 de 5
+Tudo pronto
+Configuração concluída. Comece a ouvir, ou traga sua conta e dados primeiro.
+Transferir do Spotify
+Entrar
+Restaurar do backup
+Abra as Configurações no menu do canto superior direito para deixar o Lanfy do seu jeito.
+Voltar
+Finalizar
+== primeira_menu
+Criar playlist
+Importar playlist
+Transferir do Spotify

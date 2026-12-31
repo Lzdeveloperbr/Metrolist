@@ -1,0 +1,123 @@
+== primeira
+* ServiceRecord{83ef676 u0 com.lzdeveloper.batuque/com.metrolist.shared.youtube.playback.MetrolistPoTokenService}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=0dce0f11-54a6-49f1-82fd-e809cffb5c5d cmp=com.lzdeveloper.batuque/com.metrolist.shared.youtube.playback.MetrolistPoTokenService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindS
+* ServiceRecord{acbcb9f u0 com.lzdeveloper.batuque/com.metrolist.android.playback.DownloadService}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.lzdeveloper.batuque/com.metrolist.android.playback.DownloadService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+isForeground=true foregroundId=19999 types=00000001 foregroundNoti=Notification(channel=downloads shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 category=progress actions=2 vis=PRIVATE)
+* ServiceRecord{876ff8b u0 com.lzdeveloper.batuque/org.chromium.content.app.SandboxedProcessService0:3}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.lzdeveloper.batuque/org.chromium.content.app.SandboxedProcessService0:3 (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+  acordado: PARTIAL_WAKE_LOCK              'Metrolist:Downloads' ACQ=-15s25ms (uid=10192 pid=8104)
+  aviso: NotificationRecord(0x0850071e: pkg=com.lzdeveloper.batuque user=UserHandle{0} id=4102 tag=null importance=3 key=0|com.lzdeveloper.batuque|4102|null|10192: Notification(channel=playlist_import shortcut
+  aviso: android.title=String (Importação concluída)
+  aviso: android.text=String (Foram importadas 63 músicas para "5 playlists" (4 não foram encontradas))
+  aviso: NotificationRecord(0x09ec3f70: pkg=com.lzdeveloper.batuque user=UserHandle{0} id=2147483647 tag=ranker_group importance=2 key=0|com.lzdeveloper.batuque|2147483647|ranker_group|10192|ranker_group: Noti
+  aviso: NotificationRecord(0x06793815: pkg=com.lzdeveloper.batuque user=UserHandle{0} id=19999 tag=null importance=2 key=0|com.lzdeveloper.batuque|19999|null|10192: Notification(channel=downloads shortcut=nul
+  aviso: android.title=String (Evidências)
+  aviso: android.text=String (Foram baixadas 0 de 60 músicas, ocorreram 0 erros)
+  aviso: android.title=String (Console serial ativado)
+  aviso: android.text=String (O desempenho foi impactado. Para desativar, verifique o carregador de inicialização.)
+  aviso: android.title=String (Configure teclados físicos)
+  aviso: android.text=String (Toque para selecionar o idioma e o layout)
+  playlist: ('LP8FEJVaRB', 'Anos 2000', 1, 43)
+  playlist: ('LPRYRJQYoI', 'Festa', 1, 5)
+  playlist: ('LPpyshUbki', 'Thriller', 1, 5)
+  playlist: ('LPuVg4OEWB', 'Treino', 1, 5)
+  fila: 60 {'RUNNING': 1, 'QUEUED': 59}
+    RUNNING | Evidências | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Blinding Lights | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Shape of You | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Someone Like You | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Viva La Vida | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Pau Pra Toda Obra (part. Mc Lele JP) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Ai Bebê (part. ARIA VEGA) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Dilemma (part. Kelly Rowland) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Starman | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Umbrella (part. JAŸ-Z) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Eye of the Tiger | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Lose Yourself | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Believer | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Thunderstruck | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Titanium (part. Sia) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Oops!...I Did It Again | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Hung Up | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Since U Been Gone | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Bring Me To Life | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | The Sweet Escape (part. Akon) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Lady Marmalade (From "Moulin Rouge" Soun | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Stronger | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Sk8er Boi | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Yellow | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | 4 Minutes (part. Justin Timberlake e Tim | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | In the End | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Feel Good Inc. | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Flashing Lights | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Empire State Of Mind (part. Alicia Keys) | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Promiscuous (part. Timbaland) | tentativas 0 | espera None | interrompida None | wifi True | 
+  playlists baixadas: ["LPRYRJQYoI","LPuVg4OEWB","LP8FEJVaRB","LPpyshUbki"]
+== fim
+* ServiceRecord{1d0e236 u0 com.lzdeveloper.batuque/com.metrolist.android.deviceconnect.DeviceConnectMediaRouteService}
+allowStartForeground=PROC_STATE_PERSISTENT
+infoAllowStartForeground=[callingPackage: android; callingUid: 1000; uidState: PER ; uidBFSL: [BFSL]; intent: Intent { act=android.media.MediaRoute2ProviderService cmp=com.lzdeveloper.batuque/com.metrolist.android.deviceconnect.DeviceConnectMediaRouteService }; code:PROC_STATE_PERSISTENT; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindSe
+* ServiceRecord{ac6cc5b u0 com.lzdeveloper.batuque/com.metrolist.shared.youtube.playback.MetrolistPoTokenService}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=6fdb8d55-a9e1-498d-860b-953892c54112 cmp=com.lzdeveloper.batuque/com.metrolist.shared.youtube.playback.MetrolistPoTokenService }; code:PROC_STATE_TOP; tempAllowListReason:<MediaSessionRecord:next,reasonCode:MEDIA_SESSION_CALLBACK,duration:10000,callingUid:1000>; targetSdkVersion:
+* ServiceRecord{32d32aa u0 com.lzdeveloper.batuque/com.metrolist.android.playback.MusicService}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.lzdeveloper.batuque/com.metrolist.android.playback.MusicService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+isForeground=true foregroundId=1001 types=00000002 foregroundNoti=Notification(channel=playback shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=8 vis=PUBLIC)
+* ServiceRecord{93359d5 u0 com.lzdeveloper.batuque/com.metrolist.android.playback.DownloadService}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.lzdeveloper.batuque/com.metrolist.android.playback.DownloadService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+isForeground=true foregroundId=19999 types=00000001 foregroundNoti=Notification(channel=downloads shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 category=progress actions=2 vis=PRIVATE)
+* ServiceRecord{bdaa03c u0 com.lzdeveloper.batuque/org.chromium.content.app.SandboxedProcessService0:8}
+allowStartForeground=PROC_STATE_TOP
+infoAllowStartForeground=[callingPackage: com.lzdeveloper.batuque; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.lzdeveloper.batuque/org.chromium.content.app.SandboxedProcessService0:8 (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<MediaSessionRecord:next,reasonCode:MEDIA_SESSION_CALLBACK,duration:10000,callingUid:1000>; targetSdkVersion:34; callerTargetSdkVersion:37; startFo
+  acordado: PARTIAL_WAKE_LOCK              'Metrolist:Downloads' ACQ=-1m10s973ms LONG (uid=10192 pid=20531)
+  aviso: NotificationRecord(0x036c7678: pkg=com.lzdeveloper.batuque user=UserHandle{0} id=1001 tag=null importance=2 key=0|com.lzdeveloper.batuque|1001|null|10192: Notification(channel=playback shortcut=null c
+  aviso: android.title=String (Blinding Lights)
+  aviso: android.text=String (The Weeknd)
+  aviso: android.title=String (Console serial ativado)
+  aviso: android.text=String (O desempenho foi impactado. Para desativar, verifique o carregador de inicialização.)
+  aviso: NotificationRecord(0x0c7f6545: pkg=com.lzdeveloper.batuque user=UserHandle{0} id=19999 tag=null importance=2 key=0|com.lzdeveloper.batuque|19999|null|10192: Notification(channel=downloads shortcut=nul
+  aviso: android.title=String (Don't Tell Me)
+  aviso: android.text=String (Foram baixadas 8 de 68 músicas, ocorreram 0 erros)
+  playlist: ('LP8FEJVaRB', 'Anos 2000', 1, 43)
+  playlist: ('LPRYRJQYoI', 'Festa', 1, 5)
+  playlist: ('LPpyshUbki', 'Thriller', 1, 5)
+  playlist: ('LPuVg4OEWB', 'Treino', 1, 5)
+  playlist: ('VLRDCLAK5uy_l-JbTcCK10aQ5AFrXLmiNt9sVCbnCDVC0', 'Nuevas Vibras', 0, 60)
+  fila: 68 {'COMPLETED': 8, 'QUEUED': 58, 'PAUSED': 1, 'RUNNING': 1}
+    COMPLETED | Evidências | tentativas 0 | espera None | interrompida None | wifi True | 
+    COMPLETED | Blinding Lights | tentativas 0 | espera None | interrompida None | wifi True | 
+    COMPLETED | Shape of You | tentativas 0 | espera None | interrompida None | wifi True | 
+    QUEUED | Someone Like You | tentativas 1 | espera 1798747977717 | interrompida None | wifi True | 
+    QUEUED | Viva La Vida | tentativas 1 | espera 1798748018392 | interrompida None | wifi True | 
+    COMPLETED | Pau Pra Toda Obra (part. Mc Lele JP) | tentativas 0 | espera None | interrompida None | wifi True | 
+    COMPLETED | Ai Bebê (part. ARIA VEGA) | tentativas 0 | espera None | interrompida None | wifi True | 
+    COMPLETED | Dilemma (part. Kelly Rowland) | tentativas 0 | espera None | interrompida None | wifi True | 
+    COMPLETED | Starman | tentativas 0 | espera None | interrompida None | wifi True | 
+    COMPLETED | Umbrella (part. JAŸ-Z) | tentativas 0 | espera None | interrompida None | wifi True | 
+    PAUSED | Eye of the Tiger | tentativas 1 | espera 1798748077340 | interrompida None | wifi True | 
+    QUEUED | Lose Yourself | tentativas 1 | espera 1798748152362 | interrompida None | wifi True | 
+    QUEUED | Believer | tentativas 1 | espera 1798748190563 | interrompida None | wifi True | 
+    QUEUED | Thunderstruck | tentativas 1 | espera 1798748243287 | interrompida None | wifi True | 
+    QUEUED | Titanium (part. Sia) | tentativas 1 | espera 1798748268282 | interrompida None | wifi True | 
+    QUEUED | Oops!...I Did It Again | tentativas 1 | espera 1798748351384 | interrompida None | wifi True | 
+    QUEUED | Hung Up | tentativas 1 | espera 1798748382026 | interrompida None | wifi True | 
+    QUEUED | Since U Been Gone | tentativas 1 | espera 1798748410380 | interrompida None | wifi True | 
+    QUEUED | Bring Me To Life | tentativas 1 | espera 1798748436109 | interrompida None | wifi True | 
+    QUEUED | The Sweet Escape (part. Akon) | tentativas 1 | espera 1798748538556 | interrompida None | wifi True | 
+    QUEUED | Lady Marmalade (From "Moulin Rouge" Soun | tentativas 1 | espera 1798748609347 | interrompida None | wifi True | 
+    QUEUED | Stronger | tentativas 1 | espera 1798748640889 | interrompida None | wifi True | 
+    QUEUED | Sk8er Boi | tentativas 1 | espera 1798748670700 | interrompida None | wifi True | 
+    QUEUED | Yellow | tentativas 1 | espera 1798748800150 | interrompida None | wifi True | 
+    QUEUED | 4 Minutes (part. Justin Timberlake e Tim | tentativas 1 | espera 1798748839484 | interrompida None | wifi True | 
+    QUEUED | In the End | tentativas 1 | espera 1798748861932 | interrompida None | wifi True | 
+    QUEUED | Feel Good Inc. | tentativas 1 | espera 1798748950145 | interrompida None | wifi True | 
+    QUEUED | Flashing Lights | tentativas 1 | espera 1798749007937 | interrompida None | wifi True | 
+    QUEUED | Empire State Of Mind (part. Alicia Keys) | tentativas 1 | espera 1798749022728 | interrompida None | wifi True | 
+    QUEUED | Promiscuous (part. Timbaland) | tentativas 1 | espera 1798749049696 | interrompida None | wifi True | 
+  playlists baixadas: ["LPRYRJQYoI","LPuVg4OEWB","LP8FEJVaRB","LPpyshUbki"]
