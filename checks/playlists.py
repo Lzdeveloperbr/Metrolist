@@ -1,9 +1,9 @@
 """Shows which playlists the search of YouTube Music offers for New Year's Eve."""
 import json, urllib.parse, urllib.request
 
-FILTERS = {"FEATURED": "EgeKAQQoADgBagwQDhAKEAMQBRAJEAQ%3D", "COMMUNITY": "EgeKAQQoAEABagoQAxAEEAoQCRAF"}
-QUERIES = [("pt-BR", "BR", q) for q in ("réveillon", "festa de ano novo", "ano novo", "virada do ano", "réveillon 2027", "festa réveillon sertanejo funk")] + \
-          [("en", "US", q) for q in ("new year's eve party", "new year party")] + [("es", "ES", "fiesta de fin de año"), ("de", "DE", "Silvesterparty")]
+FILTERS = {"SONG": "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"}
+QUERIES = [("pt-BR", "BR", q) for q in ("feliz ano novo", "ano novo", "música de ano novo", "fim de ano", "adeus ano velho", "contagem regressiva ano novo")] + \
+          [("en", "US", q) for q in ("happy new year", "new year's eve")]
 
 
 def search(language, country, query, params):
@@ -28,5 +28,5 @@ for language, country, query in QUERIES:
         except Exception as error:
             print("##", language, query, name, repr(error)); continue
         print("##", language, query, name, len(rows))
-        for row in rows[:10]:
+        for row in rows[:14]:
             print("   ", " | ".join("".join(r["text"] for r in c["musicResponsiveListItemFlexColumnRenderer"].get("text", {}).get("runs", [])) for c in row["flexColumns"]))
