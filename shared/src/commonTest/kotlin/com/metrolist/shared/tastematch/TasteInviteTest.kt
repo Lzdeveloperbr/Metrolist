@@ -3,6 +3,7 @@ package com.metrolist.shared.tastematch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Different versions of the app exchange these codes, so the format must stay readable. */
 class TasteInviteTest {
@@ -20,6 +21,17 @@ class TasteInviteTest {
         assertNull(TasteInvite.find(code.dropLast(4)))
         assertNull(TasteInvite.find(code.replaceFirst("LANFYA", "LANFYB")))
         assertNull(TasteInvite.find("Abra o LANFY"))
+    }
+
+    @Test
+    fun readsNothingElseFromADamagedInvite() {
+        for (index in "LANFY".length until code.length) {
+            for (letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") {
+                val found = TasteInvite.find(code.replaceRange(index, index + 1, letter.toString()))
+                // The last letter has a bit to spare, which changes nothing.
+                assertTrue(found == null || found == invite)
+            }
+        }
     }
 
     @Test

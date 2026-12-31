@@ -39,14 +39,16 @@ data class TasteInvite(
             if (bytes.size < 5 || bytes[0].toInt() != VERSION) return null
             val nameEnd = 2 + bytes[1]
             if (nameEnd !in 2 until bytes.size) return null
-            val idsEnd = nameEnd + 1 + bytes[nameEnd] * ID_BYTES
+            // A damaged invite can hold any count, and bytes above 127 are negative.
+            val count = bytes[nameEnd].toInt() and 0xff
+            val idsEnd = nameEnd + 1 + count * ID_BYTES
             if (idsEnd + 2 > bytes.size) return null
             val sum = (bytes[idsEnd].toInt() and 0xff shl 8) or (bytes[idsEnd + 1].toInt() and 0xff)
             if (sum != checksum(bytes.copyOf(idsEnd))) return null
             return TasteInvite(
                 name = bytes.decodeToString(2, nameEnd),
                 songIds =
-                    List(bytes[nameEnd].toInt()) { index ->
+                    List(count) { index ->
                         val start = nameEnd + 1 + index * ID_BYTES
                         videoId.encode(bytes, start, start + ID_BYTES)
                     },
